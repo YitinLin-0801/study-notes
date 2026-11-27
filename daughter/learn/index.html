@@ -272,7 +272,10 @@ button.stk:active,.press:active{transform:translateY(4px);box-shadow:0 2px 0 var
   .qhero .ch{width:130px}
   .bigbtn{align-self:center}
   .agrid{gap:10px}
-  .top h1{font-size:20px}
+  .top h1{font-size:17px;min-width:0;overflow-wrap:anywhere;line-height:1.2}
+  .top{gap:6px}
+  .top .ibtn{width:48px;height:48px;font-size:22px}
+  .top .ibtn.small{width:44px;height:44px}
   .pill{font-size:20px}
 }
 @media (prefers-reduced-motion:reduce){
@@ -378,6 +381,45 @@ body[data-skin="race"]{--bg:#F4F3EE;--berry:#E63946;--mint:#BFE3D0;--butter:#FFD
 .famhead{margin:14px 0 0;font-size:20px}
 .petleft{min-width:0;display:flex;flex-direction:column}
 .family{flex-wrap:wrap;overflow:visible}
+
+/* ---------- v3: 首頁程度按鈕 / 動動腦 / 新遊戲 ---------- */
+.lvbar{display:flex;flex-direction:column;gap:8px;width:100%}
+.lvrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.lvb{min-height:64px;display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 6px;border-radius:22px;font-size:clamp(20px,5.6vw,28px);line-height:1.1;background:var(--card);white-space:nowrap}
+.lvb.on{background:var(--berry);color:#fff;box-shadow:0 0 0 4px var(--butter),0 6px 0 var(--ink)}
+.lvhint{margin:0;text-align:center;font-size:17px}
+.brain{display:flex;flex-direction:column;gap:12px;width:100%}
+.brain h2{margin:0;font-size:26px}
+.bgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.bcard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:14px 8px;min-height:150px;text-align:center}
+.bcard .bi{font-size:40px;line-height:1.1;white-space:nowrap}
+.bcard b{font-size:clamp(22px,2.4vw,26px)}
+.bcard span{font-size:15px;opacity:.85}
+.zybig{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;background:var(--card);border:3px dashed var(--ink);border-radius:24px;padding:14px 18px;font-size:clamp(40px,9vw,64px);font-family:ui-rounded,"Arial Rounded MT Bold",var(--font)}
+.zybig .qb2{border:3px dashed var(--ink);border-radius:16px;padding:0 14px;background:var(--bg)}
+.eq .qbox{font-size:52px;border:3px dashed var(--ink);border-radius:16px;padding:0 16px;background:var(--bg)}
+.eq .grp.s{font-size:30px;max-width:240px}
+.seqrow .pi.e{font-size:48px;line-height:1}
+.memo{align-items:center}
+.mgrid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:clamp(8px,2.4vw,16px);width:100%;max-width:calc(var(--cols)*125px + 40px);margin:0 auto;padding-bottom:10px}
+.fc{aspect-ratio:1;display:grid;place-items:center;padding:0;font-size:clamp(30px,10vw,58px);line-height:1;background:var(--sky);border-radius:20px;min-width:0}
+.fc .ff{display:none}
+.fc.up .fb,.fc.ok .fb{display:none}
+.fc.up .ff,.fc.ok .ff{display:block;animation:pop .35s}
+.fc.up{background:var(--butter)}
+.fc.ok{background:var(--mint)}
+@media (max-width:820px){.bgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){
+  .opt .zy2{font-size:40px}
+  .seqrow{padding:10px;gap:4px}
+  .seqrow .pi{width:40px;height:40px}
+  .seqrow .pi.e,.seqrow .pi.q{font-size:30px}
+  .bgrid,.lvrow{gap:10px}
+  .bcard{min-height:128px}
+  .bcard .bi{font-size:28px}
+  .eq .grp.s{font-size:24px}
+  .memo .gm{width:56px}
+}
 </style>
 
 <style>.toc-back{position:sticky;top:0;z-index:50;display:block;width:max-content;max-width:100%;margin:4px 0 0 8px;padding:3px 12px;font-size:13px;line-height:1.5;font-weight:700;color:#8a4a6a;background:rgba(255,255,255,.92);border:1.5px solid #f3b7d1;border-radius:999px;text-decoration:none;box-shadow:0 2px 6px rgba(0,0,0,.08)}</style>
@@ -416,9 +458,9 @@ const THEMES = {
 };
 const LVN = ['','🌱 小芽','🌿 小樹','🌳 大樹'];
 const LVD = ['',
-  '3～4 歲：數 1～5、認顏色形狀、認注音、認大寫字母',
-  '5 歲（中大班）：數到 10、比大小、混色、看圖找注音、大小寫配對、看圖找字母',
-  '6 歲（大班到小一）：20 以內加減、找規律、注音拼音、聽音找字母、英文拼字'];
+  '3～4 歲：數 1～5、5 以內加法、認顏色形狀、認注音、簡單拼音配圖、ABAB 規律、翻牌 3 對',
+  '5 歲（中大班）：數到 10、10 以內加法、比大小、混色、看圖找注音、注音拼讀、AAB／ABB 規律、翻牌 6 對',
+  '6 歲（大班到小一）：10 以內缺加數、20 以內加法、10 以內減法、ABC 規律、聽音拼音、英文拼字、翻牌 8 對'];
 const ZH = ['一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十'];
 const zhc = n => n===2 ? '兩' : ZH[n-1];
 const FRUITS = [{e:'🍎',n:'蘋果'},{e:'🍓',n:'草莓'},{e:'🍌',n:'香蕉'},{e:'🍊',n:'橘子'},{e:'🍇',n:'葡萄'},{e:'🍒',n:'櫻桃'}];
@@ -472,6 +514,10 @@ const SPELL = [
   ['ㄉ','ㄥ','燈'],['ㄕ','ㄨ','書'],['ㄎ','ㄨ','哭'],['ㄑ','ㄧ','七'],['ㄒ','ㄧ','西'],['ㄐ','ㄧ','雞']
 ].map(([i,f,c])=>({i,f,c}));
 // ABC：每個字母 2～3 個單字
+const PAT_EMO = ['🍎','🍌','🍇','🐶','🐱','🐸','🐥','🌸','⭐','🍓','🐰','🚗'];
+const sp = t => t.i+t.f;
+// 拼音配圖（只收看圖一眼就知道的字）
+const SPELL_PIC = {'ㄇㄚ':'👩','ㄇㄠ':'🐱','ㄅㄟ':'🥤','ㄈㄟ':'✈️','ㄕㄨ':'📖','ㄕㄢ':'⛰️','ㄊㄤ':'🍲','ㄈㄥ':'🌬️','ㄉㄥ':'💡','ㄑㄧ':'7️⃣','ㄐㄧ':'🐔','ㄎㄨ':'😭','ㄅㄚ':'8️⃣'};
 const ABC = [
   ['A',[['Apple','蘋果','🍎'],['Ant','螞蟻','🐜'],['Airplane','飛機','✈️']]],
   ['B',[['Ball','球','🏀'],['Banana','香蕉','🍌'],['Bear','熊','🐻']]],
@@ -881,6 +927,10 @@ function home(){
   const stkPrev = stk.slice(-3).map(i=>T.stickers[i]).join('');
   const [c1,c2,c3]=T.chars;
   render(`${topBar('雲朵學習樂園', false)}
+  <section class="lvbar" aria-label="選擇程度">
+    <div class="lvrow">${[1,2,3].map(l=>`<button class="stk lvb ${S.level===l?'on':''}" data-act="setLevel" data-l="${l}" aria-pressed="${S.level===l}">${LVN[l]}</button>`).join('')}</div>
+    <p class="lvhint">現在是 ${LVN[S.level]}・每答對一題 ${S.level} ⭐　覺得太簡單就換程度 👆</p>
+  </section>
   <main class="home">
     <button class="stk petcard" data-act="go" data-to="pet">
       ${p ? `<div class="pc-pet">${charSVG(p.kind,'happy')}</div>
@@ -910,6 +960,15 @@ function home(){
       </button>
     </div>
   </main>
+  <section class="brain">
+    <h2>🧠 動動腦</h2>
+    <div class="bgrid">
+      <button class="stk bcard" data-act="brain" data-k="add" style="background:var(--peach)"><span class="bi">🍎➕🍎</span><b>算一算</b><span>${S.level===1?'5 以內加法':S.level===2?'10 以內加法':'缺加數・20 以內'}</span></button>
+      <button class="stk bcard" data-act="brain" data-k="pat" style="background:var(--sky)"><span class="bi">🐱🐶🐱❓</span><b>找規律</b><span>${S.level===1?'ABAB':S.level===2?'AAB・ABB':'ABCABC'}</span></button>
+      <button class="stk bcard" data-act="brain" data-k="spell" style="background:var(--pink)"><span class="bi">ㄇ＋ㄚ</span><b>注音拼讀</b><span>${S.level===1?'ㄇ＋ㄚ 配圖':S.level===2?'拼出正確的字':'聽音找拼音'}</span></button>
+      <button class="stk bcard" data-act="memory" style="background:var(--mint)"><span class="bi">🃏</span><b>翻牌配對</b><span>${[0,'3 對','6 對','8 對'][S.level]}</span></button>
+    </div>
+  </section>
   <button class="helplink" data-act="go" data-to="help">📖 使用說明（給大人看）</button>`);
   if(S.lvq) showLvUp(); else if(S.sug) showSuggest();
 }
@@ -935,7 +994,7 @@ function showSuggest(){
 /* ===================== 學習卡 ===================== */
 const WORLDS = {
   town:{title:()=>TH().town, tabs:()=>[['num','數字'],['color','顏色'],['shape','形狀'],['animal','動物']]},
-  cards:{title:()=>'ㄅㄆㄇ ABC', tabs:()=>[['zy','注音'],['abc','ABC'],['word','英文單字'],...(S.level>=3?[['spell','拼音']]:[]),['trace','描描看']]}
+  cards:{title:()=>'ㄅㄆㄇ ABC', tabs:()=>[['zy','注音'],['abc','ABC'],['word','英文單字'],['spell','拼音'],['trace','描描看']]}
 };
 const curTab = {town:'num', cards:'zy'};
 const numCount = () => S.level>=3 ? 20 : 10;
@@ -1070,6 +1129,61 @@ const GEN = {
       show:`<div class="seqrow">${seq.slice(0,6).map(it=>`<span class="pi">${shapeSVG(it)}</span>`).join('')}<span class="pi q">？</span></div>`,
       opts:shuffle(choices).map(it=>opt(shapeSVG(it),it===ans)), cols:3};
   },
+  addS(){
+    const s=2+rnd(4), a=1+rnd(s-1), b=s-a, f=pick(FRUITS);
+    return {text:`${a} ＋ ${b} ＝ ？`, say:[`${zhc(a)}個${f.n}，再加${zhc(b)}個，一共有幾個？`],
+      show:`<div class="eq"><span class="grp">${f.e.repeat(a)}</span><b>＋</b><span class="grp">${f.e.repeat(b)}</span><b>＝</b><b>？</b></div>`,
+      opts:numChoices(s,2,5).map(v=>opt(numOpt(v),v===s,ZH[v-1])), cols:3};
+  },
+  addMiss(){
+    const s=4+rnd(7), b=1+rnd(Math.min(5,s-1)), a=s-b, f=pick(FRUITS);
+    return {text:`？ ＋ ${b} ＝ ${s}`, say:[`有幾個${f.n}，再加${zhc(b)}個${f.n}，一共是${zhc(s)}個？`],
+      show:`<div class="eq"><span class="qbox">？</span><b>＋</b><span class="grp">${f.e.repeat(b)}</span><b>＝</b><span class="grp">${f.e.repeat(s)}</span></div>`,
+      opts:numChoices(a,Math.max(1,a-3),Math.min(10,a+3)).map(v=>opt(numOpt(v),v===a,ZH[v-1])), cols:3};
+  },
+  addBig(){
+    let a,b; do{ a=6+rnd(7); b=2+rnd(7); }while(a+b<11||a+b>20);
+    const s=a+b, f=pick(FRUITS);
+    return {text:`${a} ＋ ${b} ＝ ？`, say:[`${zhc(a)}個${f.n}，再加${zhc(b)}個，一共有幾個？`],
+      show:`<div class="eq"><span class="grp s">${f.e.repeat(a)}</span><b>＋</b><span class="grp s">${f.e.repeat(b)}</span><b>＝</b><b>？</b></div>`,
+      opts:numChoices(s,Math.max(2,s-3),Math.min(20,s+3)).map(v=>opt(numOpt(v),v===s,ZH[v-1])), cols:3};
+  },
+  pat(){
+    const lv=S.level, u=lv===1?[0,1]:lv===2?pick([[0,0,1],[0,1,1]]):[0,1,2];
+    const shown=(lv===1?4:5)+rnd(2), kinds=Math.max(...u)+1, items=shuffle(PAT_EMO).slice(0,kinds+1);
+    const at=i=>items[u[i%u.length]], ans=at(shown);
+    const pool=lv===1 ? items.slice(0,2) : shuffle([ans, ...shuffle(items.filter(x=>x!==ans)).slice(0,2)]);
+    return {text:'下一個是什麼？', say:['看一看，下一個是什麼呢？'],
+      show:`<div class="seqrow">${Array.from({length:shown},(_,i)=>`<span class="pi e">${at(i)}</span>`).join('')}<span class="pi q">？</span></div>`,
+      opts:shuffle(pool).map(e=>opt(e,e===ans)), cols:pool.length};
+  },
+  spellPic(){
+    const t=pick(SPELL.filter(s=>SPELL_PIC[sp(s)])), n=S.level===1?2:3;
+    const rest=SPELL.filter(s=>sp(s)!==sp(t) && (S.level>1 || (s.i!==t.i && s.f!==t.f)));
+    return {text:`「${t.c}」怎麼拼？`, say:[`${t.c}。${t.c}，怎麼拼呢？`],
+      show:`<div class="bigemo">${SPELL_PIC[sp(t)]}</div>`,
+      opts:shuffle([t,...shuffle(rest).slice(0,n-1)]).map(x=>opt(`<span class="zy2">${sp(x)}</span>`,x===t,x.c)), cols:n};
+  },
+  spellJoin(){
+    const pool=SPELL.filter(s=>SPELL_PIC[sp(s)]), t=pick(pool), n=S.level===1?2:3;
+    const wrong=shuffle(pool.filter(s=>s.i!==t.i && s.f!==t.f)).slice(0,n-1);
+    return {text:`${t.i} ＋ ${t.f} ＝ ？`, say:[`${t.i}，${t.f}，合起來念，是哪一個呢？`],
+      show:`<div class="zybig"><span>${t.i}</span>＋<span>${t.f}</span>＝<span class="qb2">？</span></div>`,
+      opts:shuffle([t,...wrong]).map(x=>opt(SPELL_PIC[sp(x)],x===t,x.c)), cols:n};
+  },
+  spellChar(){
+    const t=pick(SPELL), wrong=shuffle(SPELL.filter(s=>s.c!==t.c)).slice(0,2);
+    return {text:`${t.i} ＋ ${t.f} ＝ 哪一個字？`, say:[`${t.i}，${t.f}，合起來念什麼字呢？`],
+      show:`<div class="zybig"><span>${t.i}</span>＋<span>${t.f}</span>＝<span class="qb2">？</span></div>`,
+      opts:shuffle([t,...wrong]).map(x=>opt(`<span class="zy">${x.c}</span>`,x===t,x.c)), cols:3};
+  },
+  spellMiss(){
+    const t=pick(SPELL), fin=Math.random()<.5, key=fin?'f':'i';
+    const all=[...new Set(SPELL.map(s=>s[key]))], wrong=shuffle(all.filter(x=>x!==t[key])).slice(0,2);
+    return {text:`「${t.c}」少了哪一個注音？`, say:[`${t.c}。${t.c}，少了哪一個注音呢？`],
+      show:`<div class="zybig"><span>${t.c}</span>＝<span class="${fin?'':'qb2'}">${fin?t.i:'？'}</span>＋<span class="${fin?'qb2':''}">${fin?'？':t.f}</span></div>`,
+      opts:shuffle([t[key],...wrong]).map(x=>opt(`<span class="zy">${x}</span>`,x===t[key],x)), cols:3};
+  },
   shape(){
     const t=pick(SHAPES), list=shuffle([t,...others(SHAPES,2,t)]);
     return {text:`哪一個是${t.n}？`, say:[`哪一個是${t.n}？`], opts:list.map(s=>opt(shapeSVG(s),s===t,s.n)), cols:3};
@@ -1148,23 +1262,24 @@ const GEN = {
   }
 };
 const TAB_QUIZ = {
-  num:   [['count'],['count','compare','more'],['add','sub','seq','compare']],
-  color: [['color'],['color','mix'],['mix','pattern']],
-  shape: [['shape'],['shape','shapeObj'],['shapeObj','pattern']],
+  num:   [['count'],['count','compare','more','add'],['add','addMiss','addBig','sub','seq','compare']],
+  color: [['color'],['color','mix','pat'],['mix','pattern','pat']],
+  shape: [['shape'],['shape','shapeObj','pat'],['shapeObj','pattern','pat']],
   animal:[['animal'],['animal','animalCat'],['animalCat','animalEn']],
   zy:    [['zy'],['zy','zyFirst'],['zyFirst','zySpell']],
   abc:   [['abc'],['abcCase','abcFirst'],['abcHear','abcSpell','abcFirst']],
   word:  [['wordHear'],['wordHear'],['wordHear','animalEn']],
-  spell: [['zySpell'],['zySpell'],['zySpell']]
+  spell: [['spellPic','spellJoin'],['spellPic','spellJoin','spellChar'],['zySpell','spellChar','spellMiss']]
 };
 const QUEST_KINDS = [
   ['count','color','shape','odd','more','animal','abc'],
-  ['count','compare','mix','shapeObj','animalCat','odd','abcCase','abcFirst','zyFirst','wordHear'],
-  ['add','sub','seq','pattern','animalEn','zyFirst','zySpell','abcHear','abcSpell','compare']
+  ['count','compare','mix','shapeObj','animalCat','odd','abcCase','abcFirst','zyFirst','wordHear','add','pat','spellPic'],
+  ['add','sub','seq','pattern','animalEn','zyFirst','zySpell','abcHear','abcSpell','compare','addMiss','addBig','pat','spellChar']
 ];
 const QK_LABEL = {count:'🔢 數一數',color:'🎈 找顏色',shape:'🔷 找形狀',odd:'🔍 找不同',more:'⚖️ 比多少',animal:'🐾 聽叫聲',abc:'🔤 聽字母',
   compare:'🔢 比大小',mix:'🎨 混顏色',shapeObj:'🔷 找形狀',animalCat:'🐾 動物考考你',abcCase:'🔤 大小寫',abcFirst:'🔤 看圖找字母',zyFirst:'ㄅ 第一個注音',wordHear:'🇬🇧 英文單字',
-  add:'➕ 加法',sub:'➖ 減法',seq:'🔢 數字排隊',pattern:'🧩 找規律',animalEn:'🐾 英文動物',zySpell:'ㄅ 拼音',abcHear:'🔤 聽音找字母',abcSpell:'🔤 拼單字'};
+  add:'➕ 加法',sub:'➖ 減法',seq:'🔢 數字排隊',pattern:'🧩 找規律',animalEn:'🐾 英文動物',zySpell:'ㄅ 拼音',abcHear:'🔤 聽音找字母',abcSpell:'🔤 拼單字',
+  addS:'➕ 加法',addMiss:'➕ 缺加數',addBig:'➕ 20 以內加法',pat:'🧩 找規律',spellPic:'ㄅ 注音拼讀',spellJoin:'ㄅ 注音拼讀',spellChar:'ㄅ 注音拼讀',spellMiss:'ㄅ 注音拼讀'};
 
 /* ===================== 遊戲引擎 ===================== */
 let G = null;
@@ -1277,6 +1392,75 @@ function questDone(){
     say('你已經收集全部貼紙了！送你兩顆星星！');
     modal(`${charSVG(T.chars[2],'happy')}<h2>貼紙全部收集完成！</h2><p>好厲害！送你 2 ⭐</p>
       <div class="mbtns"><button class="bigbtn" data-act="startQuest">再玩一回合</button><button class="bigbtn alt" data-act="go" data-to="pet">去寵物小屋</button></div>`);
+  }
+}
+
+/* ===================== 動動腦（算一算／找規律／注音拼讀／翻牌配對） ===================== */
+const BRAIN = {
+  add:  {t:'算一算',   kinds:[['addS'],['add'],['addMiss','addBig','add']]},
+  pat:  {t:'找規律',   kinds:[['pat'],['pat'],['pat','pat','pattern']]},
+  spell:{t:'注音拼讀', kinds:[['spellPic','spellJoin'],['spellPic','spellJoin','spellChar'],['zySpell','spellChar','spellMiss']]}
+};
+function startBrain(k){
+  const B=BRAIN[k], kinds=B.kinds[S.level-1];
+  startGame({title:B.t, back:'home', m:TH().chars[k==='pat'?1:0], qs:Array.from({length:5},()=>GEN[pick(kinds)]()), onDone:brainDone(k)});
+}
+function brainDone(k){
+  return earned => {
+    sfx.win(); confetti();
+    say(`完成了！你得到${earned}顆星星！`);
+    modal(`${charSVG(G.m,'happy')}<h2>完成了！</h2><p>這次得到 <b>${earned}</b> 顆 ⭐<br>可以拿星星去照顧寵物喔！</p>
+      <div class="mbtns"><button class="bigbtn" data-act="brain" data-k="${k}">再玩一次</button>
+      <button class="bigbtn alt" data-act="go" data-to="pet">去寵物小屋</button>
+      <button class="bigbtn alt" data-act="go" data-to="home">回首頁</button></div>`);
+  };
+}
+
+/* 翻牌配對：小芽 3 對、小樹 6 對、大樹 8 對。每配成一對給 starPer() 顆星（只在配成當下給一次，過關不再另外加）。 */
+const MEM_EMO = ['🐶','🐱','🐰','🐻','🐼','🐸','🐥','🦁','🍎','🍓','🍌','🍇','🍉','🍒','🦄','🐢','🍩','🌸'];
+const MEM_CFG = {1:{pairs:3,cols:3}, 2:{pairs:6,cols:3}, 3:{pairs:8,cols:4}};
+let M = null;
+function memory(){
+  applySkin();
+  const c=MEM_CFG[S.level], em=shuffle(MEM_EMO).slice(0,c.pairs);
+  M={id:Math.random(), pairs:c.pairs, cols:c.cols, cards:shuffle([...em,...em]).map(e=>({e,st:0})), first:-1, lock:false, matched:0, earned:0};
+  render(`${topBar('翻牌配對')}
+  <main class="game memo">
+    <div class="gq"><div class="gm">${charSVG(TH().chars[0])}</div>
+      <div class="gbub"><span>翻兩張，找一樣的！<br>配成 <b id="mp">0</b> / ${c.pairs} 對</span></div></div>
+    <div class="mgrid" id="mg" style="--cols:${c.cols}">${M.cards.map((_,i)=>`<button class="stk fc" data-act="flip" data-i="${i}" aria-label="第 ${i+1} 張牌"><span class="fb">☁️</span><span class="ff">${M.cards[i].e}</span></button>`).join('')}</div>
+  </main>`);
+  say('翻兩張，找一樣的！');
+}
+function memPaint(i){
+  const el=document.querySelector(`#mg [data-i="${i}"]`); if(!el) return null;
+  const st=M.cards[i].st; el.classList.toggle('up',st===1); el.classList.toggle('ok',st===2); return el;
+}
+function memFlip(btn){
+  if(!M || M.lock) return;
+  const i=+btn.dataset.i, c=M.cards[i]; if(!c || c.st!==0) return;
+  c.st=1; memPaint(i); sfx.tap();
+  if(M.first<0){ M.first=i; return; }
+  const j=M.first, id=M.id, d=M.cards[j]; M.first=-1; M.lock=true;
+  const alive=()=>M && M.id===id && $('#mg');
+  if(d.e===c.e){
+    c.st=d.st=2; memPaint(j); memPaint(i); M.matched++;
+    M.earned+=starPer(); addStars(starPer(),btn); gainExp(1); sfx.ok();
+    const mp=$('#mp'); if(mp) mp.textContent=M.matched;
+    setTimeout(()=>{
+      if(!alive()) return;
+      if(M.matched===M.pairs){
+        sfx.win(); confetti(); say(`好棒！全部配成了！你得到${M.earned}顆星星！`);
+        modal(`${charSVG(TH().chars[0],'happy')}<h2>全部配成了！</h2><p>這次得到 <b>${M.earned}</b> 顆 ⭐<br>每配成一對 ${starPer()} 顆喔！</p>
+          <div class="mbtns"><button class="bigbtn" data-act="memory">再玩一次</button>
+          <button class="bigbtn alt" data-act="go" data-to="pet">去寵物小屋</button>
+          <button class="bigbtn alt" data-act="go" data-to="home">回首頁</button></div>`);
+      } else { say(pick(['配對成功！','一樣耶！','好厲害！'])); }
+      M.lock=false;
+    }, M.matched===M.pairs ? 700 : 450);
+  } else {
+    sfx.no();
+    setTimeout(()=>{ if(!alive()) return; c.st=0; d.st=0; memPaint(i); memPaint(j); M.lock=false; }, 900);
   }
 }
 
@@ -1677,12 +1861,13 @@ function help(){
     </section>
 
     <section class="stk hsec">
-      <h2>五個地方可以玩</h2>
+      <h2>六個地方可以玩</h2>
       <div class="hgrid">
         <div class="hcard" style="background:var(--mint)"><b>認知小鎮</b><p>數字、顏色、形狀、動物。點卡片會念出來。陪玩時可以問「家裡還有什麼是紅色的？」</p></div>
-        <div class="hcard" style="background:var(--pink)"><b>ㄅㄆㄇ ABC</b><p>注音、ABC（每個字母 2～3 個單字）、英文單字、描描看（用手指描數字、大小寫字母、注音）。大樹程度還有「拼音」。</p></div>
+        <div class="hcard" style="background:var(--pink)"><b>ㄅㄆㄇ ABC</b><p>注音、ABC（每個字母 2～3 個單字）、英文單字、描描看（用手指描數字、大小寫字母、注音）。「拼音」分頁三個程度都有，小芽、小樹有圖和較少的選項。</p></div>
         <div class="hcard" style="background:var(--butter)"><b>貼紙大冒險</b><p>每回合 3 個小挑戰，題目會依難度變化。完成一回合拿一張新貼紙。</p></div>
         <div class="hcard" style="background:var(--lilac)"><b>我的貼紙簿</b><p>每個主題各有 24 張貼紙。</p></div>
+        <div class="hcard" style="background:var(--peach)"><b>🧠 動動腦（首頁）</b><p>算一算、找規律、注音拼讀、翻牌配對，四個小遊戲都會跟著程度變難。</p></div>
         <div class="hcard" style="background:var(--sky)"><b>寵物家族</b><p>領養寵物，用星星餵牠、陪牠玩、幫牠打扮。答對題目牠就會長大，最高到 Lv.20。</p></div>
       </div>
       <h3>每個學習分頁右上角的「⭐ 小測驗」</h3>
@@ -1699,6 +1884,15 @@ function help(){
         <tr><th>難度</th><th>內容</th><th>每題星星</th></tr>
         ${[1,2,3].map(l=>`<tr><td>${LVN[l]}</td><td>${LVD[l]}</td><td class="n">${l} ⭐</td></tr>`).join('')}
       </table></div>
+      <p>首頁最上面的 🌱🌿🌳 三個大按鈕可以直接換程度（和 ⚙️ 裡的難度是同一個），覺得太簡單或太難就換。換程度不會影響星星、貼紙和寵物。</p>
+      <div class="htable"><table>
+        <tr><th>動動腦</th><th>🌱 小芽</th><th>🌿 小樹</th><th>🌳 大樹</th></tr>
+        <tr><td>算一算</td><td>5 以內加法，有圖</td><td>10 以內加法（加數 1～5）</td><td>缺加數（？＋3＝7）、20 以內加法</td></tr>
+        <tr><td>找規律</td><td>ABAB</td><td>AAB、ABB</td><td>ABCABC</td></tr>
+        <tr><td>注音拼讀</td><td>ㄇ＋ㄚ 配圖，2～3 個選項</td><td>三選一，拼音配圖／拼成字</td><td>聽音找拼音、拼成字、找缺少的注音</td></tr>
+        <tr><td>翻牌配對</td><td>3 對</td><td>6 對</td><td>8 對</td></tr>
+      </table></div>
+      <p>算一算、找規律、注音拼讀一次 5 題，答對每題給 1／2／3 ⭐（依程度）。翻牌配對每配成一對給同樣的星星，配成當下給一次，全部配完不會再重複加。</p>
       <p>開啟「自動建議」時，最近 15～20 題答對八成以上，回到首頁會跳出升級建議；答對不到四成，會建議換回簡單一點。要不要換由大人決定。</p>
     </section>
 
@@ -1784,7 +1978,7 @@ function help(){
 /* ===================== 事件 ===================== */
 const ACT = {
   go(b){ sfx.tap(); const to=b.dataset.to; if(to!=='rec') micOff(); if(to!=='settings'){ resetAsk=false; removeAsk=''; }
-    ({home, pet, quest, stickers, help, rec, voice, settings, adopt:adoptView, town:()=>learn('town'), cards:()=>learn('cards')})[to](); },
+    ({home, pet, quest, stickers, help, rec, voice, settings, memory, adopt:adoptView, town:()=>learn('town'), cards:()=>learn('cards')})[to](); },
   sound(b){ S.sound=!S.sound; save(); b.textContent=S.sound?'🔊':'🔇'; if(!S.sound){ try{speechSynthesis.cancel();}catch(e){} stopAudio(); } else say('聲音打開了'); },
   close(){ closeModal(); },
   gift(){ addStars(5); settings(); },
@@ -1793,7 +1987,7 @@ const ACT = {
   resetYes(){ const keep={sound:S.sound, voice:S.voice, rate:S.rate, theme:S.theme, level:S.level, autoLv:S.autoLv};
     try{localStorage.removeItem(KEY);}catch(e){} S=load(); Object.assign(S,keep); save(); resetAsk=false; home(); },
   setTheme(b){ S.theme=b.dataset.k; save(); applySkin(); sfx.pop(); settings(); },
-  setLevel(b){ S.level=+b.dataset.l; S.hist=[]; S.sug=''; save(); sfx.pop(); settings(); },
+  setLevel(b){ S.level=+b.dataset.l; S.hist=[]; S.sug=''; save(); sfx.pop(); if($('.sets')) settings(); else home(); },
   autoLv(){ S.autoLv=!S.autoLv; S.hist=[]; S.sug=''; save(); settings(); },
   sugYes(){ S.level=Math.max(1,Math.min(3,S.level+(S.sug==='up'?1:-1))); S.sug=''; S.hist=[]; save(); sfx.win(); confetti(); home(); },
   sugNo(){ S.sug=''; S.hist=[]; save(); closeModal(); },
@@ -1807,6 +2001,9 @@ const ACT = {
   tile(b){ tileTap(b); },
   cnt(b){ if(b.classList.contains('counted')) return; G.cnt++; b.classList.add('counted'); b.insertAdjacentHTML('beforeend',`<b>${G.cnt}</b>`); sfx.pop(); say(ZH[G.cnt-1]||String(G.cnt)); },
   startQuest(){ sfx.tap(); startQuest(); },
+  brain(b){ sfx.tap(); startBrain(b.dataset.k); },
+  memory(){ sfx.tap(); memory(); },
+  flip(b){ memFlip(b); },
   stkTap(b){ sfx.pop(); const [x,y]=centerOf(b); floatAt('✨',x,y); },
   tset(b){ TR.set=b.dataset.k; learn('cards'); traceSay(); },
   tmove(b){ const L=TSETS[TR.set].list; TR.idx[TR.set]=(TR.idx[TR.set]+(+b.dataset.d)+L.length)%L.length; learn('cards'); traceSay(); },
