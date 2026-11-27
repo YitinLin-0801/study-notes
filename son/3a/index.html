@@ -95,6 +95,18 @@ textarea{width:100%;min-height:90px;font-size:14px;border-radius:10px;border:1px
 .key{font-size:22px;font-weight:700;padding:8px 0;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;cursor:pointer}
 .key.go{background:var(--brand);color:#fff;border-color:var(--brand);font-size:20px}
 @media (min-width:600px){.opts{grid-template-columns:1fr 1fr}}
+/* 填空題、問答題 */
+.fillin{display:block;width:100%;max-width:100%;box-sizing:border-box;height:60px;min-height:56px;font-size:24px;padding:8px 14px;border:3px solid var(--brand);border-radius:14px;background:var(--bg);color:var(--ink);font-family:inherit;margin:4px 0}
+.fillin:disabled,.fillin[readonly]{border-color:var(--line);opacity:1;-webkit-text-fill-color:var(--ink)}
+.fillgo{margin-top:10px;min-height:56px}
+.fillgo:disabled{opacity:.45;cursor:default}
+.work{display:block;width:100%;max-width:100%;box-sizing:border-box;min-height:160px;font-size:20px;line-height:1.5;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-family:inherit;resize:vertical}
+.work[readonly]{opacity:.9}
+.elab{display:block;font-weight:700;font-size:17px;margin:10px 0 4px}
+.rv{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--chip)}
+.rvs{font-size:19px;margin-top:2px;word-break:break-word}
+.rvl{margin:4px 0 0;padding-left:22px;font-size:17px}
+.kindtag{background:var(--brand-soft);color:var(--brand)}
 /* 寵物 */
 .petStage{text-align:center;padding:10px 0 4px;position:relative;min-height:190px}
 .petEmoji{display:inline-block;line-height:1.1;cursor:pointer;user-select:none;transition:font-size .4s}
@@ -219,6 +231,11 @@ input.txt{width:100%;font-size:18px;padding:10px 12px;border-radius:12px;border:
       <div class="card">
         <h2>選題型</h2>
         <div class="chips" id="pTypes"></div>
+      </div>
+      <div class="card">
+        <h2>題目種類</h2>
+        <div class="chips" id="pKinds"></div>
+        <div class="muted" id="pKindNote" style="margin-top:6px"></div>
       </div>
       <div class="card">
         <h2>出題順序</h2>
@@ -1169,6 +1186,185 @@ addBank("C",[
 [22,"sf","網路上的資料一定都是正確的。",false,"網路資料要查證。"]
 ]);
 
+/* ===================== 新題型：填空題（fill）與問答題（essay），只有期末範圍單元 =====================
+   內容全部來自本頁已有的重點、題目說明與學校 115 計畫列出的單字句型。國語、社會的期末課本照片還沒有，所以不加。
+   id 規則：只能往後面新增，不要在中間插入（會讓舊紀錄對錯位置）。 */
+const normT=v=>String(v==null?"":v).normalize("NFKC").replace(/[‘’ʼ`´]/g,"'").replace(/⁄/g,"/").replace(/(\d),(?=\d)/g,"$1").replace(/\s+/g,"").toLowerCase().replace(/[。．.，,、！!？?；;：:]+$/,"").replace(/臺/g,"台");
+function matchAcc(v,acc){const n=normT(v);if(!n)return false;const m=n.replace(/^答:?/,"");return (acc||[]).some(a=>{const x=normT(a);return x!==""&&(x===n||x===m);});}
+const nacc=(n,...u)=>{const s=[String(n)];u.forEach(x=>s.push(n+x));if(n>=0&&n<=10)s.push(CNN[n]);return s;};
+let mfi=0,mei=0;
+function mf(l,ty,name,make){Q.push({s:"math",id:`MF${l}-${mfi++}`,l,ty,kind:"fill",title:name,make});}
+function me(l,ty,name,make){Q.push({s:"math",id:`ME${l}-${mei++}`,l,ty,kind:"essay",title:name,make});}
+/* ---- 數學：填空題（第 6～9 單元） ---- */
+mf(6,"cf","填空：除法算式",()=>{const k=R(2,9),m=R(2,9),N=k*m;
+  return pick([{q:`${N} ÷ ${k} ＝（　）`,acc:nacc(m),e:`想 ${k} 的乘法口訣：${k} × ${m} ＝ ${N}，所以 ${N} ÷ ${k} ＝ ${m}。`},
+    {q:`${N} ÷（　）＝ ${m}`,acc:nacc(k),e:`想：什麼數乘 ${m} 等於 ${N}？${k} × ${m} ＝ ${N}，所以是 ${k}。`},
+    {q:`因為 ${k} × ${m} ＝ ${N}，所以 ${N} ÷ ${m} ＝（　）`,acc:nacc(k),e:`${k} × ${m} ＝ ${N}，所以 ${N} ÷ ${m} ＝ ${k}。`}]);});
+mf(6,"cf","填空：平分每份幾個",()=>{const k=R(2,9),m=R(2,9),N=k*m,[th,u]=pick(DV_THINGS);
+  return {q:`把 ${N} ${u}${th}平分給 ${k} 位小朋友，每位可以分到（　）${u}。`,acc:nacc(m,u),e:`平分就是每一份一樣多。${N} ÷ ${k} ＝ ${m}（因為 ${k} × ${m} ＝ ${N}），每位分到 ${m} ${u}。`};});
+mf(6,"cf","填空：分裝成幾份",()=>{const k=R(2,9),m=R(2,9),N=k*m,[th,u]=pick(DV_THINGS),bx=pick(["袋","盒"]);
+  return {q:`有 ${N} ${u}${th}，每 ${k} ${u}裝成一${bx}，可以裝成（　）${bx}。`,acc:nacc(m,bx),e:`想：${N} 裡面有幾個 ${k}？${k} × ${m} ＝ ${N}，所以 ${N} ÷ ${k} ＝ ${m}，可以裝成 ${m} ${bx}。`};});
+mf(6,"cf","填空：除法的名詞",()=>pick([
+  {q:"除法的答案叫做（　）。",acc:["商"],e:"除法的答案叫做「商」（商是多少？就是除法的答案）。"},
+  {q:"平分就是每一份（　）多。",acc:["一樣","一樣多"],e:"平分就是每一份一樣多。"},
+  {q:"乘法和除法是（　）的，可以互相檢查。",acc:["相反","相反的"],e:"乘法和除法是相反的，可以互相檢查。"}]));
+mf(6,"yy","填空：分好之後原來有幾個",()=>{const k=R(2,9),m=R(2,9),N=k*m;
+  return {q:`${pick(NAMES)}把一些餅乾平分給 ${k} 個人，每人分到 ${m} 片，原來有（　）片餅乾。`,acc:nacc(N,"片"),e:`每人 ${m} 片，有 ${k} 個人，所以原來有 ${k} × ${m} ＝ ${N} 片。`};});
+mf(7,"gg","填空：公斤換成公克",()=>{const k=R(1,9);return {q:`${k} 公斤 ＝（　）公克`,acc:nacc(k*1000,"公克"),e:`1 公斤＝1000 公克。${k} 公斤就是 ${k} 個 1000 公克：${k*1000} 公克。`};});
+mf(7,"gg","填空：公克換成公斤",()=>{const k=R(1,9);return {q:`${k*1000} 公克 ＝（　）公斤`,acc:nacc(k,"公斤"),e:`1000 公克＝1 公斤。${k*1000} 裡面有 ${k} 個 1000，所以是 ${k} 公斤。`};});
+mf(7,"gg","填空：幾公斤幾公克換成公克",()=>{const k=R(1,9),r=R(1,19)*50;return {q:`${k} 公斤 ${r} 公克 ＝（　）公克`,acc:nacc(k*1000+r,"公克"),e:`${k} 公斤＝${k*1000} 公克，再加 ${r} 公克：${k*1000} ＋ ${r} ＝ ${k*1000+r} 公克。`};});
+mf(7,"gg","填空：公克換成幾公斤幾公克",()=>{const k=R(1,9),r=R(1,19)*50,g=k*1000+r,askKg=Math.random()<.5;
+  return {q:askKg?`${g} 公克 ＝（　）公斤 ${r} 公克`:`${g} 公克 ＝ ${k} 公斤（　）公克`,acc:askKg?nacc(k,"公斤"):nacc(r,"公克"),e:`${g} 公克 ＝ ${k*1000} 公克 ＋ ${r} 公克 ＝ ${k} 公斤 ${r} 公克。（每 1000 公克換成 1 公斤）`};});
+mf(7,"gg","填空：重量加減算成公克",()=>{const k1=R(2,6),g1=R(1,19)*50,k2=R(1,k1-1),g2=R(1,19)*50,x=k1*1000+g1,y=k2*1000+g2,add=Math.random()<.5,T=add?x+y:x-y;
+  return {q:`${k1} 公斤 ${g1} 公克 ${add?"＋":"－"} ${k2} 公斤 ${g2} 公克 ＝（　）公克`,acc:nacc(T,"公克"),e:`先都換成公克：${x} ${add?"＋":"－"} ${y} ＝ ${T} 公克。`};});
+mf(7,"gg","填空：單位與關係",()=>{const g=["一枝鉛筆","一顆雞蛋","一片餅乾","一顆橡皮擦","一個乒乓球"],kg=["一個大西瓜","一袋白米","一位小學生的體重","一輛腳踏車"];const isG=Math.random()<.5,it=pick(isG?g:kg);
+  return pick([{q:"1 公斤 ＝ 1000（　）。",acc:["公克"],e:"1 公斤＝1000 公克。"},
+    {q:"公斤和公克，比較大的單位是（　）。",acc:["公斤"],e:"1 公斤＝1000 公克，所以公斤是比較大的單位。"},
+    {q:`${it}，用「公斤」還是「公克」來說它有多重比較合適？`,acc:isG?["公克"]:["公斤"],e:isG?`${it}很輕，用比較小的單位「公克」。`:`${it}比較重，用比較大的單位「公斤」。`}]);});
+mf(8,"fs","填空：分數怎麼讀",()=>{const b=R(2,10),a=R(1,b-1);
+  return {q:`${fr(a,b)} 讀作（　）。<br><span class="muted">（用中文寫，例如：二分之一）</span>`,acc:[fcn(a,b),`${b}分之${a}`],e:`先讀下面的分母，再讀上面的分子：${b} 分之 ${a}，寫成中文是「${fcn(a,b)}」。`};});
+mf(8,"fs","填空：分數怎麼寫",()=>{const b=R(2,10),a=R(1,b-1);
+  return {q:`${fcn(a,b)} 用數字寫成分數是（　）。<br><span class="muted">（用斜線寫，分子在前面，例如：1/2）</span>`,acc:[`${a}/${b}`],e:`${CNN[b]}分之${CNN[a]}：分母是 ${b}、分子是 ${a}，寫成 ${a}/${b}（也就是 ${fr(a,b)}）。`};});
+mf(8,"fs","填空：分母和分子",()=>{const b=R(2,10),a=R(1,b-1);
+  return pick([{q:`在 ${fr(a,b)} 裡，下面的 ${b} 叫做（　）。`,acc:["分母"],e:"下面的數是分母，表示平分成幾份。"},
+    {q:`在 ${fr(a,b)} 裡，上面的 ${a} 叫做（　）。`,acc:["分子"],e:"上面的數是分子，表示取幾份。"}]);});
+mf(8,"fs","填空：幾個單位分數",()=>{const b=R(2,10),n=R(2,b);
+  return pick([{q:`${fr(n,b)} 是（　）個 ${fr(1,b)}。`,acc:nacc(n,"個"),e:`${fr(n,b)} 表示取了 ${n} 份，每份是 ${fr(1,b)}，所以是 ${n} 個 ${fr(1,b)}。`},
+    {q:`${n} 個 ${fr(1,b)} 合起來是 ${fr("（　）",b)}。`,acc:nacc(n),e:`${n} 個 ${fr(1,b)} 就是取 ${n} 份，所以是 ${fr(n,b)}，分子是 ${n}。`}]);});
+mf(8,"fs","填空：分數與 1",()=>{const b=R(2,10);
+  return pick([{q:`${fr(b,b)} ＝（　）`,acc:["1","一"],e:`平分成 ${b} 份，${b} 份全部合起來，就是整個，也就是 1。`},
+    {q:`1 ＝ ${fr("（　）",b)}`,acc:nacc(b),e:`1 個整體平分成 ${b} 份，全部 ${b} 份就是 ${fr(b,b)}，所以分子是 ${b}。`}]);});
+mf(8,"fs","填空：吃了幾分之幾",()=>{const b=R(2,10),a=R(1,b-1),th=pick(["蛋糕","披薩","西瓜","巧克力"]),nm=pick(NAMES);
+  return {q:`一個${th}平分成 ${b} 份，${nm}吃了 ${a} 份，吃了全部的（　）。<br><span class="muted">（寫中文或寫 ${a}/${b} 都可以）</span>`,acc:[fcn(a,b),`${a}/${b}`,`${b}分之${a}`],e:`平分成 ${b} 份（分母），吃了 ${a} 份（分子），所以是${fcn(a,b)}。`};});
+mf(8,"fs","填空：要塗幾格",()=>{const b=R(2,10),a=R(1,b-1);
+  return {q:`一個長條平分成 ${b} 格，要塗出它的 ${fr(a,b)}，要塗（　）格。`,acc:nacc(a,"格"),e:`分母 ${b} 表示平分成 ${b} 格，分子 ${a} 表示要塗 ${a} 格。`};});
+mf(9,"bl","填空：數字規律",()=>{const up=Math.random()<.7,d=pick([2,3,4,5,6,7,8,9,10]),st=up?R(1,30):R(d*5+1,d*5+40),seq=Array.from({length:6},(_,i)=>up?st+d*i:st-d*i),bi=R(2,5);
+  return {q:`找出規律，填入（　）：<br><span class="seq">${seq.map((v,i)=>i===bi?"（　）":v).join("、")}</span>`,acc:nacc(seq[bi]),e:`看相鄰的兩個數，每次${up?"多":"少"} ${d}。所以（　）＝ ${seq[bi-1]} ${up?"＋":"－"} ${d} ＝ ${seq[bi]}。`};});
+mf(9,"bl","填空：劃記數一數",()=>{const n=R(6,24);
+  return {q:`<span class="muted">每個「正」字代表 5，一、丅、下、止 代表 1、2、3、4。</span><br>劃記「${tally(n)}」代表（　）個。`,acc:nacc(n,"個"),e:`${tally(n)}：${Math.floor(n/5)} 個「正」＝ ${Math.floor(n/5)*5}，再加 ${n%5}，一共 ${n} 個。`};});
+mf(9,"bl","填空：看表格找出最多的",()=>{const n=R(3,5),fs=shuffle(FRUITS).slice(0,n),vs=distinctN(n,2,15),it=fs.map((f,i)=>({n:f[0],e:f[1],v:vs[i]})),big=Math.random()<.5,t=it.reduce((p,c)=>(big?c.v>p.v:c.v<p.v)?c:p);
+  return {q:`<span class="muted">全班票選最喜歡的水果（單位：票）</span>${tblHTML(["水果","票數"],it.map(x=>[x.e+" "+x.n,x.v]))}哪一種水果的票數最${big?"多":"少"}？（寫水果名字）`,acc:[t.n],e:`比較票數：${it.map(z=>z.v).join("、")}，最${big?"多":"少"}的是 ${t.v} 票，是${t.n}。`};});
+mf(9,"bl","填空：表格的橫列與直行",()=>pick([
+  {q:"水果店三天賣出的箱數表格：要算「星期一三種水果一共賣出幾箱」，要看那一（　）。<br><span class=\"muted\">（寫「橫列」或「直行」）</span>",acc:["橫列","橫","橫的"],e:"算星期一三種水果一共賣幾箱，要看星期一那一橫列，把橫列的數加起來。"},
+  {q:"水果店三天賣出的箱數表格：要算「三天一共賣出幾箱蘋果」，要看那一（　）。<br><span class=\"muted\">（寫「橫列」或「直行」）</span>",acc:["直行","直","直的"],e:"算三天一共賣出幾箱某一種水果，要看那種水果那一直行，把直行的數加起來。"}]));
+mf(9,"bl","填空：圖案數量的規律",()=>{const a=R(1,3),d=R(1,3),sym=pick(["⭐","🔴","🍎","🔷"]),show=3,askN=R(4,5);
+  return {q:`下面的圖案一個比一個多，找出規律。<br>${Array.from({length:show},(_,i)=>`第 ${i+1} 個：${sym.repeat(a+d*i)}`).join("<br>")}<br>第 ${askN} 個有（　）個${sym}。`,acc:nacc(a+d*(askN-1),"個"),e:`每一個都比前一個多 ${d} 個。第 ${askN} 個是 ${a}＋${d}×${askN-1}＝${a+d*(askN-1)} 個。`};});
+/* ---- 數學：問答題（應用題，寫算式和過程；答案自動批改，算式過程自己對照） ---- */
+me(6,"yy","問答：平分",()=>{const k=R(2,9),m=R(2,9),N=k*m,nm=pick(NAMES),[th,u]=pick(DV_THINGS);
+  return {q:`${nm}有 ${N} ${u}${th}，平分給 ${k} 位朋友，每位朋友可以分到幾${u}？`,std:`${N} ÷ ${k} ＝ ${m}`,steps:["看到「平分」，要用除法。",`列算式：${N} ÷ ${k}。`,`想乘法口訣：${k} × ${m} ＝ ${N}，所以 ${N} ÷ ${k} ＝ ${m}。`,`答：每位朋友可以分到 ${m} ${u}。`],a:`${m} ${u}`,fa:nacc(m,u),e:`${N} ÷ ${k} ＝ ${m}`};});
+me(6,"yy","問答：分裝",()=>{const k=R(2,9),m=R(2,9),N=k*m,[th,u]=pick(DV_THINGS),bx=pick(["袋","盒"]);
+  return {q:`有 ${N} ${u}${th}，每 ${k} ${u}裝成一${bx}，可以裝成幾${bx}？`,std:`${N} ÷ ${k} ＝ ${m}`,steps:[`想：${N} 裡面有幾個 ${k}？要用除法。`,`列算式：${N} ÷ ${k}。`,`${k} × ${m} ＝ ${N}，所以 ${N} ÷ ${k} ＝ ${m}。`,`答：可以裝成 ${m} ${bx}。`],a:`${m} ${bx}`,fa:nacc(m,bx),e:`${N} ÷ ${k} ＝ ${m}`};});
+me(6,"yy","問答：先乘再除",()=>{const a=R(2,9),b=R(2,9),T=a*b,ds=[];for(let c=2;c<=9;c++)if(T%c===0)ds.push(c);const c=pick(ds);
+  return {q:`每盒有 ${a} 顆糖，${b} 盒一共有幾顆？如果把這些糖平分給 ${c} 個人，每人可以分到幾顆？（答案寫每人分到的顆數）`,std:`${a} × ${b} ＝ ${T}，${T} ÷ ${c} ＝ ${T/c}`,steps:[`先算一共有幾顆：${a} × ${b} ＝ ${T}。`,`再平分給 ${c} 個人：${T} ÷ ${c} ＝ ${T/c}。`,`答：每人分到 ${T/c} 顆。`],a:`${T/c} 顆`,fa:nacc(T/c,"顆"),e:`${a}×${b}÷${c}＝${T/c}`};});
+me(6,"yy","問答：原來有幾個",()=>{const k=R(2,9),m=R(2,9),N=k*m;
+  return {q:`${pick(NAMES)}把一些餅乾平分給 ${k} 個人，每人分到 ${m} 片，原來有幾片餅乾？`,std:`${k} × ${m} ＝ ${N}`,steps:[`每人 ${m} 片，有 ${k} 個人。`,`原來有 ${k} 個 ${m} 片：${k} × ${m} ＝ ${N}。`,"（乘法和除法是相反的：" + `${N} ÷ ${k} ＝ ${m}，可以檢查。）`,`答：原來有 ${N} 片餅乾。`],a:`${N} 片`,fa:nacc(N,"片"),e:`${k}×${m}＝${N}`};});
+me(7,"yy","問答：公斤加公克",()=>{const nm=pick(NAMES),k=R(1,5),g=R(1,9)*100,T=k*1000+g;
+  return {q:`${nm}買了 ${k} 公斤的橘子和 ${g} 公克的葡萄，合起來重幾公克？`,std:`${k} × 1000 ＋ ${g} ＝ ${T}`,steps:[`單位不一樣，先把公斤換成公克：${k} 公斤＝${k*1000} 公克。`,`再相加：${k*1000} ＋ ${g} ＝ ${T}。`,`答：合起來重 ${T} 公克。`],a:`${T} 公克`,fa:nacc(T,"公克"),e:`${k*1000}＋${g}＝${T}`};});
+me(7,"yy","問答：米剩下多少",()=>{const k=R(1,5),g=R(1,9)*100,T=(k+1)*1000-g;
+  return {q:`一袋米重 ${k+1} 公斤，煮飯用掉 ${g} 公克，還剩幾公克？`,std:`${k+1} × 1000 － ${g} ＝ ${T}`,steps:[`先把公斤換成公克：${k+1} 公斤＝${(k+1)*1000} 公克。`,`用掉的要減掉：${(k+1)*1000} － ${g} ＝ ${T}。`,`答：還剩 ${T} 公克。`],a:`${T} 公克`,fa:nacc(T,"公克"),e:`${(k+1)*1000}－${g}＝${T}`};});
+me(7,"yy","問答：兩個重量合起來",()=>{const k1=R(1,5),g1=R(1,19)*50,k2=R(1,5),g2=R(1,19)*50,T=(k1+k2)*1000+g1+g2;
+  return {q:`甲袋重 ${k1} 公斤 ${g1} 公克，乙袋重 ${k2} 公斤 ${g2} 公克，兩袋合起來重多少？（可以寫幾公斤幾公克，也可以寫公克）`,std:`${k1} 公斤 ${g1} 公克 ＋ ${k2} 公斤 ${g2} 公克 ＝ ${kgg(T)}`,steps:[`公斤加公斤：${k1} ＋ ${k2} ＝ ${k1+k2}。`,`公克加公克：${g1} ＋ ${g2} ＝ ${g1+g2}。${g1+g2>=1000?"公克滿 1000 要換成 1 公斤。":""}`,`合起來是 ${kgg(T)}（＝ ${T} 公克）。`],a:`${kgg(T)}（＝ ${T} 公克）`,fa:[kgg(T),T+"公克",String(T)],e:`${kgg(T)}`};});
+me(7,"yy","問答：重量差多少",()=>{const k1=R(3,6),g1=R(0,19)*50,k2=R(1,k1-1),g2=R(1,19)*50,x=k1*1000+g1,y=k2*1000+g2,T=x-y;
+  return {q:`甲箱重 ${kgg(x)}，乙箱重 ${kgg(y)}，甲箱比乙箱重多少公克？`,std:`${x} － ${y} ＝ ${T}`,steps:[`比「重多少」要用減法，大的減小的。`,`先都換成公克：甲 ${x} 公克，乙 ${y} 公克。`,`${x} － ${y} ＝ ${T}。`,`答：甲箱比乙箱重 ${T} 公克。`],a:`${T} 公克`,fa:nacc(T,"公克").concat([kgg(T)]),e:`${x}－${y}＝${T}`};});
+me(8,"fs","問答：還剩幾分之幾",()=>{const b=R(2,10),a=R(1,b-1),th=pick(["蛋糕","披薩","西瓜","巧克力"]),nm=pick(NAMES),r=b-a;
+  return {q:`一個${th}平分成 ${b} 份，${nm}吃了 ${a} 份，還剩下全部的幾分之幾？（寫中文或寫 ${r}/${b} 都可以）`,std:`${b} － ${a} ＝ ${r}（份），剩下 ${fr(r,b)}`,steps:[`平分成 ${b} 份，所以分母是 ${b}。`,`吃了 ${a} 份，還剩 ${b} － ${a} ＝ ${r} 份。`,`剩下的 ${r} 份是全部的 ${fcn(r,b)}。`,`答：還剩下 ${fcn(r,b)}（${r}/${b}）。`],a:`${fcn(r,b)}（${r}/${b}）`,fa:[fcn(r,b),`${r}/${b}`,`${b}分之${r}`],e:`剩 ${r} 份，是 ${fcn(r,b)}`};});
+me(8,"fs","問答：誰吃得比較多",()=>{const b=R(3,10);let x=R(1,b-1),y;do{y=R(1,b-1);}while(y===x);const [n1,n2]=shuffle(NAMES).slice(0,2),th=pick(["披薩","蛋糕","西瓜"]),w=x>y?n1:n2;
+  return {q:`同一個${th}平分成 ${b} 份，${n1}吃了 ${fr(x,b)}，${n2}吃了 ${fr(y,b)}，誰吃得比較多？（寫名字）`,std:`${fr(x,b)} ${x>y?"＞":"＜"} ${fr(y,b)}`,steps:[`分母都是 ${b}（都平分成 ${b} 份），所以只要比分子。`,`${n1}取了 ${x} 份，${n2}取了 ${y} 份。`,`${x} ${x>y?"＞":"＜"} ${y}，取的份數多的比較大。`,`答：${w}吃得比較多。`],a:w,fa:[w],e:`${x} ${x>y?"＞":"＜"} ${y}`};});
+me(9,"bl","問答：表格最多比最少多幾票",()=>{const n=R(3,5),fs=shuffle(FRUITS).slice(0,n),vs=distinctN(n,2,15),it=fs.map((f,i)=>({n:f[0],e:f[1],v:vs[i]})),mx=it.reduce((p,c)=>c.v>p.v?c:p),mn=it.reduce((p,c)=>c.v<p.v?c:p),d=mx.v-mn.v;
+  return {q:`<span class="muted">全班票選最喜歡的水果（單位：票）</span>${tblHTML(["水果","票數"],it.map(x=>[x.e+" "+x.n,x.v]))}票數最多的水果，比票數最少的水果多幾票？`,std:`${mx.v} － ${mn.v} ＝ ${d}`,steps:[`看表格，票數是 ${it.map(z=>z.v).join("、")}。`,`最多的是${mx.n} ${mx.v} 票，最少的是${mn.n} ${mn.v} 票。`,`大的減小的：${mx.v} － ${mn.v} ＝ ${d}。`,`答：多 ${d} 票。`],a:`${d} 票`,fa:nacc(d,"票"),e:`${mx.v}－${mn.v}＝${d}`};});
+me(9,"bl","問答：每次多一樣多的規律",()=>{const nm=pick(NAMES),st=R(2,15),d=R(2,9),n=R(4,6),v=st+d*(n-1);
+  return {q:`${nm}第 1 週存了 ${st} 元，以後每一週都比前一週多存 ${d} 元，第 ${n} 週存了幾元？`,std:`${st} ＋ ${d} × ${n-1} ＝ ${v}`,steps:[`每次多 ${d}，一個一個往下算：`,Array.from({length:n},(_,i)=>`第 ${i+1} 週 ${st+d*i} 元`).join("、")+"。",`從第 1 週到第 ${n} 週，加了 ${n-1} 次 ${d}：${st} ＋ ${d} × ${n-1} ＝ ${v}。`,`答：第 ${n} 週存 ${v} 元。`],a:`${v} 元`,fa:nacc(v,"元"),e:`${st}＋${d}×${n-1}＝${v}`};});
+me(9,"bl","問答：二維表格合計",()=>{const days=["星期一","星期二","星期三"],its=shuffle(FRUITS).slice(0,3),d=days.map(()=>its.map(()=>R(3,20))),j=R(0,2),T=d.reduce((p,r)=>p+r[j],0);
+  return {q:`<span class="muted">水果店三天賣出的箱數（單位：箱）</span>${tblHTML(["",...its.map(f=>f[1]+f[0])],days.map((n,i)=>[n,...d[i]]))}三天一共賣出幾箱${its[j][0]}？`,std:`${d.map(r=>r[j]).join(" ＋ ")} ＝ ${T}`,steps:[`要算「${its[j][0]}」三天的合計，看${its[j][0]}那一直行。`,`三天分別是 ${d.map(r=>r[j]).join("、")} 箱。`,`相加：${d.map(r=>r[j]).join(" ＋ ")} ＝ ${T}。`,`答：三天一共賣出 ${T} 箱${its[j][0]}。`],a:`${T} 箱`,fa:nacc(T,"箱"),e:`${T} 箱`};});
+/* ---- 自然：填空題與問答題（來自上面各小節的重點與說明） ---- */
+const SCI_FILL=[
+[31,"風從北方吹來，叫做（　）風。",["北","北風"],"風向是用「風吹來的方向」來命名，從北方吹來的就是北風。"],
+[31,"風從東邊吹來，叫做（　）風。",["東","東風"],"東風是從東邊吹來的風。"],
+[31,"風從南邊吹來，叫做（　）風。",["南","南風"],"風從南邊吹來，叫做南風。"],
+[31,"風吹來的方向叫做（　）。",["風向"],"風向就是風從哪個方向吹來。"],
+[31,"風的力量大小叫做（　）。",["風力"],"風力是風吹得有多強、力量有多大。"],
+[31,"旗子被風吹得往西邊飄，表示風是從（　）邊吹來的。",["東","東邊"],"旗子是被風吹著走的，往西邊飄，表示風從東邊吹來，叫做東風。"],
+[31,"自製（　　　）可以幫我們觀察風向和風力。",["風力風向計","風向風力計"],"風力風向計可以幫我們看風從哪裡來（風向），以及風有多大（風力）。"],
+[31,"風力越大，旗子擺動得越（　）。",["厲害","明顯"],"風吹得越強，旗子擺動得越厲害。"],
+[32,"空氣（　）固定的形狀。<br><span class=\"muted\">（寫「有」或「沒有」）</span>",["沒有","沒"],"空氣沒有固定形狀，裝進什麼容器就變成什麼形狀。"],
+[32,"空氣會占（　），所以吹氣球時，氣球會變大。",["空間","位置"],"空氣需要空間，所以把氣球撐大。"],
+[32,"空氣有（　），所以打足氣的球比沒氣的球重。",["重量"],"空氣有重量，所以裝了空氣的球比較重。"],
+[32,"同一顆球，（　）的時候比較重。<br><span class=\"muted\">（寫「打足氣」或「沒氣」）</span>",["打足氣","打足氣的"],"空氣有重量，所以裝了空氣的球比較重。"],
+[32,"杯口朝下垂直壓進水裡，水很難把杯子填滿，是因為杯子裡的（　）占著位置。",["空氣"],"空氣會占空間，水不容易進到杯子裡。"],
+[32,"空氣沒有固定的（　），裝進什麼容器就變成什麼形狀。",["形狀"],"空氣沒有固定形狀，會隨容器改變。"],
+[33,"風就是流動的（　）。",["空氣"],"空氣流動就形成了風。"],
+[33,"風力發電是風吹動（　）來發電。",["葉片","風力發電機的葉片"],"風吹動風力發電機的葉片，就能發電。"],
+[33,"帆船是風吹動（　）而往前走。",["帆"],"風吹在帆上，推著船前進。"],
+[33,"風箏需要有適當的（　）才飛得起來。",["風"],"風箏需要有適當的風才飛得起來，下雨、打雷時不安全。"],
+[33,"電風扇轉動時，是讓（　）流動，產生風。",["空氣"],"電風扇轉動，把空氣吹得流動起來。"],
+[21,"食鹽、砂糖、細砂放進水裡攪拌，不會溶解的是（　）。",["細砂","沙子","砂"],"食鹽和砂糖會溶解在水中，細砂不會，會沉在杯底。"],
+[21,"聞物質的氣味，要用手輕輕把氣味（　）到鼻子前。",["搧","扇"],"搧聞法比較安全。"],
+[22,"糖放進水裡攪拌後看不見了，是因為糖（　）在水裡了。",["溶解","溶"],"糖變成很小很小的粒子分散在水裡，這叫做溶解。"],
+[22,"水溫越（　），能溶解的砂糖越多。",["高"],"水溫高，溶解量比較多。"],
+[22,"水量越（　），能溶解的砂糖越多。",["多"],"水量多，可以溶解的砂糖也比較多。"],
+[22,"麵粉放進水裡攪拌，放一陣子會（　）在杯底。",["沉澱","沉"],"麵粉不太會溶解在水中，會沉在杯底。"],
+[22,"一杯水能溶解的鹽是（　）的，溶到不能再溶，鹽就會沉在杯底。",["有限"],"溶到不能再溶，鹽就會沉在杯底。"],
+[22,"想讓方糖溶解得快一點，可以怎麼做？（寫一個方法）",["攪拌","用熱水","熱水","把糖弄碎"],"攪拌、用熱水、把糖弄碎，都能溶得比較快。"],
+[23,"鹽、糖等調味料溶解在湯裡，味道會（　）地散開。",["均勻","平均"],"鹽溶解在湯裡，味道就均勻地散開了。"],
+[23,"用海水曬鹽，是水（　）以後，溶在水裡的鹽會留下來。",["蒸發","曬乾","被曬乾"],"水被曬乾（蒸發），鹽就留下來了。"],
+[23,"洗衣粉要先（　）在水裡再洗衣服。",["溶解","溶"],"溶解後清潔成分才能均勻接觸衣服。"]];
+SCI_FILL.forEach(([l,q,acc,e],i)=>Q.push({s:"sci",id:`XF-sci-${l}-${i}`,l,ty:"gn",kind:"fill",q,a:acc[0],acc,e}));
+const SCI_ESSAY=[
+[31,"sy","為什麼風力越大，旗子擺動得越厲害？請寫出原因。","風吹得越強（風力越大），旗子被吹得越用力，所以擺動得越厲害。",["風力是風的力量大小","風越強，旗子被吹得越用力","可以看旗子、樹葉擺動的程度，知道風大不大"]],
+[31,"sy","旗子被風吹得往西邊飄，這是什麼風？請說明你怎麼知道的。","這是東風。旗子是被風吹著走的，往西邊飄，表示風從東邊吹來。",["旗子往風吹去的方向飄","風向是用「風吹來的方向」命名","風從東邊吹來，叫做東風"]],
+[31,"sy","用風力風向計測風向時，為什麼要放在空曠、沒有東西擋住的地方？","因為放在空曠的地方，風才不會被擋住或改變方向，測到的風向才準確。",["要放在空曠、沒有東西擋住的地方","風不會被擋住或改變方向","這樣測出來的風向才準確"]],
+[32,"sy","把杯子口朝下垂直壓進水中，再拿出來，杯底的紙巾沒有溼。請寫出原因。","因為杯子裡有空氣，空氣會占空間，水不容易進到杯底，所以紙巾沒有溼。",["杯子裡有空氣","空氣會占空間（占著位置）","水進不到杯底，紙巾就沒有溼"]],
+[32,"sy","把吹了氣的氣球和沒吹氣的氣球掛在棒子兩端，吹了氣的那一端比較低。請寫出原因。","因為空氣有重量，吹了氣的氣球裝了空氣，比較重，所以那一端比較低。",["空氣有重量","吹了氣的氣球比較重","比較重的那一端比較低"]],
+[32,"gn","吹氣球的時候，氣球為什麼會變大？請寫出原因。","因為空氣會占空間，吹進去的空氣占了位置，把氣球撐大。",["空氣會占空間","吹進去的空氣把氣球撐大"]],
+[33,"gn","風是怎麼形成的？請說明，並舉一個生活中的例子。","空氣流動就形成風。例如用扇子搧一搧，把空氣搧得流動起來，就會感覺到風；電風扇也是讓空氣流動產生風。",["風就是流動的空氣","空氣流動就形成風","例子：扇子或電風扇讓空氣流動"]],
+[33,"sh","風很大的時候，為什麼要遠離搖晃的招牌和樹枝？","因為強風可能把樹枝、招牌吹落或吹倒，站在附近很危險，所以要遠離。",["強風會把東西吹落或吹倒","站在附近會有危險","風大時要遠離可能掉落東西的地方"]],
+[21,"sy","把食鹽、砂糖、細砂分別放進三杯水裡攪拌，會有什麼不同？請寫出結果。","食鹽和砂糖會溶解在水中，看不見；細砂不會溶解，會沉在杯底。",["食鹽、砂糖會溶解在水中","細砂不會溶解，沉在杯底","放進水裡看會不會溶解，也是分辨物質的方法"]],
+[22,"sy","糖放進水裡攪拌後看不見了，糖真的消失了嗎？請說明怎麼證明。","沒有消失，糖溶解在水裡，變成很小很小的粒子分散在水裡。讓水蒸發後，杯底會留下白色的東西。",["糖只是溶解，沒有消失","糖變成很小的粒子分散在水裡","水蒸發後，杯底會留下糖"]],
+[22,"sy","比較冷水和熱水哪個溶得快時，為什麼要用一樣多的水和一樣多的糖？","因為一次只改變一個條件（水溫），其他條件都一樣，比較才公平。",["只改變水溫這一個條件","水量、糖的量要一樣","這樣比較才公平"]],
+[23,"sh","泡茶通常用熱水，請寫出原因。","因為水溫越高，溶解得越快，熱水能讓茶的味道比較快溶出來。",["溫度高，溶解得比較快","茶的味道比較快溶出來"]],
+[23,"sh","用海水曬鹽，為什麼可以曬出鹽？","因為鹽溶解在海水裡，水被曬乾（蒸發）以後，溶在水裡的鹽就會留下來。",["鹽溶解在海水裡","水被曬乾（蒸發）","溶在水裡的鹽留下來"]],
+[23,"sh","洗衣粉為什麼要先溶解在水裡，再洗衣服？","溶解後清潔成分能均勻分布，接觸衣服，洗得比較乾淨。",["洗衣粉先溶解在水裡","清潔成分均勻分布","洗得比較乾淨"]]];
+SCI_ESSAY.forEach(([l,ty,q,ref,pts],i)=>Q.push({s:"sci",id:`XE-sci-${l}-${i}`,l,ty,kind:"essay",q,a:ref,ref,pts,e:ref}));
+/* ---- 英語：填空題與問答題（只用學校 115 計畫列出的 Unit 3、4 單字與句型） ---- */
+let enFi=0;
+[3,4].forEach(u=>EN_WORDS[u].forEach(([w,zh,em])=>{
+  Q.push({s:"en",id:`XF-en-${u}-${enFi++}`,l:u,ty:"pin",kind:"fill",q:`<span class="big">${u===3?em.repeat(3):em}</span><br>「${zh}」的英文怎麼拼？<br><span class="muted">（用英文字母拼出來）</span>`,a:w,acc:[w],e:`${zh}＝${w}`});}));
+const EN_FILL=[
+[3,"What（　）these? 這些是什麼？",["are"],"these 是很多個，要搭配 are。"],
+[3,"What are these? 的 these 是「這些」；「那些」要換成（　）。",["those"],"What are those?＝那些是什麼？"],
+[3,"They're 是 They（　）縮寫成的。",["are"],"They're＝They are。"],
+[3,"Do you（　）apples? 你喜歡蘋果嗎？",["like"],"Do you like …? 是問「你喜歡…嗎？」"],
+[3,"Do you like apples? 你喜歡。<br>Yes, I（　）.",["do"],"問 Do you，回答也用 do：Yes, I do."],
+[3,"Do you like apples? 你不喜歡。<br>No, I（　）.",["don't","do not"],"不喜歡要說 No, I don't."],
+[3,"No, I don't. I（　）bananas. 我喜歡香蕉。",["like"],"I like bananas.＝我喜歡香蕉。"],
+[3,"Here you（　）. 給你。",["are"],"把東西遞給別人的時候說 Here you are.（給你）"],
+[3,"How about（　）? 你呢？",["you"],"How about you?＝你呢？（把問題問回給對方）"],
+[4,"Do you（　）some pizza? 你想要一些披薩嗎？",["want"],"want＝想要，some＝一些。"],
+[4,"Do you want（　）pizza? 你想要一些披薩嗎？",["some"],"want＝想要，some＝一些。"],
+[4,"Do you want some tea? 你想要。<br>Yes, I（　）.",["do"],"問 Do you，回答也用 do：Yes, I do."],
+[4,"Do you want some tea? 你不想要。<br>No, I（　）.",["don't","do not"],"不想要要說 No, I don't."],
+[4,"Do you want some cake? 你和朋友都想要。<br>Yes, we（　）.",["do"],"說「我們」要用 we：Yes, we do."],
+[4,"Do you want some rice? 你和朋友都不想要。<br>No, we（　）.",["don't","do not"],"說「我們不要」：No, we don't."],
+[4,"No, I don't. I want（　）milk. 我想要一些牛奶。",["some"],"No, I don't.＝不，我不想要。I want some milk.＝我想要一些牛奶。"],
+[4,"（　）one? 哪一個？",["Which"],"Which one?＝哪一個？"]];
+EN_FILL.forEach(([l,q,acc,e])=>Q.push({s:"en",id:`XF-en-${l}-${enFi++}`,l,ty:"jx",kind:"fill",q,a:acc[0],acc,e}));
+EN_WORDS[3].forEach(([w,zh,em])=>Q.push({s:"en",id:`XF-en-3-${enFi++}`,l:3,ty:"jx",kind:"fill",q:`What are these? <span class="big">${em.repeat(3)}</span><br>They're（　）.`,a:w,acc:[w],e:`圖上是 ${w}（${zh}），很多個，所以回答 They're ${w}.`}));
+EN_WORDS[4].forEach(([w,zh,em])=>Q.push({s:"en",id:`XF-en-4-${enFi++}`,l:4,ty:"jx",kind:"fill",q:`<span class="big">${em}</span><br>Do you want some（　）? 你想要一些${zh}嗎？`,a:w,acc:[w],e:`${zh}＝${w}。Do you want some ${w}?`}));
+const EN_ESSAY=[
+[3,`What are these? <span class="big">🍌🍌🍌</span><br>請用一句英文回答。`,"They're bananas.",["用 They're 開頭（these 是很多個）","寫出圖上的水果：bananas（有 s，表示很多個）","句子最後有句點"]],
+[3,`What are these? <span class="big">🌭🌭🌭</span><br>請用一句英文回答。`,"They're hot dogs.",["用 They're 開頭（these 是很多個）","寫出圖上的食物：hot dogs（hot 和 dogs 是兩個字）","句子最後有句點"]],
+[3,"Do you like apples? 你喜歡蘋果。請用英文回答。","Yes, I do.",["先說 Yes","用 I do 回答（問 Do you，回答也用 do）"]],
+[3,"Do you like oranges? 你不喜歡柳橙，你喜歡香蕉。請用英文寫出完整的兩句話。","No, I don't. I like bananas.",["第一句：No, I don't.（不，我不喜歡）","第二句：I like bananas.（我喜歡香蕉）","兩句都要寫完整"]],
+[3,"你要把東西遞給朋友，請用英文說「給你」，再問他「你呢？」。","Here you are. How about you?",["給你：Here you are.","你呢：How about you?","兩句話都寫出來"]],
+[3,"為什麼 What are these? 要用 They're 回答？請用中文說明。","因為 these 是「這些」，是很多個，所以回答要用 They're（They are），例如 They're oranges.",["these 是很多個（這些）","回答用 They're（They are）開頭","例子：They're oranges."]],
+[4,"Do you want some pizza? 你想要。請用英文回答。","Yes, I do.",["先說 Yes","用 I do 回答（問 Do you，回答也用 do）"]],
+[4,"Do you want some tea? 你不想要，你想要牛奶。請用英文寫出完整的兩句話。","No, I don't. I want some milk.",["第一句：No, I don't.（不，我不想要）","第二句：I want some milk.（我想要一些牛奶）","兩句都要寫完整"]],
+[4,"你和朋友都想要蛋糕。Do you want some cake? 請用英文回答。","Yes, we do.",["說「我們」要用 we","回答：Yes, we do."]],
+[4,"你和朋友都不想要米飯。Do you want some rice? 請用英文回答。","No, we don't.",["說「我們不要」要用 we","回答：No, we don't."]],
+[4,"問 Do you want some pizza? 的時候，回答為什麼要用 do，不用 am？請用中文說明。","因為問句是 Do you …?，回答也要用 do：Yes, I do. / No, I don't.",["問句是 Do you …?","回答也用 do","例子：Yes, I do. / No, I don't."]]];
+EN_ESSAY.forEach(([l,q,ref,pts],i)=>Q.push({s:"en",id:`XE-en-${l}-${i}`,l,ty:"jx",kind:"essay",q,a:ref,ref,pts,e:ref}));
+window.__kindCounts=()=>{const o={};Object.keys(SUBJ).forEach(s=>{const l=Q.filter(q=>q.s===s),f=l.filter(q=>q.kind==="fill").length,e=l.filter(q=>q.kind==="essay").length;o[s]={mc:l.length-f-e,fill:f,essay:e,total:l.length};});return o;};
+
 const QMAP=Object.fromEntries(Q.map(q=>[q.id,q]));
 
 /* ===================== 科目設定 ===================== */
@@ -1201,6 +1397,7 @@ const SUBJ={
       note:"小節名稱依翰林三上目錄整理，題目是 AI 依一般三年級社會課內容出的模擬題（課本細節沒有取得），請以課本和習作為準。注意：學校 115 學年社會的課名已改版（第一單元「升上三年級的新學習」…），這裡的期中題庫是舊課名；期末（推估為第三～五單元）的題庫要等課本照片，目前還沒有。"}
 };
 Object.values(SUBJ).forEach(v=>{const base=v.label;v.label=n=>{const u=v.units.find(x=>x.n===n);return u&&u.lab?u.lab:base(n);};});
+["math","sci","en"].forEach(k=>{SUBJ[k].note+=" 期末範圍的單元另外有「填空題」（自己打字，電腦批改）和「問答題」（"+(k==="math"?"寫算式和計算過程，最後的答案電腦批改，算式過程自己對照":"寫下原因或句子，看參考答案和得分重點自己判分")+"），內容都只來自上面已經整理的重點。問答題不放進模擬考和魔王關。國語、社會等課本照片後再加入。";});
 let CUR="zh";
 const SUB=()=>SUBJ[CUR];
 const subQ=()=>Q.filter(q=>q.s===CUR);
@@ -1208,12 +1405,27 @@ const unitName=(q)=>{const U=SUBJ[q.s];const u=U.units.find(x=>x.n===q.l);return
 
 /* 題目實例：數學每次重新出數字，選擇題每次重新洗牌 */
 function inst(q){
+  if(q.kind){ // 填空題／問答題
+    const I=q.make?Object.assign({},q.make()):{q:q.q,a:q.a,e:q.e,acc:q.acc,ref:q.ref,pts:q.pts};
+    I.kind=q.kind;I.input=false;
+    if(q.kind==="fill"){I.acc=(I.acc&&I.acc.length?I.acc:[I.a]).map(String);I.a=I.acc[0];}
+    else{if(I.fa)I.fa=I.fa.map(String);I.a=String(I.a==null?(I.ref||""):I.a);}
+    return I;}
   let I=q.make?Object.assign({},q.make()):{q:q.q,a:q.a,o:q.gen?q.gen():q.o,e:q.e,input:q.input,fixed:q.fixed};
   if(q.say&&!I.say)I.say=q.say;if(q.auto)I.auto=true;
   if(!I.input)I.opts=I.fixed?I.fixed.slice():shuffle([String(I.a),...(I.o||[]).map(String)]);
   I.a=String(I.a);return I;}
 const norm=v=>String(v==null?"":v).replace(/[,\s，]/g,"");
-const isRight=(I,v)=>I.input?norm(v)===norm(I.a)&&norm(v)!=="":v===I.a;
+const isRight=(I,v)=>I.kind==="fill"?matchAcc(v,I.acc):I.input?norm(v)===norm(I.a)&&norm(v)!=="":v===I.a;
+const ansText=I=>I.kind==="fill"?I.acc.slice(0,3).join("　或　"):I.a;
+/* 輸入框：處理中文輸入法選字（composing）時按 Enter 不要送出 */
+function bindIME(el,onEnter){let comp=false,ce=0;
+  el.addEventListener("compositionstart",()=>{comp=true;});
+  el.addEventListener("compositionend",()=>{comp=false;ce=Date.now();});
+  el.addEventListener("keydown",e=>{if(e.key!=="Enter")return;if(e.isComposing||e.keyCode===229||comp||Date.now()-ce<40)return;e.preventDefault();onEnter();});}
+const TXT_ATTR='autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"';
+function fillHTML(val,done){return `<input type="text" class="fillin" id="fillIn" value="${esc(val)}" ${done?"disabled":""} ${TXT_ATTR} enterkeyhint="done" placeholder="在這裡輸入答案" aria-label="填寫答案">${done?"":`<button class="btn wide fillgo" id="fillGo" disabled>送出</button>`}`;}
+const listHTML=(a,tag)=>`<${tag||"ul"} class="rvl">${a.map(x=>`<li>${x}</li>`).join("")}</${tag||"ul"}>`;
 function speak(t){try{if(!t||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.8;const v=speechSynthesis.getVoices().find(x=>/en[-_]US/i.test(x.lang));if(v)u.voice=v;speechSynthesis.speak(u);}catch(e){}}
 const plainText=h=>String(h).replace(/<svg[\s\S]*?<\/svg>/g,"［圖］").replace(/<br>/g," ").replace(/<[^>]+>/g,"");
 function keypadHTML(val,done){
@@ -1274,7 +1486,7 @@ const CHEER_BAD=["沒關係，記起來就好 😊","差一點點！看看說明
 /* ===================== 刷題器（練習、不熟共用） ===================== */
 let active=null; // 目前接收鍵盤的刷題器
 function Runner(host,list,opts){
-  this.host=host;this.list=list;this.i=0;this.ans={};this.opts=opts||{};this.cache={};this.typed={};this.spoken={};
+  this.host=host;this.list=list;this.i=0;this.ans={};this.opts=opts||{};this.cache={};this.typed={};this.spoken={};this.ess={};
   combo=0;active=this;this.render();
 }
 Runner.prototype.get=function(i){if(!this.cache[i])this.cache[i]=inst(this.list[i]);return this.cache[i];};
@@ -1285,27 +1497,35 @@ Runner.prototype.render=function(){
     if(this.opts.finish){this.opts.finish(this);return;}
     const n=this.list.length,ok=Object.values(this.ans).filter(x=>x.ok).length;
     h.innerHTML=`<div class="card result"><div style="font-size:48px">🏆</div><h2>這一輪完成了！</h2><div class="score">${ok} / ${n}</div><div class="muted">答錯的題目已放進「不熟」</div><div class="nav2"><button class="btn" id="again">再練一次</button><button class="btn ghost" id="back">回設定</button></div></div>`;
-    h.querySelector("#again").onclick=()=>{combo=0;this.i=0;this.ans={};this.cache={};this.typed={};this.spoken={};this.list=shuffle(this.list);this.render();};
+    h.querySelector("#again").onclick=()=>{combo=0;this.i=0;this.ans={};this.cache={};this.typed={};this.spoken={};this.ess={};this.list=shuffle(this.list);this.render();};
     h.querySelector("#back").onclick=()=>this.opts.onBack&&this.opts.onBack();
     return;
   }
   const i=this.i,q=this.list[i],I=this.get(i),given=this.ans[i],isWeak=S.weak.includes(q.id),T=SUBJ[q.s].types;
-  const body=I.input?keypadHTML(given?given.pick:(this.typed[i]||""),!!given)
+  const isFill=I.kind==="fill",isEss=I.kind==="essay";
+  const body=isFill?fillHTML(given?given.pick:(this.typed[i]||""),!!given):isEss?this.essayHTML(i,I,given):I.input?keypadHTML(given?given.pick:(this.typed[i]||""),!!given)
     :`<div class="opts">${I.opts.map((o,k)=>{let c="opt";if(given){if(o===I.a)c+=" ok";else if(o===given.pick)c+=" bad";}
       return `<button class="${c}" data-k="${k}" ${given?"disabled":""}><span class="k">${k+1}</span><span>${o}</span></button>`;}).join("")}</div>`;
   h.innerHTML=`<div class="card">
-    ${this.opts.hud?this.opts.hud(this):""}<div class="qmeta"><span><span class="tag">${unitName(q)}</span><span class="tag">${T[q.ty]}</span><span class="tag">${q.make?"自動出題":"AI 模擬"}</span></span><span>${i+1} / ${this.list.length}${combo>=2&&!this.opts.hud?`　🔥連對 ${combo}`:""}</span></div>
+    ${this.opts.hud?this.opts.hud(this):""}<div class="qmeta"><span><span class="tag">${unitName(q)}</span><span class="tag">${T[q.ty]}</span>${isFill?'<span class="tag kindtag">填空題</span>':isEss?'<span class="tag kindtag">問答題</span>':""}<span class="tag">${q.make?"自動出題":"AI 模擬"}</span></span><span>${i+1} / ${this.list.length}${combo>=2&&!this.opts.hud?`　🔥連對 ${combo}`:""}</span></div>
     <div class="qtext">${I.q}</div>
     ${I.say?`<div style="margin:-6px 0 12px"><button class="btn ghost" id="sayBtn" style="padding:8px 14px;font-size:16px">🔊 ${I.auto?"再聽一次":"聽發音"}</button></div>`:""}
     ${body}
-    ${given?`<div class="fb ${given.ok?"ok":"bad"} pop"><b>${given.ok?given.cheer:pick(CHEER_BAD)}</b>${given.ok?(given.star?" ⭐+1":"（今天這題的星星拿過了）"):""}${given.cb?` 🔥連對 ${given.cb} 題，額外 ⭐+1！`:""}<br>${given.ok?"":"正確答案："+I.a+"<br>"}${I.e||""}</div>`:""}
+    ${given&&isFill?`<div class="fb ${given.ok?"ok":"bad"} pop"><b>${given.ok?"✅ 答對了！"+given.cheer:"❌ 答錯了　"+pick(CHEER_BAD)}</b>${given.ok?(given.star?" ⭐+1":"（今天這題的星星拿過了）"):""}${given.cb?` 🔥連對 ${given.cb} 題，額外 ⭐+1！`:""}<br>${given.ok?"":`你寫的：${esc(given.pick)}<br>`}標準答案：<b>${I.acc[0]}</b>${I.acc.length>1?`<br><span class="muted">也可以寫：${I.acc.slice(1,5).join("、")}</span>`:""}<br>${I.e||""}</div>`
+      :given&&isEss?"":given?`<div class="fb ${given.ok?"ok":"bad"} pop"><b>${given.ok?given.cheer:pick(CHEER_BAD)}</b>${given.ok?(given.star?" ⭐+1":"（今天這題的星星拿過了）"):""}${given.cb?` 🔥連對 ${given.cb} 題，額外 ⭐+1！`:""}<br>${given.ok?"":"正確答案："+I.a+"<br>"}${I.e||""}</div>`:""}
     <div class="nav2">
       <button class="btn ghost" id="prev" ${i===0?"disabled":""}>← 上一題</button>
       <button class="btn ghost" id="flag">${isWeak?"移出不熟":"標不熟"}</button>
       <button class="btn" id="next">${given?"下一題 →":"跳過 →"}</button>
     </div>
-    <div class="kbd">鍵盤：${I.input?"直接打數字、Enter 確定":"1–4 作答、Enter 下一題"}、← 上一題、F 標不熟</div>
+    <div class="kbd">鍵盤：${isFill?"打好答案按「送出」或 Enter":isEss?"寫完按「送出」":I.input?"直接打數字、Enter 確定":"1–4 作答、Enter 下一題"}、← 上一題、F 標不熟</div>
   </div>`;
+  const fi=h.querySelector("#fillIn");
+  if(fi&&!given){const go=h.querySelector("#fillGo"),sync=()=>{go.disabled=!fi.value.trim();};
+    fi.oninput=()=>{this.typed[i]=fi.value;sync();};sync();
+    go.onclick=()=>this.submit(fi.value);bindIME(fi,()=>{if(fi.value.trim())this.submit(fi.value);});
+    if(!this.opts.noFocus)try{fi.focus({preventScroll:true});}catch(e){}}
+  if(isEss)this.essayBind(i,I);
   h.querySelectorAll(".opt").forEach(b=>b.onclick=()=>this.answer(+b.dataset.k));
   h.querySelectorAll(".key").forEach(b=>b.onclick=()=>this.key(b.dataset.key));
   const sb=h.querySelector("#sayBtn");if(sb)sb.onclick=()=>speak(I.say);
@@ -1321,18 +1541,67 @@ Runner.prototype.key=function(k){
   this.typed[this.i]=v;this.render();};
 Runner.prototype.submit=function(v){
   const q=this.list[this.i],I=this.cur();if(!q||this.ans[this.i])return;
+  if(I.kind==="essay")return;
+  if(I.kind==="fill"&&!String(v==null?"":v).trim()){toast("先寫答案再送出喔");return;}
   const ok=isRight(I,v);markResult(q.id,ok);const star=lastStar,cb=comboStep(ok);
   this.ans[this.i]={pick:v,ok,star,cheer:pick(CHEER_OK),cb};if(this.opts.onAnswer)this.opts.onAnswer(ok,this);this.render();};
-Runner.prototype.answer=function(k){const I=this.cur();if(!I||I.input)return;if(k>=I.opts.length)return;this.submit(I.opts[k]);};
+Runner.prototype.answer=function(k){const I=this.cur();if(!I||I.input||I.kind||!I.opts)return;if(k>=I.opts.length)return;this.submit(I.opts[k]);};
+/* 問答題：寫完送出 → 看標準答案／得分重點 → 自己（或大人）判「答對」或「再練習」。數學的最後答案會先自動批改，答錯就直接算錯。 */
+Runner.prototype.essayHTML=function(i,I,given){
+  const E=this.ess[i]||(this.ess[i]={work:"",fin:"",phase:""}),math=!!I.fa,ro=E.phase?"readonly":"";
+  let h=`<label class="elab" for="essWork">${math?"算式和計算過程":"你的答案（寫在這裡）"}</label><textarea class="work" id="essWork" ${ro} ${math?TXT_ATTR:'spellcheck="false"'} placeholder="${math?"把算式和想法寫在這裡（也可以寫在紙上）":"想一想，用自己的話寫下來"}">\n${esc(E.work)}</textarea>`;
+  if(math)h+=`<label class="elab" for="essFin">答：</label><input type="text" class="fillin" id="essFin" value="${esc(E.fin)}" ${ro} ${TXT_ATTR} enterkeyhint="done" placeholder="最後的答案（數字、單位都可以）">`;
+  if(!E.phase)return h+`<button class="btn wide fillgo" id="essGo" disabled>送出</button>`;
+  if(math){
+    h+=`<div class="fb ${E.fok?"ok":"bad"}" style="margin-top:12px"><b>你寫的答案：${esc(E.fin)}　${E.fok?"✅ 答案對了":"❌ 答案不對"}</b></div>
+    <div class="rv"><b>標準算式</b><div class="rvs">${I.std}</div></div><div class="rv"><b>計算過程</b>${listHTML(I.steps,"ol")}</div><div class="rv"><b>答案</b><div class="rvs">${I.a}</div></div>`;
+  }else h+=`<div class="rv"><b>參考答案</b><div class="rvs">${I.ref}</div></div><div class="rv"><b>得分重點</b>${listHTML(I.pts)}</div>`;
+  if(E.phase==="self")h+=`<div class="muted" style="margin-top:10px">${math?"答案對了！再對照上面的算式和過程，自己（或請大人）看看有沒有寫對：":"對照上面的參考答案和得分重點，自己（或請大人）看看有沒有寫到："}</div><div class="nav2"><button class="btn" id="essOk" style="background:var(--ok)">答對 ✅</button><button class="btn ghost" id="essRe">再練習 🔁</button></div>`;
+  else if(E.phase==="wrong")h+=`<div class="fb bad pop" style="margin-top:10px">這題算錯了，已放進「不熟」。看一看標準算式和過程，下次一定會 💪</div><div class="nav2"><button class="btn" id="essKnow">知道了</button></div>`;
+  else if(given)h+=given.ok?`<div class="fb ok pop" style="margin-top:10px"><b>${given.cheer}</b>${given.star?" ⭐+1":"（今天這題的星星拿過了）"}${given.cb?` 🔥連對 ${given.cb} 題，額外 ⭐+1！`:""}</div>`:`<div class="fb bad pop" style="margin-top:10px"><b>${pick(CHEER_BAD)}</b> 已放進「不熟」，之後再練習。</div>`;
+  return h;};
+Runner.prototype.essayBind=function(i,I){
+  const h=this.host,E=this.ess[i],w=h.querySelector("#essWork"),f=h.querySelector("#essFin"),go=h.querySelector("#essGo");
+  if(go){const sync=()=>{go.disabled=I.fa?!E.fin.trim():!E.work.trim();};
+    w.oninput=()=>{E.work=w.value;sync();};
+    if(f){f.oninput=()=>{E.fin=f.value;sync();};bindIME(f,()=>go.click());}
+    go.onclick=()=>this.essaySubmit();sync();}
+  const ok=h.querySelector("#essOk"),re=h.querySelector("#essRe"),kn=h.querySelector("#essKnow");
+  if(ok)ok.onclick=()=>this.essayDone(i,true);
+  if(re)re.onclick=()=>this.essayDone(i,false);
+  if(kn)kn.onclick=()=>this.next();};
+Runner.prototype.essaySubmit=function(){
+  const i=this.i,I=this.cur(),E=this.ess[i];if(!E||E.phase||this.ans[i])return;
+  if(I.fa){if(!E.fin.trim()){toast("請先寫下「答」");return;}
+    E.fok=matchAcc(E.fin,I.fa);
+    if(!E.fok){E.phase="wrong";this.essayDone(i,false,true);return;}
+    E.phase="self";}
+  else{if(!E.work.trim()){toast("先寫一點答案喔");return;}E.phase="self";}
+  this.render();};
+Runner.prototype.essayDone=function(i,ok,auto){
+  const q=this.list[i],E=this.ess[i];if(!q||this.ans[i])return;
+  markResult(q.id,ok);const star=lastStar,cb=comboStep(ok);
+  if(!auto)E.phase="done";
+  this.ans[i]={pick:E.fin||E.work,ok,star,cheer:pick(CHEER_OK),cb};
+  if(this.opts.onAnswer)this.opts.onAnswer(ok,this);this.render();};
 Runner.prototype.next=function(){if(this.i<this.list.length){this.i++;this.render();window.scrollTo(0,0);}};
 Runner.prototype.prev=function(){if(this.i>0){this.i--;this.render();}};
 Runner.prototype.flag=function(){const q=this.list[this.i];if(q){toggleWeak(q.id);this.render();}};
 
+let IME=false;
+document.addEventListener("compositionstart",()=>{IME=true;},true);
+document.addEventListener("compositionend",()=>{IME=false;},true);
 document.addEventListener("keydown",e=>{
-  if(e.target.tagName==="TEXTAREA"||e.target.tagName==="INPUT")return;
+  if(e.isComposing||e.keyCode===229||IME)return;
+  const tg=e.target&&e.target.tagName;
+  if(tg==="TEXTAREA"||tg==="INPUT"||tg==="SELECT"||(e.target&&e.target.isContentEditable))return;
+  if(e.repeat&&e.key==="Enter")return;
   if(examState&&examState.on){const I=examState.inst[examState.i];
+    if(I.kind)return;
     if(I.input){if(/^\d$/.test(e.key)||e.key==="Backspace")examKey(e.key);}else if(/^[1-4]$/.test(e.key))examAnswer(+e.key-1);return;}
   if(!active)return;const I=active.cur();
+  if(I&&I.kind&&!active.ans[active.i]&&(/^\d$/.test(e.key)||e.key==="Enter"||e.key==="Backspace")){
+    if(e.key==="Enter"){const el=document.querySelector("#fillIn,#essFin,#essWork");if(el&&!el.readOnly)el.focus();}return;}
   if(I&&I.input&&!active.ans[active.i]&&(/^\d$/.test(e.key)||e.key==="Backspace"||e.key==="Enter")){active.key(e.key);return;}
   if(/^[1-4]$/.test(e.key))active.answer(+e.key-1);
   else if(e.key==="Enter")active.next();
@@ -1347,8 +1616,9 @@ function renderSubBar(){
     if(examState&&examState.on){toast("模擬考進行中，交卷後再換科目");return;}
     CUR=k;S.sub=k;save();resetSets();renderSubBar();show(curView==="pet"?"home":curView);});
 }
-let pL,pT,eL;const pO=new Set(["new"]),eN=new Set([20]),eM=new Set(["free"]);
-function resetSets(){const U=SUB();pL=new Set(U.units.map(u=>u.n));pT=new Set(Object.keys(U.types));eL=new Set(U.units.map(u=>u.n));}
+let pL,pT,eL;const pO=new Set(["new"]),eN=new Set([20]),eM=new Set(["free"]),pK=new Set(["all"]);
+function resetSets(){const U=SUB();pL=new Set(U.units.map(u=>u.n));pT=new Set(Object.keys(U.types));eL=new Set(U.units.map(u=>u.n));pK.clear();pK.add("all");}
+const kindOf=q=>q.kind||"mc";
 resetSets();
 
 /* ===================== 期末：快速選範圍、倒數、連擊、魔王關 ===================== */
@@ -1402,7 +1672,7 @@ function bossPick(pool,n,rep){
 function startBoss(){
   const U=SUB(),B=BOSS[CUR];
   if(!U.final||!B){toast(`${U.name}的期末題庫${U.wait||"還沒準備好"}`);return;}
-  const pool=subQ().filter(q=>U.final.includes(q.l));
+  const pool=subQ().filter(q=>U.final.includes(q.l)&&q.kind!=="essay"); // 問答題要自己判分，不放進魔王關
   if(!pool.length){toast("期末題庫還沒有題目");return;}
   const st={sub:CUR,hp:100,down:false,fx:"",msg:"",at:-1,done:false,first:false};
   show("practice");$("#pSetup").classList.add("hide");$("#pRun").classList.remove("hide");
@@ -1445,7 +1715,7 @@ function renderHome(){
   $("#unitHead").textContent=CUR==="zh"?"各課進度":(CUR==="sci"||CUR==="soc")?"各小節進度":"各單元進度";
   $("#lessonList").innerHTML=U.units.map(L=>{const s=stat(SQ.filter(q=>q.l===L.n));const p=s.n?Math.round(s.ok/s.n*100):0;
     return `<div class="lesson"><div style="flex:1;min-width:0"><b>${U.label(L.n)} ${L.t}</b><div class="bar"><i style="width:${p}%"></i></div><div class="muted">已會 ${s.ok} / ${s.n} ${CUR==="math"?"種題型":"題"}</div></div><button class="btn" style="padding:8px 12px;font-size:16px" data-l="${L.n}">練習</button></div>`;}).join("");
-  $("#lessonList").querySelectorAll("button").forEach(b=>b.onclick=()=>{pL.clear();pL.add(+b.dataset.l);pT.clear();Object.keys(U.types).forEach(t=>pT.add(t));show("practice");startPractice();});
+  $("#lessonList").querySelectorAll("button").forEach(b=>b.onclick=()=>{pL.clear();pL.add(+b.dataset.l);pK.clear();pK.add("all");pT.clear();Object.keys(U.types).forEach(t=>pT.add(t));show("practice");startPractice();});
   $("#typeList").innerHTML=Object.entries(U.types).map(([t,name])=>{const s=stat(SQ.filter(q=>q.ty===t));const p=s.n?Math.round(s.ok/s.n*100):0;
     return `<div class="lesson"><div style="flex:1"><b>${name}</b><div class="bar"><i style="width:${p}%"></i></div><div class="muted">已會 ${s.ok} / ${s.n} ${CUR==="math"?"種題型":"題"}</div></div></div>`;}).join("");
   // 家長區：各科總覽＋目前科目各單元
@@ -1459,10 +1729,21 @@ function renderHome(){
 }
 
 /* ===================== 練習 ===================== */
-function pPool(){return subQ().filter(q=>pL.has(q.l)&&pT.has(q.ty));}
+function pPool(){const k=[...pK][0];return subQ().filter(q=>pL.has(q.l)&&pT.has(q.ty)&&(k==="all"||kindOf(q)===k));}
+function renderKindChips(upd){
+  const SQ=subQ(),has={fill:SQ.some(q=>q.kind==="fill"),essay:SQ.some(q=>q.kind==="essay")},any=has.fill||has.essay,el=$("#pKinds");
+  el.innerHTML="";
+  [["all","全部"],["mc",CUR==="math"?"選擇／計算":"選擇"],["fill","填空"],["essay","問答"]].forEach(([v,l])=>{
+    const dis=v!=="all"&&(!any||(v!=="mc"&&!has[v])),b=document.createElement("button");
+    b.className="chip"+(pK.has(v)?" on":"")+(dis?" soon":"");b.textContent=l;b.disabled=dis;b.dataset.k=v;
+    b.onclick=()=>{pK.clear();pK.add(v);[...el.children].forEach(c=>c.classList.toggle("on",c.dataset.k===v));upd();};
+    el.appendChild(b);});
+  $("#pKindNote").textContent=any?"填空題和問答題目前只有期末範圍的單元（問答題要自己對照答案判分，不放進模擬考和魔王關）。":`${SUB().name}的填空題、問答題：等課本照片後加入。`;
+}
 function renderPracticeSetup(){
   const U=SUB();
   const upd=()=>{const n=pPool().length;$("#pCount").textContent=U.repeat?`共 ${n} 種題型，每種出 3 題（數字每次都不同）`:`共 ${n} 題`;};
+  renderKindChips(upd);
   $("#pUnitHead").textContent=CUR==="zh"?"選課":(CUR==="sci"||CUR==="soc")?"選小節":"選單元";
   const fin=()=>finalChip($("#pFinal"),U,pL,renderPracticeSetup);
   chips($("#pLessons"),U.units.map(L=>[L.n,U.label(L.n)]),pL,true,()=>{upd();fin();});fin();
@@ -1526,7 +1807,9 @@ function renderExamSetup(){
 function freshFirst(list){S.ex=S.ex||{};return shuffle(list).sort((a,b)=>(S.ex[a.id]||0)-(S.ex[b.id]||0));}
 function takeN(list,n,repeat){const base=freshFirst(list);if(!repeat||!base.length)return base.slice(0,n);const out=[];while(out.length<n)out.push(...base.slice(0,n-out.length));return out;}
 $("#eStart").onclick=()=>{
-  const U=SUB(),pool=subQ().filter(q=>eL.has(q.l));const mode=[...eM][0];let list=[];
+  const mode=[...eM][0];
+  // 問答題不進模擬考；仿段考維持原本的題型組成，只有自選題數會混入填空題
+  const U=SUB(),pool=subQ().filter(q=>eL.has(q.l)&&q.kind!=="essay"&&(mode!=="duan"||!q.kind));let list=[];
   if(mode==="duan"){
     const used=new Set(),secs=examSecs(U,eL);
     secs.forEach(([ty,n],si)=>{takeN(pool.filter(q=>q.ty===ty),n,U.repeat).forEach(q=>{used.add(q.id);list.push(Object.assign({},q,{sec:si}));});});
@@ -1546,7 +1829,7 @@ $("#eStart").onclick=()=>{
   examState={on:true,list,i:0,pick:{},inst:list.map(inst),duan:mode==="duan",sub:CUR};
   active=null;$("#eSetup").classList.add("hide");$("#eRun").classList.remove("hide");renderExam();
 };
-function examAnswer(k){const st=examState,I=st.inst[st.i];if(I.input)return;if(k<I.opts.length){st.pick[st.i]=I.opts[k];renderExam();}}
+function examAnswer(k){const st=examState,I=st.inst[st.i];if(I.input||I.kind||!I.opts)return;if(k<I.opts.length){st.pick[st.i]=I.opts[k];renderExam();}}
 function examKey(k){const st=examState,I=st.inst[st.i];if(!I.input)return;let v=st.pick[st.i]||"";
   if(k==="⌫"||k==="Backspace")v=v.slice(0,-1);else if(k==="✓"){if(st.i<st.list.length-1){st.i++;renderExam();window.scrollTo(0,0);}return;}else if(/^\d$/.test(String(k))&&v.length<6)v+=k;
   if(v)st.pick[st.i]=v;else delete st.pick[st.i];renderExam();}
@@ -1555,10 +1838,11 @@ function renderExam(){
   if(!st.on){return;}
   const q=st.list[st.i],I=st.inst[st.i],T=SUBJ[st.sub].types;
   const doneN=Object.keys(st.pick).length;
-  const body=I.input?`<div class="ansbox">${st.pick[st.i]?esc(st.pick[st.i]):'<span class="muted">在這裡輸入答案</span>'}</div><div class="keypad">${[1,2,3,4,5,6,7,8,9,"⌫",0,"✓"].map(k=>`<button class="key ${k==="✓"?"go":""}" data-key="${k}">${k==="✓"?"下一題":k}</button>`).join("")}</div>`
+  const body=I.kind==="fill"?`<input type="text" class="fillin" id="exIn" value="${esc(st.pick[st.i]||"")}" ${TXT_ATTR} enterkeyhint="next" placeholder="在這裡輸入答案" aria-label="填寫答案">`
+    :I.input?`<div class="ansbox">${st.pick[st.i]?esc(st.pick[st.i]):'<span class="muted">在這裡輸入答案</span>'}</div><div class="keypad">${[1,2,3,4,5,6,7,8,9,"⌫",0,"✓"].map(k=>`<button class="key ${k==="✓"?"go":""}" data-key="${k}">${k==="✓"?"下一題":k}</button>`).join("")}</div>`
     :`<div class="opts">${I.opts.map((o,k)=>`<button class="opt${st.pick[st.i]===o?" pick":""}" data-k="${k}"><span class="k">${k+1}</span><span>${o}</span></button>`).join("")}</div>`;
   h.innerHTML=`<div class="card">
-    <div class="qmeta"><span>${st.duan?`<span class="tag" style="background:var(--brand-soft);color:var(--brand)">${secName(q.sec)}、${T[q.ty]}</span>`:`<span class="tag">${T[q.ty]}</span>`}<span class="tag">${unitName(q)}</span></span><span>第 ${st.i+1} / ${st.list.length} 題・已作答 ${doneN}</span></div>
+    <div class="qmeta"><span>${st.duan?`<span class="tag" style="background:var(--brand-soft);color:var(--brand)">${secName(q.sec)}、${T[q.ty]}</span>`:`<span class="tag">${T[q.ty]}</span>`}<span class="tag">${unitName(q)}</span></span><span>第 ${st.i+1} / ${st.list.length} 題・已作答 <span id="exDone">${doneN}</span></span></div>
     <div class="qtext">${I.q}</div>
     ${I.say?`<div style="margin:-6px 0 12px"><button class="btn ghost" id="sayBtn" style="padding:8px 14px;font-size:16px">🔊 ${I.auto?"再聽一次":"聽發音"}</button></div>`:""}
     ${body}
@@ -1566,6 +1850,9 @@ function renderExam(){
     ${st.i<st.list.length-1?`<button class="btn" id="en">下一題 →</button>`:`<button class="btn" id="es">交卷 ✅</button>`}</div>
     ${st.i<st.list.length-1?`<div style="margin-top:8px"><button class="btn ghost wide" id="es2">提前交卷</button></div>`:""}
   </div>`;
+  const ex=h.querySelector("#exIn");
+  if(ex){const i0=st.i;ex.oninput=()=>{if(ex.value.trim())st.pick[i0]=ex.value;else delete st.pick[i0];const d=h.querySelector("#exDone");if(d)d.textContent=Object.keys(st.pick).length;};
+    bindIME(ex,()=>{if(st.i<st.list.length-1){st.i++;renderExam();window.scrollTo(0,0);}});}
   h.querySelectorAll(".opt").forEach(b=>b.onclick=()=>examAnswer(+b.dataset.k));
   h.querySelectorAll(".key").forEach(b=>b.onclick=()=>examKey(b.dataset.key));
   const sb=h.querySelector("#sayBtn");if(sb)sb.onclick=()=>speak(I.say);
@@ -1586,7 +1873,7 @@ function submitExam(){
   const bonus=st.list.length>=10?(score===100?10:score>=90?5:0):0;
   if(bonus){addBonus(bonus,score===100?"模擬考滿分":"模擬考 90 分以上");confetti();}
   $("#eRun").innerHTML=`<div class="card result pop"><div style="font-size:48px">${score>=90?"🏆":score>=70?"🎉":"💪"}</div><h2>${SUBJ[st.sub].name}模擬考成績</h2><div class="score">${score} 分</div><div class="muted">答對 ${ok} / ${st.list.length} 題${wrong.length?"，錯題已放進「不熟」":""}</div>${bonus?`<div class="bubble">🎁 獎勵星星 +${bonus}</div>`:`<div class="muted" style="margin-top:6px">考 10 題以上拿 90 分，可以多拿 5 顆星；滿分多拿 10 顆！</div>`}</div>
-  ${wrong.map(i=>{const q=st.list[i],I=st.inst[i];return `<div class="card"><div class="qmeta"><span><span class="tag">${SUBJ[q.s].label(q.l)}</span><span class="tag">${T[q.ty]}</span></span></div><div style="font-size:19px;margin:6px 0">${I.q}</div>${I.say?`<div class="muted">（唸的是：${esc(I.say)}）</div>`:""}<div class="fb bad">你的答案：${st.pick[i]?esc(st.pick[i]):"（沒寫）"}<br>正確答案：<b>${I.a}</b><br>${I.e||""}</div></div>`;}).join("")}
+  ${wrong.map(i=>{const q=st.list[i],I=st.inst[i];return `<div class="card"><div class="qmeta"><span><span class="tag">${SUBJ[q.s].label(q.l)}</span><span class="tag">${T[q.ty]}</span></span></div><div style="font-size:19px;margin:6px 0">${I.q}</div>${I.say?`<div class="muted">（唸的是：${esc(I.say)}）</div>`:""}<div class="fb bad">你的答案：${st.pick[i]?esc(st.pick[i]):"（沒寫）"}<br>正確答案：<b>${ansText(I)}</b><br>${I.e||""}</div></div>`;}).join("")}
   <div class="nav2"><button class="btn" id="eAgain">再考一次</button><button class="btn ghost" id="eWeak">去練不熟</button></div>`;
   $("#eAgain").onclick=()=>{$("#eRun").classList.add("hide");$("#eSetup").classList.remove("hide");renderExamSetup();};
   $("#eWeak").onclick=()=>show("weak");

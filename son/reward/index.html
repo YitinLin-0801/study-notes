@@ -294,7 +294,12 @@ function sleepTask(){return {id:'sleep',name:'睡覺任務',icon:'moon',enabled:
  {id:'ok',name:'打哈欠恐龍',desc:'9:30 前上床',amt:5,icon:'dino-yawn'},
  {id:'latebed',name:'熬夜恐龍',desc:'超過 9:30',amt:-5,icon:'dino-sleepy'},
  {id:'very',name:'超時鬧鐘',desc:'超過 10:00',amt:-10,icon:'alarm'}]};}
-function defState(){return {v:2,pw:null,cfg:{payDay:1,goal:null,sound:true},tasks:[leaveTask(),sleepTask()],days:{},ledger:[],payslips:[],lock:{fails:0,until:0}};}
+function bathTask(){return {id:'bath',name:'洗澡任務',icon:'bath-rocket',enabled:true,weekdays:[0,1,2,3,4,5,6],levels:[
+ {id:'splash',name:'閃亮澡火箭',desc:'8:00 前洗完',amt:10,icon:'bath-rocket'},
+ {id:'rinse',name:'毛巾恐龍',desc:'8:30 前洗完',amt:5,icon:'dino-towel'},
+ {id:'latewash',name:'拖拉恐龍',desc:'8:30 以後洗完',amt:-5,icon:'dino-drip'},
+ {id:'verywash',name:'超時水龍頭',desc:'9:00 以後洗完',amt:-10,icon:'tap-alarm'}]};}
+function defState(){return {v:2,pw:null,cfg:{payDay:1,goal:null,sound:true},tasks:[leaveTask(),sleepTask(),bathTask()],days:{},ledger:[],payslips:[],lock:{fails:0,until:0}};}
 const isRec=x=>!!x&&typeof x==='object'&&typeof x.r==='string';
 /* 是否為舊格式（v:1、cfg.amts 還在、或 days[日期] 直接有 r） */
 function isLegacy(o){
@@ -320,13 +325,22 @@ function normalize(o){
  o.tasks=Array.isArray(o.tasks)?o.tasks:d.tasks;
  o.tasks.forEach(t=>{t.enabled=t.enabled!==false;t.weekdays=Array.isArray(t.weekdays)?t.weekdays:[0,1,2,3,4,5,6];t.levels=Array.isArray(t.levels)?t.levels:[];t.icon=t.icon||'star';});
  o.days=o.days||{};o.ledger=o.ledger||[];o.payslips=o.payslips||[];o.lock=Object.assign(d.lock,o.lock||{});return o;}
+/* 舊存檔補上洗澡任務：只插入任務，不動 days／ledger／payslips／pw／cfg／lock */
+function ensureBath(o){
+ if(!o||!Array.isArray(o.tasks))return o;
+ if(o.tasks.some(t=>t&&(t.id==='bath'||t.name==='洗澡'||t.name==='洗澡任務')))return o;
+ let i=o.tasks.findIndex(t=>t&&t.id==='sleep');
+ if(i<0)i=o.tasks.findIndex(t=>t&&t.id==='leave');
+ if(i<0)o.tasks.push(bathTask());else o.tasks.splice(i+1,0,bathTask());
+ migrated=true;return o;
+}
 function load(){
  try{localStorage.setItem('__t','1');localStorage.removeItem('__t');}catch(e){storageOK=false;return defState();}
  let raw;try{raw=localStorage.getItem(KEY);}catch(e){storageOK=false;return defState();}
  if(!raw)return defState();
  try{let o=JSON.parse(raw);if(!o||typeof o!=='object'||Array.isArray(o)||(o.v!==1&&o.v!==2))throw 0;
   if(isLegacy(o)){o=migrate(o);migrated=true;try{localStorage.setItem(KEY+'-premigrate',raw);}catch(_){}}
-  return normalize(o);}
+  return ensureBath(normalize(o));}
  catch(e){migrated=false;corrupted=true;try{localStorage.setItem(KEY+'-corrupt-'+Date.now(),raw);}catch(_){}return defState();}
 }
 const taskById=id=>S.tasks.find(t=>t.id===id);
@@ -482,7 +496,7 @@ function dlg(o){
 const confirmDlg=(msg,ok)=>dlg({title:'再確認一下',msg:'<p>'+msg+'</p>',ok:ok||'確定',danger:true}).then(v=>!!v);
 
 /* ===== SVG 圖案 ===== */
-const RING={gold:'#facc15',smile:'#4ade80',sad:'#8fa3c4',late:'#fb923c',off:'#818cf8',early:'#facc15',ok:'#4ade80',latebed:'#8fa3c4',very:'#fb923c'};
+const RING={gold:'#facc15',smile:'#4ade80',sad:'#8fa3c4',late:'#fb923c',off:'#818cf8',early:'#facc15',ok:'#4ade80',latebed:'#8fa3c4',very:'#fb923c',splash:'#facc15',rinse:'#4ade80',latewash:'#8fa3c4',verywash:'#fb923c'};
 function dinoInner(mood){
  const B=mood==='smile'?'#4ade80':'#8fa3c4',D=mood==='smile'?'#16a34a':'#5b6f94';
  let s='<path d="M20 17l3-8 4 8zM28 17l4-9 4 9zM37 17l4-8 3 8z" fill="'+D+'"/><rect x="13" y="16" width="38" height="33" rx="14" fill="'+B+'"/><circle cx="29" cy="37" r="1.3" fill="'+D+'"/><circle cx="35" cy="37" r="1.3" fill="'+D+'"/>';
@@ -507,9 +521,13 @@ const INNER={
  meteor:'<path d="M13 17L35 29 27 38z" fill="#ef4444" opacity=".9"/><path d="M16 24l18 6-6 6z" fill="#fb923c"/><circle cx="40" cy="38" r="13" fill="#a7744f"/><circle cx="35" cy="45" r="2.6" fill="#7a4f35"/><circle cx="47" cy="31" r="2.4" fill="#7a4f35"/><circle cx="46" cy="44" r="2" fill="#7a4f35"/><circle cx="36" cy="35" r="1.8" fill="#0b1530"/><circle cx="43" cy="37" r="1.8" fill="#0b1530"/><path d="M37 41q3 2 5 0" fill="none" stroke="#0b1530" stroke-width="1.5"/>',
  off:'<circle cx="30" cy="32" r="15" fill="#fde68a"/><circle cx="37" cy="27" r="13" fill="#0f1d44"/><circle cx="47" cy="42" r="1.8" fill="#fff"/><circle cx="20" cy="15" r="1.5" fill="#fff"/><circle cx="46" cy="18" r="1.3" fill="#fff"/>'
 };
+INNER['bath-rocket']='<g transform="translate(6 0) rotate(-12 32 30)">'+ROCKET_BODY+'</g><circle cx="15" cy="46" r="4" fill="none" stroke="#7dd3fc" stroke-width="2"/><circle cx="49" cy="40" r="5" fill="none" stroke="#7dd3fc" stroke-width="2"/><circle cx="52" cy="52" r="2.5" fill="#bae6fd"/><circle cx="24" cy="54" r="2.2" fill="#bae6fd"/><path d="M10 28q3 5 0 8q-3-3 0-8zM53 22q3 5 0 8q-3-3 0-8z" fill="#38bdf8"/>';
+INNER['dino-towel']='<path d="M20 17l3-8 4 8zM28 17l4-9 4 9zM37 17l4-8 3 8z" fill="#16a34a"/><rect x="13" y="16" width="38" height="35" rx="14" fill="#4ade80"/><path d="M13 27Q13 8 32 8Q51 8 51 27z" fill="#e0f2fe"/><path d="M13 27h38" stroke="#38bdf8" stroke-width="3"/><circle cx="32" cy="14" r="3" fill="#38bdf8"/><circle cx="24" cy="36" r="3.2" fill="#0b1530"/><circle cx="40" cy="36" r="3.2" fill="#0b1530"/><circle cx="25" cy="35" r="1" fill="#fff"/><circle cx="41" cy="35" r="1" fill="#fff"/><path d="M22 42q10 9 20 0" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round"/><circle cx="55" cy="45" r="2.5" fill="#bae6fd"/><circle cx="9" cy="40" r="2" fill="#bae6fd"/>';
+INNER['dino-drip']='<path d="M20 20l3-8 4 8zM28 20l4-9 4 9zM37 20l4-8 3 8z" fill="#5b6f94"/><rect x="13" y="19" width="38" height="32" rx="14" fill="#8fa3c4"/><path d="M15 24q8 6 17 0q9 6 17 0v4H15z" fill="#5b6f94"/><path d="M20 30q-3 6 0 8q3-2 0-8zM32 31q-3 6 0 8q3-2 0-8zM44 30q-3 6 0 8q3-2 0-8z" fill="#38bdf8"/><circle cx="24" cy="40" r="2" fill="#33415c"/><circle cx="40" cy="40" r="2" fill="#33415c"/><path d="M25 47h14" stroke="#5b6f94" stroke-width="2.5" stroke-linecap="round"/><path d="M32 55q-2.5 4 0 5q2.5-1 0-5z" fill="#38bdf8"/>';
+INNER['tap-alarm']='<path d="M14 24h26v-6a4 4 0 0 1 8 0v4" fill="none" stroke="#8fa3c4" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><rect x="10" y="20" width="12" height="10" rx="3" fill="#5b6f94"/><path d="M44 28q-6 9 0 12q6-3 0-12z" fill="#38bdf8"/><circle cx="40" cy="49" r="10" fill="#1e3a8a" stroke="#fb923c" stroke-width="3"/><circle cx="40" cy="49" r="6.5" fill="#fef3c7"/><path d="M40 49l-3-3M40 49v-5" stroke="#0b1530" stroke-width="2" stroke-linecap="round"/><path d="M31 41l-3-3M49 41l3-3" stroke="#fb923c" stroke-width="2.5" stroke-linecap="round"/>';
 INNER.moon=INNER.off;INNER.dino=INNER['dino-smile'];
-const ICON_LABEL={rocket:'火箭','dino-smile':'笑臉恐龍','dino-sad':'哭臉恐龍',meteor:'隕石','moon-rocket':'月亮火箭','dino-yawn':'打哈欠恐龍','dino-sleepy':'熬夜恐龍',alarm:'鬧鐘',moon:'月亮',star:'星星',bag:'書包',brush:'牙刷',book:'書本',sport:'運動'};
-const TASK_ICONS=['rocket','dino','moon','star','bag','brush','book','sport'];
+const ICON_LABEL={rocket:'火箭','dino-smile':'笑臉恐龍','dino-sad':'哭臉恐龍',meteor:'隕石','moon-rocket':'月亮火箭','dino-yawn':'打哈欠恐龍','dino-sleepy':'熬夜恐龍',alarm:'鬧鐘','bath-rocket':'澡火箭','dino-towel':'毛巾恐龍','dino-drip':'滴水恐龍','tap-alarm':'水龍頭',moon:'月亮',star:'星星',bag:'書包',brush:'牙刷',book:'書本',sport:'運動'};
+const TASK_ICONS=['rocket','dino','moon','bath-rocket','star','bag','brush','book','sport'];
 const signRing=a=>a>0?'#facc15':a<0?'#fb923c':'#818cf8';
 const svgStamp=(icon,ring)=>'<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#0f1d44" stroke="'+ring+'" stroke-width="4"/>'+(INNER[icon]||INNER.star)+'</svg>';
 /* 某一格的章：依任務＋等級 id（含舊章 gold/smile/sad/late/off）畫出來 */
@@ -640,7 +658,7 @@ async function payNow(){
 
 /* ===== 日期結果 ===== */
 let vm=null,tab='cal',justStamped=null,sheet=null,logMonth='all';
-const offTitle=t=>t.id==='sleep'?'今晚不記':'放假（不記）';
+const offTitle=t=>(t.id==='sleep'||t.id==='bath')?'今晚不記':'放假（不記）';
 async function cellClick(ds,tid){
  const t=taskById(tid);if(!t||!t.enabled)return;
  if(ds>today())return toast('未來的任務還不能記喔');
@@ -736,7 +754,7 @@ async function doImport(file){
  const it=integrity(o);
  if(!(await confirmDlg('匯入會<b>覆蓋這台裝置上的所有資料</b>（備份檔有 '+o.ledger.length+' 筆紀錄），並改用備份檔裡的密碼。'+(it.diffs.length?'<br>⚠️ 備份檔的月曆與紀錄有 '+it.diffs.length+' 天對不起來。':''),'確定匯入')))return;
  const lock=S.lock,was1=isLegacy(o),n=o.ledger.length;
- S=normalize(was1?migrate(o):o);S.lock=lock;
+ S=ensureBath(normalize(was1?migrate(o):o));S.lock=lock;
  addLedger({type:'import',note:'匯入備份（'+n+' 筆紀錄'+(was1?'，舊版已轉為新版':'')+'）'});save();lockParent();render();
  if(!S.pw)openWelcome();toast('匯入完成');
 }
