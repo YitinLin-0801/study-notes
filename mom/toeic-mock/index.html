@@ -1,0 +1,890 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>多益模擬考</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="多益模擬考">
+<meta name="theme-color" content="#2f7d5b">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%232f7d5b'/%3E%3Ctext x='90' y='118' font-size='64' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'%3EMOCK%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f6f4ee;--card:#ffffff;--ink:#22302a;--muted:#66736c;--line:#e2ddd2;
+  --brand:#2f7d5b;--brand-soft:#e3f1e9;--ok:#2f8f4e;--ok-soft:#e2f4e6;--bad:#c2463d;--bad-soft:#fbe6e3;
+  --star:#e3a20b;--chip:#efece4;--c1:#2f6fb5;--c2:#c76a1a;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#151a17;--card:#1f2622;--ink:#eef2ee;--muted:#a5b1aa;--line:#2f3833;
+    --brand:#5cc196;--brand-soft:#21362c;--ok:#5fcf84;--ok-soft:#1d3426;--bad:#f0827a;--bad-soft:#3a2321;
+    --star:#f4c04a;--chip:#29312c;--c1:#6aa8ee;--c2:#f0a35c;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#151a17;--card:#1f2622;--ink:#eef2ee;--muted:#a5b1aa;--line:#2f3833;
+  --brand:#5cc196;--brand-soft:#21362c;--ok:#5fcf84;--ok-soft:#1d3426;--bad:#f0827a;--bad-soft:#3a2321;
+  --star:#f4c04a;--chip:#29312c;--c1:#6aa8ee;--c2:#f0a35c;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);max-width:100%;overflow-x:hidden}
+body{font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;font-size:18px;line-height:1.6;-webkit-text-size-adjust:100%}
+.wrap{max-width:720px;margin:0 auto;padding:12px 16px 90px;overflow-wrap:anywhere;word-break:break-word}
+a{color:var(--brand)}
+img,svg{max-width:100%;height:auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0 10px}
+header h1{font-size:22px;margin:0}
+nav.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav.tabs button{border:0;background:none;color:var(--muted);font-size:15px;padding:6px 0;border-radius:10px;font-family:inherit;position:relative;min-width:0}
+nav.tabs button .i{display:block;font-size:22px;line-height:1.2}
+nav.tabs button.on{color:var(--brand);background:var(--brand-soft);font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.card h2{font-size:19px;margin:0 0 8px}
+.card h3{font-size:17px;margin:14px 0 6px}
+.muted{color:var(--muted);font-size:15px}
+.warn{background:var(--bad-soft);border-radius:12px;padding:10px 12px;font-size:16px;margin:8px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:6px 14px;font-size:16px;font-family:inherit;cursor:pointer}
+.chip.on{border-color:var(--brand);background:var(--brand-soft);color:var(--brand);font-weight:700}
+.chip.sm{padding:2px 10px;font-size:14px;min-width:36px}
+.chip.done{border-color:var(--ok)}
+.btn{display:inline-block;border:0;border-radius:14px;padding:12px 18px;font-size:18px;font-weight:700;font-family:inherit;cursor:pointer;background:var(--brand);color:#fff}
+.btn.ghost{background:var(--chip);color:var(--ink)}
+.btn.wide{width:100%}
+.btn.sm{padding:6px 12px;font-size:15px}
+.btn[disabled]{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:4px}
+.bar>i{display:block;height:100%;background:var(--brand)}
+.qmeta{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--muted);flex-wrap:wrap}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:999px;background:var(--chip);color:var(--muted);margin-right:4px}
+.tag.bad{background:var(--bad-soft);color:var(--bad);font-weight:700}
+.qtext{font-size:20px;font-weight:700;margin:10px 0 12px;line-height:1.5}
+.qzh{font-size:14px;color:var(--muted);font-weight:400}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;width:100%;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:10px 14px;font-size:19px;font-family:inherit;cursor:pointer;min-height:52px;margin:0 0 10px}
+.opt .k{flex:0 0 30px;height:30px;border-radius:50%;background:var(--chip);display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--muted)}
+.opt .ot{flex:1;min-width:0;line-height:1.4}
+.opt.letter .ot{font-size:22px;font-weight:700}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft)}
+.opt.bad{border-color:var(--bad);background:var(--bad-soft)}
+.opt.pick{border-color:var(--brand);background:var(--brand-soft)}
+.fb{margin-top:10px;padding:12px 14px;border-radius:12px;font-size:17px}
+.fb p{margin:6px 0}
+.fb.ok{background:var(--ok-soft)}
+.fb.bad{background:var(--bad-soft)}
+.nav2{display:flex;gap:8px;margin-top:14px}
+.nav2 .btn{flex:1;font-size:16px;padding:12px 6px;white-space:nowrap}
+.nav2 .mid{flex:0 0 auto;align-self:center;font-size:15px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+tr.sec td{background:var(--brand-soft);color:var(--brand);font-weight:700}
+textarea{width:100%;min-height:80px;font-size:14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px;font-family:monospace}
+.toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:16px;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+.pic{display:block;margin:8px auto;border-radius:8px;border:1px solid var(--line);max-width:100%}
+.scr{border:1px dashed var(--line);border-radius:12px;padding:6px 12px;margin:10px 0;background:var(--bg);font-size:16px}
+.scr>summary{cursor:pointer;font-weight:700;font-size:16px}
+.scr p{margin:6px 0}
+.passage{font-size:17px;line-height:1.7;margin:8px 0}
+.passage .doc{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:6px 12px;margin:10px 0}
+.passage .doc h4{margin:6px 0;font-size:15px;color:var(--brand)}
+.passage p{margin:6px 0}
+.blank{font-weight:700;color:var(--brand);white-space:nowrap}
+.player{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.player .btn{padding:8px 14px;font-size:16px}
+.pst{font-size:14px;color:var(--muted)}
+.sethead{font-weight:700;margin:14px 0 4px;font-size:17px}
+.item{border-top:1px solid var(--line);padding-top:6px;margin-top:10px}
+.timer{font-weight:700;font-variant-numeric:tabular-nums}
+.timer.over{color:var(--bad)}
+.big{font-size:40px;font-weight:800;color:var(--brand);line-height:1.2}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid2>div{background:var(--chip);border-radius:12px;padding:10px;text-align:center}
+svg.chart{width:100%;height:auto;display:block}
+svg.chart .gl{stroke:var(--line);stroke-width:1}
+svg.chart .tx{fill:var(--muted);font-size:11px;font-family:inherit}
+.legend{font-size:14px;display:flex;gap:12px;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.svgbox{max-width:420px;width:100%;margin:8px auto}
+.svgbox svg{width:100%;height:auto;display:block;border-radius:8px;border:1px solid var(--line)}
+.gfx{margin:10px 0}
+.gfx .tw{max-width:100%}
+.gt{table-layout:auto;font-size:14px;border:1px solid var(--line);margin:4px 0}
+.gt th{background:var(--brand-soft);color:var(--brand);font-size:14px}
+.gt td,.gt th{padding:4px 6px;border:1px solid var(--line);overflow-wrap:anywhere}
+.msg{margin:6px 0;padding:4px 10px;border-left:3px solid var(--brand);background:var(--card);border-radius:0 8px 8px 0}
+.qgrid{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 8px}
+.qn{border:2px solid var(--line);background:var(--chip);color:var(--ink);border-radius:8px;min-width:38px;height:34px;padding:0 4px;font-size:14px;font-family:inherit;cursor:pointer}
+.qn.done{border-color:var(--ok);background:var(--ok-soft)}
+.qn.on{border-color:var(--brand);background:var(--brand);color:#fff;font-weight:700}
+.qn.lk{opacity:.4}
+.pausecard{text-align:center}
+.pausecard .big{font-size:32px}
+.banner{background:var(--brand-soft);border-radius:12px;padding:8px 12px;font-size:16px;margin:8px 0}
+footer{margin:22px 0 8px;font-size:13px;color:var(--muted);line-height:1.6}
+footer h2{font-size:15px;margin:0 0 6px;color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🧪 多益模擬考</h1>
+    <div class="row"><button class="chip" id="themeBtn" aria-label="切換深淺色">🌓</button></div>
+  </header>
+  <noscript><div class="card">這個頁面需要開啟 JavaScript 才能使用。</div></noscript>
+  <main id="main"></main>
+  <footer>
+    <h2>出處與聲明</h2>
+    <p>完整版（200 題）全部為原創題，不是 ETS 官方題；Part 1 使用本站自製的簡單插圖。</p>
+    <p>Part 1 的 2 題（照片、音檔、script）是官方範例題，著作權屬 ETS（COPYRIGHT © 2016 BY EDUCATIONAL TESTING SERVICE. ALL RIGHTS RESERVED. ETS, THE ETS LOGO, AND TOEIC ARE REGISTERED TRADEMARKS OF EDUCATIONAL TESTING SERVICE.），來源為台灣區官方（忠欣）題型範例與 ETS《TOEIC Listening and Reading Sample Tests》（Form ST-05），圖片與音檔直接連結官方網站，未複製到本站。Part 2–7 的題目、解析、翻譯是本頁原創，不是 ETS 或 TOEIC 官方內容。本頁僅供個人學習使用，不是官方網頁。</p>
+  </footer>
+</div>
+<nav class="tabs">
+  <button data-v="home" class="on"><span class="i">🏠</span>首頁</button>
+  <button data-v="exam"><span class="i">📝</span>考試</button>
+  <button data-v="result"><span class="i">📊</span>結果</button>
+  <button data-v="hist"><span class="i">📈</span>紀錄</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script id="mockdata" type="application/json">{"sets":[{"id":"A1-1","form":"A","part":1,"audio":"Part1No1.mp3","img":"part1-no01.jpg","imgalt":"官方 Part 1 第 1 題照片：一名男子拿著鏟子，把土石鏟進一台手推車","script":[["N","Look at the picture marked number 1 in your test book."],["W","(A) He’s shoveling some soil."],["W","(B) He’s moving a wheelbarrow."],["W","(C) He’s cutting some grass."],["W","(D) He’s planting a tree."]],"zh":["請看題本上標示第 1 題的照片。","(A) 他正在鏟土。","(B) 他正在移動手推車。","(C) 他正在割草。","(D) 他正在種樹。"],"official":true},{"id":"A1-2","form":"A","part":1,"audio":"Part1No2.mp3","img":"part1-no02.jpg","imgalt":"官方 Part 1 第 2 題照片：一名女子蹲在電視櫃旁，把電源線插頭插進延長線插座","script":[["N","Look at the picture marked number 2 in your test book."],["M","(A) A woman is putting on a pair of shoes."],["M","(B) A woman is dusting a television screen."],["M","(C) A woman is watching television."],["M","(D) A woman is plugging a power cord into an outlet."]],"zh":["請看題本上標示第 2 題的照片。","(A) 一位女士正在穿鞋子。","(B) 一位女士正在擦電視螢幕上的灰塵。","(C) 一位女士正在看電視。","(D) 一位女士正在把電源線插進插座。"],"official":true},{"id":"A2-1","form":"A","part":2,"script":[["W","Who is leading the sales meeting this afternoon?"],["M","(A) Ms. Taylor from Marketing."],["M","(B) At two o'clock in the conference room."],["M","(C) Yes, it was very long."]],"zh":["問：今天下午誰主持業務會議？（A）行銷部的 Taylor 女士。（B）兩點，在會議室。（C）是的，它很長。"]},{"id":"A2-2","form":"A","part":2,"script":[["M","Could you send me the updated schedule?"],["W","(A) Sure, I'll email it in a few minutes."],["W","(B) On the second floor."],["W","(C) Yes, I did. It was a great trip."]],"zh":["問：你可以把更新後的時程表寄給我嗎？（A）當然，我幾分鐘後用 email 寄。（B）在二樓。（C）是的，我去了，那趟旅行很棒。"]},{"id":"A2-3","form":"A","part":2,"script":[["W","Why was the shipment delayed?"],["M","(A) About fifty boxes."],["M","(B) There was a problem at the port."],["M","(C) Yes, I shipped it on Monday."]],"zh":["問：貨為什麼延遲了？（A）大約五十箱。（B）港口出了問題。（C）是的，我星期一寄的。"]},{"id":"A2-4","form":"A","part":2,"script":[["M","Would you like to pay by cash or credit card?"],["W","(A) Yes, I like it very much."],["W","(B) Credit card, please."],["W","(C) The total is forty dollars."]],"zh":["問：您要付現還是刷卡？（A）我很喜歡。（B）請刷卡。（C）總共四十元。"]},{"id":"A2-5","form":"A","part":2,"script":[["W","The printer on the third floor isn't working."],["M","(A) Yes, three copies, please."],["M","(B) It's on the third shelf."],["M","(C) I'll call the repair service."]],"zh":["句：三樓的印表機壞了。（A）好，請印三份。（B）它在第三層架子上。（C）我來打電話給維修服務。"]},{"id":"A2-6","form":"A","part":2,"script":[["M","Haven't you finished the budget report yet?"],["W","(A) A budget meeting with the client."],["W","(B) I'll report to the manager."],["W","(C) Almost. I just need the final numbers."]],"zh":["問：你還沒寫完預算報告嗎？（A）和客戶的預算會議。（B）我會向經理報告。（C）快好了，我只差最後的數字。"]},{"id":"A3-1","form":"A","part":3,"script":[["W","Hi, Daniel. Are you ready for the client presentation tomorrow?"],["M","Almost. I'm still waiting for the sales numbers from Finance."],["W","I can ask them. They usually reply to me faster."],["M","Thanks. Also, could you help me print twenty copies of the slides? The printer on my floor is broken."],["W","No problem. I'll use the one in the copy room and bring them to your desk before lunch."]],"zh":["女：嗨，Daniel。你準備好明天的客戶簡報了嗎？","男：差不多了。我還在等財務部給我業績數字。","女：我可以去問他們，他們通常回我比較快。","男：謝謝。另外，可以幫我把投影片印二十份嗎？我這層樓的印表機壞了。","女：沒問題。我用影印室那台印，午餐前拿到你桌上。"]},{"id":"A3-2","form":"A","part":3,"script":[["M","Grand Lake Hotel. How can I help you?"],["W","Hello. I have a reservation for this Friday, but I need to change it to Sunday."],["M","Let me check. We have a room on Sunday, but it's a smaller one with a city view. The price is the same."],["W","That's fine. Oh, and I'll arrive late, around eleven at night. Is that a problem?"],["M","Not at all. The front desk is open twenty-four hours."]],"zh":["男：Grand Lake 飯店，有什麼能為您服務？","女：你好。我訂了這個星期五，但我需要改成星期日。","男：我查一下。星期日有房間，但是比較小的房間，有市景。價格一樣。","女：可以。喔，還有，我會比較晚到，大約晚上十一點。這樣有問題嗎？","男：完全沒問題。櫃檯二十四小時營業。"]},{"id":"A3-3","form":"A","part":3,"script":[["M","Julia, I need to leave early on Thursday for a dentist appointment."],["W","OK, but we have the team meeting at four that day."],["M","Right. Could we move it to the morning?"],["W","Most of the team has a training session in the morning. Maybe Friday at ten would be better."],["M","Friday works for me."],["W","Great. I'll send everyone a new invitation."]],"zh":["男：Julia，我星期四需要提早離開，要去看牙醫。","女：好，但是那天四點有團隊會議。","男：對。我們可以把會議移到早上嗎？","女：團隊大部分人早上有訓練課程。也許星期五十點比較好。","男：星期五我可以。","女：太好了。我會寄新的邀請給大家。"]},{"id":"A4-1","form":"A","part":4,"script":[["W","Attention, shoppers. Thank you for visiting Fairway Market. Today only, all fresh fruit is twenty percent off in the produce section on the first floor. Also, if you spend more than fifty dollars, you will receive a free reusable bag at the checkout counter. Please note that the bakery will close at six o'clock this evening for cleaning."]],"zh":["各位顧客請注意。感謝您光臨 Fairway 超市。僅限今天，一樓蔬果區所有新鮮水果打八折。另外，消費超過五十元，可在結帳櫃檯領取一個免費環保袋。請注意，麵包店今晚六點會因為清潔而關門。"]},{"id":"A4-2","form":"A","part":4,"script":[["M","Hello, Mr. Park. This is Linda from Westside Dental Clinic. I'm calling about your appointment tomorrow at ten thirty. Dr. Evans has an emergency and won't be in the office in the morning. We would like to move your appointment to two o'clock in the afternoon. If that time doesn't work for you, please call us back at 555-0142 before five today. Thank you."]],"zh":["Park 先生您好，我是 Westside 牙醫診所的 Linda。我打來是關於您明天十點半的預約。Evans 醫師有急事，早上不會在診所。我們想把您的預約改到下午兩點。如果這個時間您不方便，請在今天五點前回電 555-0142。謝謝。"]},{"id":"A4-3","form":"A","part":4,"script":[["W","Good morning, everyone, and welcome to Brightline Software. My name is Carla, and I'm in the Human Resources department. Today's orientation will take about two hours. First, I'll explain our company benefits, including health insurance and paid vacation. After that, you'll tour the building and meet your team leaders. Please remember to hand in your signed contract forms before lunch. Does anyone have questions before we start?"]],"zh":["大家早安，歡迎來到 Brightline Software。我是 Carla，在人力資源部門。今天的新人訓練大約兩小時。首先，我會說明公司福利，包括健康保險和有薪假。之後，你們會參觀大樓並認識各組組長。請記得在午餐前交回簽好的合約表格。開始前有人有問題嗎？"]},{"id":"A6-1","form":"A","part":6,"passage":[{"h":"Email","p":["To: All Staff","From: Peter Hall, Facilities","Subject: Office Parking","Starting next month, the company parking lot will be closed for repairs. The work will [1] about two weeks. During this time, employees are asked to park at the Riverside Garage, which is a five-minute walk from our building. [2]. Please show your employee card to the attendant at the entrance. We apologize for any [3] this may cause. If you have any questions, please [4] me at extension 214."]}],"passzh":["收件人：全體員工","寄件人：Peter Hall，總務","主旨：公司停車","從下個月開始，公司停車場將因維修而關閉。工程將持續約兩週。這段期間，請員工把車停在 Riverside 停車場，從我們大樓走路約五分鐘。［2］。請向入口的管理員出示員工證。對於造成的任何不便，我們深感抱歉。如有任何問題，請撥分機 214 聯絡我。"]},{"id":"A7-1","form":"A","part":7,"passage":[{"h":"NOTICE","p":["Fourth Floor Kitchen","Beginning Monday, May 6, the kitchen on the fourth floor will be closed for new equipment installation. A new refrigerator and two microwave ovens will be installed. The kitchen is expected to reopen on Friday, May 10. During the closure, staff may use the kitchen on the third floor.","Please take any food you keep in the refrigerator home by Friday, May 3. Items left behind will be thrown away.","— Building Services"]}],"passzh":["公告：四樓廚房","從 5 月 6 日星期一起，四樓廚房將因安裝新設備而關閉。將安裝一台新冰箱和兩台微波爐。廚房預計 5 月 10 日星期五重新開放。關閉期間，員工可使用三樓的廚房。","請在 5 月 3 日星期五前，把放在冰箱裡的食物帶回家。留下的東西會被丟掉。","——大樓管理處"]},{"id":"A7-2","form":"A","part":7,"passage":[{"h":"Email","p":["To: Hannah Moore","From: Kevin Liu","Date: June 12","Subject: Delivery of office chairs","Dear Ms. Moore,","Thank you for your order of 30 office chairs (Order #4471). Unfortunately, the Model C chairs you selected are out of stock until June 25. We can offer you two options. You may wait until June 25 for the Model C chairs, or you may choose the Model D chairs, which are available now at the same price. If you choose Model D, we can deliver them as early as June 15 at no extra charge.","Please reply by June 14 to let me know your decision.","Sincerely,","Kevin Liu, Customer Service, Harbor Office Supply"]}],"passzh":["收件人：Hannah Moore","寄件人：Kevin Liu","日期：6 月 12 日","主旨：辦公椅送貨","Moore 女士您好：","感謝您訂購 30 張辦公椅（訂單 #4471）。很遺憾，您選的 C 型椅子要到 6 月 25 日才有貨。我們可提供兩個選擇：您可以等到 6 月 25 日拿 C 型，或選擇現在就有貨、價格相同的 D 型。若選 D 型，最快 6 月 15 日送達，不另收費。","請在 6 月 14 日前回覆告訴我您的決定。","敬祝　順心","Kevin Liu，客服部，Harbor Office Supply"]},{"id":"A7-3","form":"A","part":7,"passage":[{"h":"Text message chain","p":["Nina (9:02 A.M.): Ben, are you still coming to the supplier meeting at 10?","Ben (9:05 A.M.): I'm on the train, but it has stopped. They say a delay of about 20 minutes.","Nina (9:06 A.M.): OK. The meeting room is booked until noon, so we can start a little late.","Ben (9:08 A.M.): Thanks. Could you start with the price list? I've already sent you my notes.","Nina (9:09 A.M.): Sure. I'll also ask Mr. Evans to bring the sample products.","Ben (9:10 A.M.): Great. See you soon."]}],"passzh":["Nina（上午 9:02）：Ben，你還是會來十點的供應商會議嗎？","Ben（9:05）：我在火車上，但是火車停了。他們說會誤點大約 20 分鐘。","Nina（9:06）：好。會議室訂到中午，所以我們可以晚一點開始。","Ben（9:08）：謝謝。你可以先從價格表開始嗎？我已經把筆記寄給你了。","Nina（9:09）：好。我也會請 Evans 先生帶樣品來。","Ben（9:10）：太好了，待會見。"]},{"id":"A7-4","form":"A","part":7,"multi":true,"passage":[{"h":"Job Advertisement","p":["Customer Service Representative — Lakeside Furniture","We are looking for a friendly person to join our customer service team.","Responsibilities: answering phone calls and emails, processing returns, and updating customer records.","Requirements: at least one year of customer service experience; good computer skills; ability to work on weekends.","Salary: $18–$22 per hour, depending on experience.","Send your résumé to jobs@lakeside-furniture.example before March 31."]},{"h":"Email","p":["To: jobs@lakeside-furniture.example","From: Amy Chen","Date: March 20","Subject: Customer Service Representative","Dear Hiring Manager,","I would like to apply for the Customer Service Representative position. I have worked for two years at a phone company, where I answered customer questions and handled complaints. I am comfortable using spreadsheets and databases. However, I am not able to work on Sundays because of a family commitment. I can work on Saturdays. My résumé is attached.","I look forward to hearing from you.","Amy Chen"]}],"passzh":["【徵才廣告】客服專員——Lakeside 家具","我們正在找一位友善的人加入客服團隊。","工作內容：接聽電話與電子郵件、處理退貨、更新客戶資料。","條件：至少一年客服經驗；電腦技能良好；可在週末工作。","薪資：每小時 18–22 美元，依經驗而定。","請在 3 月 31 日前把履歷寄到 jobs@lakeside-furniture.example。","【電子郵件】收件人：jobs@lakeside-furniture.example；寄件人：Amy Chen；日期：3 月 20 日；主旨：客服專員","敬啟者：我想應徵客服專員一職。我在一家電信公司工作兩年，負責回答客戶問題並處理客訴。我能熟練使用試算表和資料庫。不過，因為家庭因素，我星期日無法上班；星期六可以。履歷附在信中。期待您的回覆。　Amy Chen"]},{"id":"B1-1","form":"B","part":1,"audio":"Part1No1.mp3","img":"part1-no01.jpg","imgalt":"官方 Part 1 第 1 題照片：一名男子拿著鏟子，把土石鏟進一台手推車","script":[["N","Look at the picture marked number 1 in your test book."],["W","(A) He’s shoveling some soil."],["W","(B) He’s moving a wheelbarrow."],["W","(C) He’s cutting some grass."],["W","(D) He’s planting a tree."]],"zh":["請看題本上標示第 1 題的照片。","(A) 他正在鏟土。","(B) 他正在移動手推車。","(C) 他正在割草。","(D) 他正在種樹。"],"official":true},{"id":"B1-2","form":"B","part":1,"audio":"Part1No2.mp3","img":"part1-no02.jpg","imgalt":"官方 Part 1 第 2 題照片：一名女子蹲在電視櫃旁，把電源線插頭插進延長線插座","script":[["N","Look at the picture marked number 2 in your test book."],["M","(A) A woman is putting on a pair of shoes."],["M","(B) A woman is dusting a television screen."],["M","(C) A woman is watching television."],["M","(D) A woman is plugging a power cord into an outlet."]],"zh":["請看題本上標示第 2 題的照片。","(A) 一位女士正在穿鞋子。","(B) 一位女士正在擦電視螢幕上的灰塵。","(C) 一位女士正在看電視。","(D) 一位女士正在把電源線插進插座。"],"official":true},{"id":"B2-1","form":"B","part":2,"script":[["W","When does the new employee start work?"],["M","(A) In the personnel office."],["M","(B) No, he is a new manager."],["M","(C) Next Monday, I think."]],"zh":["問：新員工什麼時候開始上班？（A）在人事室。（B）不，他是新經理。（C）我想是下星期一。"]},{"id":"B2-2","form":"B","part":2,"script":[["M","Where can I find the supply cabinet?"],["W","(A) Yes, I bought some pens."],["W","(B) It's down the hall, next to the copy room."],["W","(C) At about three o'clock."]],"zh":["問：我在哪裡可以找到文具櫃？（A）是的，我買了一些筆。（B）在走廊盡頭，影印室旁邊。（C）大約三點。"]},{"id":"B2-3","form":"B","part":2,"script":[["W","Would you like me to book a taxi for you?"],["M","(A) I took the train yesterday."],["M","(B) That would be great, thanks."],["M","(C) No, the bookstore is closed."]],"zh":["問：要我幫你叫計程車嗎？（A）我昨天搭火車。（B）那太好了，謝謝。（C）不用，書店關了。"]},{"id":"B2-4","form":"B","part":2,"script":[["M","How much does the monthly parking pass cost?"],["W","(A) About ten minutes."],["W","(B) Yes, the lot is full."],["W","(C) Seventy dollars for employees."]],"zh":["問：每月停車證要多少錢？（A）大約十分鐘。（B）是的，停車場滿了。（C）員工七十元。"]},{"id":"B2-5","form":"B","part":2,"script":[["W","I can't open the file you sent me."],["M","(A) Let me send it again in a different format."],["M","(B) He opened a new branch."],["M","(C) Yes, a very long file."]],"zh":["句：我打不開你寄的檔案。（A）我換個格式再寄一次。（B）他開了一間新分店。（C）是的，一個很長的檔案。"]},{"id":"B2-6","form":"B","part":2,"script":[["M","Do you want to take the client to lunch, or should I?"],["W","(A) I have a meeting then, so could you?"],["W","(B) A table by the window."],["W","(C) The lunch menu is on the website."]],"zh":["問：你要帶客戶去吃午餐，還是我去？（A）我那時有會議，可以請你去嗎？（B）靠窗的桌位。（C）午餐菜單在網站上。"]},{"id":"B3-1","form":"B","part":3,"script":[["W","Hi, Mark. Have you finalized the catering for Friday's retirement party?"],["M","I called Tasty Bites yesterday. They can serve sandwiches, salads, and drinks for sixty people."],["W","Sixty? I think we may have seventy. Several guests from the other branch said they're coming."],["M","Then I'll call them back this morning and increase the order."],["W","Please also ask if they have vegetarian options."]],"zh":["女：嗨，Mark。星期五退休派對的餐點你確定好了嗎？","男：我昨天打給 Tasty Bites 了。他們可以提供六十人份的三明治、沙拉和飲料。","女：六十人？我覺得可能會有七十人。別間分店有幾位客人說會來。","男：那我今天早上回電給他們，增加訂量。","女：也請問問他們有沒有素食選項。"]},{"id":"B3-2","form":"B","part":3,"script":[["W","Excuse me. My flight to Chicago was delayed, and I'm going to miss my connection to Denver."],["M","I'm sorry about that. I can put you on a flight that leaves at 8:45 tonight."],["W","Tonight? I have a meeting in Denver at nine tomorrow morning."],["M","You'll arrive at midnight, and we can give you a hotel voucher for the night."],["W","OK, I'll take it. Is my luggage going to be transferred?"],["M","Yes, it will be moved automatically."]],"zh":["女：不好意思。我飛芝加哥的班機延誤了，我會趕不上轉飛丹佛的班機。","男：很抱歉。我可以幫您改搭今晚 8:45 起飛的班機。","女：今晚？我明天早上九點在丹佛有會議。","男：您會在午夜抵達，我們可以給您當晚的飯店住宿券。","女：好，我接受。我的行李會轉過去嗎？","男：會，會自動轉運。"]},{"id":"B3-3","form":"B","part":3,"script":[["M","Sandra, did you see the invoice for last month's office supplies?"],["W","Yes. It's about thirty percent higher than usual."],["M","I think it's because we ordered a lot of paper for the training sessions."],["W","That makes sense. But we should compare prices from other suppliers."],["M","Good idea. I'll get quotes from two other companies by the end of the week."]],"zh":["男：Sandra，你看過上個月辦公用品的發票了嗎？","女：看過了。比平常高出大約三成。","男：我想是因為我們為訓練課程訂了很多紙。","女：有道理。但我們應該比較其他供應商的價格。","男：好主意。我會在這週結束前向另外兩家公司取得報價。"]},{"id":"B4-1","form":"B","part":4,"script":[["W","Thank you for calling Metro Fitness Center. Our office is currently closed. Our regular hours are Monday to Friday, from nine A.M. to six P.M. If you would like to become a member, please visit our website, where you can sign up online and get your first month at half price. To report a problem with a locker, press two. To speak with a trainer, press three."]],"zh":["感謝您致電 Metro 健身中心。我們的辦公室目前已關閉。營業時間為週一至週五，上午九點到下午六點。如果您想成為會員，請上我們的網站，可線上申請，第一個月半價。要通報置物櫃問題，請按 2。要和教練通話，請按 3。"]},{"id":"B4-2","form":"B","part":4,"script":[["M","Good afternoon, and welcome to Sunrise Bakery. I'm Tom, and I'll be your guide today. Before we enter the production area, please put on the hairnets and gloves provided at the door. Photography is allowed, but please don't use a flash. The tour will take about forty minutes, and at the end you'll have a chance to taste some of our products in the shop."]],"zh":["午安，歡迎來到 Sunrise 麵包坊。我是 Tom，今天由我擔任導覽。進入生產區之前，請戴上門口提供的髮網和手套。可以拍照，但請不要使用閃光燈。導覽約四十分鐘，結束時你們可以在店裡試吃我們的一些產品。"]},{"id":"B4-3","form":"B","part":4,"script":[["W","Hi, everyone. This is Rachel. I'm calling about tomorrow's sales training. Because of the heavy snow forecast for the morning, the session has been moved from nine to one in the afternoon. The location is still Room 305. Please bring your laptop, and don't forget to complete the online survey I sent last week. If you can't make it at the new time, let me know by email tonight."]],"zh":["大家好，我是 Rachel。我打來是關於明天的業務訓練。因為預報早上會下大雪，課程已從九點改到下午一點。地點仍是 305 室。請帶筆電，也別忘了完成我上週寄的線上問卷。如果新時間你無法參加，請今晚用 email 告訴我。"]},{"id":"B6-1","form":"B","part":6,"passage":[{"h":"Letter","p":["Dear Valued Customer,","Thank you for shopping at Greenway Books. We are pleased to [1] that our online store now offers free delivery on orders over $30. [2]. Orders are usually [3] within three to five business days. To check the status of your order, simply log in to your account. If you have any problems, our customer service team is happy to [4] you.","Sincerely,","Greenway Books"]}],"passzh":["親愛的貴賓：","感謝您在 Greenway 書店購物。我們很高興宣布，本網路商店現在滿 30 美元即可免運費。［2］。訂單通常在三到五個工作天內送達。想查詢訂單狀況，只要登入您的帳號即可。如有任何問題，客服團隊很樂意協助您。","敬祝　順心","Greenway 書店"]},{"id":"B7-1","form":"B","part":7,"passage":[{"h":"MEMO","p":["To: All Employees","From: Human Resources","Date: October 3","Subject: Health checkups","This year's free health checkups will be held on October 21 and 22 in the first-floor meeting room. Each checkup takes about thirty minutes. Employees who are interested must sign up through the company website by October 14. Please bring your employee card on the day.","Those who cannot attend on either day may visit Central Clinic before December 1 and submit the receipt for payment."]}],"passzh":["備忘錄　收件人：全體員工；寄件人：人資部；日期：10 月 3 日；主旨：健康檢查","今年的免費健康檢查將於 10 月 21 日和 22 日在一樓會議室舉行。每次檢查約三十分鐘。有興趣的員工必須在 10 月 14 日前透過公司網站報名。當天請攜帶員工證。","兩天都無法參加的人，可以在 12 月 1 日前到 Central 診所檢查，並繳交收據申請付款。"]},{"id":"B7-2","form":"B","part":7,"passage":[{"h":"Advertisement","p":["Sunny Side Café — Now Offering Office Lunch Delivery!","Order by 10 A.M. and get lunch delivered to your office by noon. Minimum order: five meals.","Delivery is free within two miles of the café. For farther locations, there is a $5 charge.","First-time customers receive a free drink with every meal.","To order, call 555-0188 or visit our website. Please note that we do not accept orders on public holidays."]}],"passzh":["Sunny Side 咖啡館——現在提供辦公室午餐外送！","上午 10 點前下單，中午前送到您的辦公室。最低訂購量：五份餐點。","咖啡館兩英里內免運費。更遠的地點收 5 美元運費。","首次訂購的顧客，每份餐點附贈一杯飲料。","訂餐請撥 555-0188 或上網站。請注意，國定假日不接單。"]},{"id":"B7-3","form":"B","part":7,"passage":[{"h":"News Article","p":["Redwood Electronics to Open Second Factory","Redwood Electronics announced on Tuesday that it will open a second factory in Greenville next spring. The factory is expected to create about 300 new jobs. CEO Laura Simmons said that demand for the company's home speakers has doubled in two years, and the current factory in Milton cannot produce enough to fill orders.","Construction will begin in January. The company will hold a job fair at Greenville Community Center in November."]}],"passzh":["Redwood 電子將開設第二座工廠","Redwood 電子週二宣布，明年春天將在 Greenville 開設第二座工廠。工廠預計創造約 300 個新工作機會。執行長 Laura Simmons 表示，公司家用喇叭的需求兩年內成長一倍，位於 Milton 的現有工廠產量已無法滿足訂單。","工程將於一月開始。公司將於十一月在 Greenville 社區中心舉辦徵才活動。"]},{"id":"B7-4","form":"B","part":7,"multi":true,"passage":[{"h":"Announcement","p":["Workshop: Effective Business Writing — Eastgate Training Center","Date: Saturday, April 13, 9 A.M.–12 P.M.","Location: Room 2, Eastgate Training Center","Fee: $60 ($45 for members). Register by April 8.","Participants will learn to write clear emails, short reports, and meeting summaries. Please bring a laptop. Refunds are available until April 10."]},{"h":"Email","p":["To: info@eastgate-training.example","From: Carlos Diaz","Date: April 9","Subject: Workshop registration","Hello,","I would like to register for the business writing workshop on April 13. I know that the deadline has passed, but I only learned about the workshop yesterday from a colleague. I am a member of your center. Also, I do not own a laptop. Is it possible to borrow one?","Thank you,","Carlos Diaz"]}],"passzh":["【公告】工作坊：有效的商業寫作——Eastgate 訓練中心","日期：4 月 13 日星期六，上午 9 點到中午 12 點","地點：Eastgate 訓練中心 2 號教室","費用：60 美元（會員 45 美元）。請於 4 月 8 日前報名。","參加者將學習撰寫清楚的 email、簡短報告和會議摘要。請攜帶筆電。4 月 10 日前可退費。","【電子郵件】收件人：info@eastgate-training.example；寄件人：Carlos Diaz；日期：4 月 9 日；主旨：工作坊報名","您好：我想報名 4 月 13 日的商業寫作工作坊。我知道報名已截止，但我昨天才從同事那裡得知這個工作坊。我是貴中心的會員。另外，我沒有筆電，可以借用嗎？謝謝。　Carlos Diaz"]}],"questions":[{"form":"A","part":1,"id":"A1-1q","set":"A1-1","q":"","opts":["He’s shoveling some soil.","He’s moving a wheelbarrow.","He’s cutting some grass.","He’s planting a tree."],"a":0,"why":"照片中的男子拿著鏟子，正把土石鏟進手推車，所以 (A) 最能描述照片。(B) 照片裡有手推車，但他是在用鏟子鏟東西，不是在移動手推車；(C) 沒有在割草；(D) 沒有在種樹。"},{"form":"A","part":1,"id":"A1-2q","set":"A1-2","q":"","opts":["A woman is putting on a pair of shoes.","A woman is dusting a television screen.","A woman is watching television.","A woman is plugging a power cord into an outlet."],"a":3,"why":"照片中的女子蹲在電視櫃旁，正把電源線的插頭插進插座，所以 (D) 正確。(A) 她沒有在穿鞋；(B) 她沒有在擦電視螢幕；(C) 照片裡有電視，但她沒有在看。"},{"form":"A","part":2,"id":"A2-1q","set":"A2-1","q":"Who is leading the sales meeting this afternoon?","opts":["Ms. Taylor from Marketing.","At two o'clock in the conference room.","Yes, it was very long."],"a":0,"why":"Who 問「誰」，要回答人。(A) 回答了人名 Ms. Taylor，正確。(B) 回答的是時間和地點（when／where）；(C) 用 Yes 回答 Who 問句，而且時態也不對。"},{"form":"A","part":2,"id":"A2-2q","set":"A2-2","q":"Could you send me the updated schedule?","opts":["Sure, I'll email it in a few minutes.","On the second floor.","Yes, I did. It was a great trip."],"a":0,"why":"Could you…? 是請求，(A) 答應並說會用 email 寄出，最自然。(B) 回答地點，和請求無關；(C) 用過去式談旅行，答非所問。"},{"form":"A","part":2,"id":"A2-3q","set":"A2-3","q":"Why was the shipment delayed?","opts":["About fifty boxes.","There was a problem at the port.","Yes, I shipped it on Monday."],"a":1,"why":"Why 問原因。(B)「港口出了問題」就是原因。(A) 回答數量（How many），(C) 用 Yes 回答 Why，且只是重複 ship 這個字。"},{"form":"A","part":2,"id":"A2-4q","set":"A2-4","q":"Would you like to pay by cash or credit card?","opts":["Yes, I like it very much.","Credit card, please.","The total is forty dollars."],"a":1,"why":"「A or B」的選擇問句，要直接選一個。(B) 選了信用卡，正確。(A) 不能用 Yes 回答 or 問句；(C) 回答金額，沒有選。"},{"form":"A","part":2,"id":"A2-5q","set":"A2-5","q":"The printer on the third floor isn't working.","opts":["Yes, three copies, please.","It's on the third shelf.","I'll call the repair service."],"a":2,"why":"對方說印表機壞了，(C)「我來叫維修人員」是合理回應。(A) 聽到 printer 就聯想影印份數，答非所問；(B) 重複 third，但在講架子。"},{"form":"A","part":2,"id":"A2-6q","set":"A2-6","q":"Haven't you finished the budget report yet?","opts":["A budget meeting with the client.","I'll report to the manager.","Almost. I just need the final numbers."],"a":2,"why":"問「你還沒寫完報告嗎？」，(C)「快好了，只差最後數字」直接回答進度。(A)(B) 都只是重複 budget／report 兩個字，意思不相干。"},{"form":"A","part":3,"id":"A3-1q1","set":"A3-1","q":"What are the speakers preparing for?","opts":["A job interview","A staff training session","A client presentation","A product delivery"],"a":2,"why":"女子第一句問「客戶簡報準備好了嗎」，所以他們在準備客戶簡報。其他三項對話中都沒有出現。","qzh":"兩位說話者在準備什麼？"},{"form":"A","part":3,"id":"A3-1q2","set":"A3-1","q":"What is the man waiting for?","opts":["A repair report","A new schedule","Some sales numbers","Approval from a manager"],"a":2,"why":"男子說 “still waiting for the sales numbers from Finance”，等財務部的業績數字。repair 只和印表機有關，不是他在等的東西。","qzh":"男子在等什麼？"},{"form":"A","part":3,"id":"A3-1q3","set":"A3-1","q":"What will the woman do before lunch?","opts":["Call a repair service","Send an email to the client","Reserve a meeting room","Bring printed copies to the man's desk"],"a":3,"why":"女子最後說會在影印室印好，午餐前送到男子桌上。她沒有說要叫維修、寄信或訂會議室。","qzh":"午餐前女子會做什麼？"},{"form":"A","part":3,"id":"A3-2q1","set":"A3-2","q":"Why is the woman calling?","opts":["To change a reservation date","To cancel a trip","To ask about a restaurant","To complain about a bill"],"a":0,"why":"女子說 “I need to change it to Sunday”，要把訂房日期從星期五改到星期日。她沒有取消、問餐廳或抱怨帳單。","qzh":"女子為什麼打電話？"},{"form":"A","part":3,"id":"A3-2q2","set":"A3-2","q":"What does the man say about the Sunday room?","opts":["It costs more","It has no window","It is on the top floor","It is smaller than the original room"],"a":3,"why":"男子說 “a smaller one”，比較小；價格 “the same”（一樣），所以 costs more 錯；有 city view 表示有窗；樓層沒提。","qzh":"男子說星期日的房間怎樣？"},{"form":"A","part":3,"id":"A3-2q3","set":"A3-2","q":"What does the man say about the front desk?","opts":["It closes at ten","It is open all day and night","It has moved to another floor","It offers a discount"],"a":1,"why":"“open twenty-four hours” 就是日夜都開。其他選項對話中都沒提。","qzh":"男子說櫃檯怎樣？"},{"form":"A","part":3,"id":"A3-3q1","set":"A3-3","q":"What problem does the man mention?","opts":["He missed a training session","He has to leave work early on Thursday","He cannot find a meeting room","He is late for an appointment"],"a":1,"why":"男子說星期四要提早走去看牙醫，這就是他提出的問題。他還沒錯過課程，也沒遲到。","qzh":"男子提到什麼問題？"},{"form":"A","part":3,"id":"A3-3q2","set":"A3-3","q":"Why can't the meeting be moved to Thursday morning?","opts":["The room is being repaired","The manager is out of town","Most team members have a training session","The man will be at the dentist"],"a":2,"why":"女子說 “Most of the team has a training session in the morning”。牙醫是下午；維修和經理出差都沒提。","qzh":"為什麼會議不能改到星期四早上？"},{"form":"A","part":3,"id":"A3-3q3","set":"A3-3","q":"What will the woman probably do next?","opts":["Call the dentist","Cancel the training","Book a train ticket","Send a new meeting invitation"],"a":3,"why":"女子最後說 “I'll send everyone a new invitation”，所以會寄新的會議邀請。","qzh":"女子接下來可能會做什麼？"},{"form":"A","part":4,"id":"A4-1q1","set":"A4-1","q":"Where is the announcement being made?","opts":["In a bakery school","In a grocery store","At a bus station","In a bank"],"a":1,"why":"從 shoppers、produce section、checkout counter 可知是在超市（grocery store）。bakery 只是店內的一區，不是廣播地點。","qzh":"這則廣播在哪裡播放？"},{"form":"A","part":4,"id":"A4-1q2","set":"A4-1","q":"What will customers receive if they spend more than fifty dollars?","opts":["A fruit basket","A gift card","A free bag","Free delivery"],"a":2,"why":"“receive a free reusable bag”，免費環保袋。水果是打折，不是贈品。","qzh":"消費超過五十元的顧客會得到什麼？"},{"form":"A","part":4,"id":"A4-1q3","set":"A4-1","q":"What will happen at six o'clock?","opts":["The store will open","The bakery will close","A sale will begin","The checkout counter will move"],"a":1,"why":"最後一句 “the bakery will close at six o'clock”。sale 是『今天』就開始的，不是六點才開始。","qzh":"六點會發生什麼事？"},{"form":"A","part":4,"id":"A4-2q1","set":"A4-2","q":"Who most likely is the speaker?","opts":["A dentist","A taxi driver","A bank clerk","A clinic receptionist"],"a":3,"why":"她說 “This is Linda from Westside Dental Clinic” 並處理預約，像是診所櫃檯人員。Dr. Evans 才是醫師，她不是。","qzh":"說話者最可能是誰？"},{"form":"A","part":4,"id":"A4-2q2","set":"A4-2","q":"What is the problem?","opts":["The doctor is not available in the morning","The clinic is closed tomorrow","The patient is late","The phone number is wrong"],"a":0,"why":"“Dr. Evans has an emergency and won't be in the office in the morning”，醫師早上不在。診所不是整天關門，因為改到下午兩點。","qzh":"問題是什麼？"},{"form":"A","part":4,"id":"A4-2q3","set":"A4-2","q":"What should Mr. Park do if the new time doesn't work?","opts":["Come at ten thirty anyway","Email Dr. Evans","Visit the clinic tomorrow morning","Call the clinic before five today"],"a":3,"why":"“please call us back … before five today”，今天五點前回電。","qzh":"如果新時間不方便，Park 先生該怎麼做？"},{"form":"A","part":4,"id":"A4-3q1","set":"A4-3","q":"Who is the audience for this talk?","opts":["Job applicants","Company customers","Team leaders","New employees"],"a":3,"why":"orientation、welcome to Brightline、explain company benefits，聽眾是剛到職的新員工。applicants 是還沒錄取的人。","qzh":"這段談話的聽眾是誰？"},{"form":"A","part":4,"id":"A4-3q2","set":"A4-3","q":"What will happen after the explanation of benefits?","opts":["The listeners will tour the building","The listeners will sign a contract","Lunch will be served","A manager will give a speech"],"a":0,"why":"“After that, you'll tour the building”，之後參觀大樓。合約表格是『午餐前交回』，不是說明福利之後。","qzh":"說明福利之後會發生什麼？"},{"form":"A","part":4,"id":"A4-3q3","set":"A4-3","q":"What are listeners asked to do before lunch?","opts":["Hand in signed forms","Take a health test","Visit the cafeteria","Call their team leaders"],"a":0,"why":"“hand in your signed contract forms before lunch”，午餐前交簽好的表格。","qzh":"聽眾被要求在午餐前做什麼？"},{"form":"A","part":5,"id":"A5-1","set":"","q":"The manager asked all employees to submit their expense ______ by Friday.","opts":["reportedly","reports","reporter","reported"],"a":1,"why":"句意：經理要求所有員工在星期五前交出費用報告。空格在 expense 後面，要名詞，且 their expense 後接複數名詞 reports（expense reports 費用報告）。reportedly 是副詞（據報導），不能修飾後面的名詞位置；reporter 是『記者』，意思不通；reported 是過去分詞，不能當名詞。"},{"form":"A","part":5,"id":"A5-2","set":"","q":"Ms. Chen was ______ to sales director after three years of excellent work.","opts":["promote","promoting","promoted","promotion"],"a":2,"why":"句意：Chen 女士工作表現優異三年後被升為業務總監。was 後面接過去分詞表示被動：was promoted to。promotion 是名詞，不能放在 was 後面。"},{"form":"A","part":5,"id":"A5-3","set":"","q":"Please ______ the contract carefully before you sign it.","opts":["reviews","reviewing","review","reviewed"],"a":2,"why":"句意：簽約前請仔細審閱合約。Please 開頭是祈使句，後面用動詞原形 review。"},{"form":"A","part":5,"id":"A5-4","set":"","q":"The new catalog will be ready ______ next Monday.","opts":["since","during","by","while"],"a":2,"why":"句意：新型錄下星期一前會準備好。by 表示『在…之前（期限）』。since 接過去的起點；during 接一段期間；while 接子句，都不合。"},{"form":"A","part":5,"id":"A5-5","set":"","q":"Our new printer is ______ faster than the old one.","opts":["very","more","so","much"],"a":3,"why":"句意：我們的新印表機比舊的快得多。比較級 faster 前面用 much／far／a lot 加強。very、so 不能修飾比較級；more faster 是重複比較級。"},{"form":"A","part":5,"id":"A5-6","set":"","q":"Customers can get a full refund if they return the item ______ thirty days.","opts":["between","within","among","beside"],"a":1,"why":"句意：顧客在三十天內退貨可全額退款。within thirty days＝在三十天以內。between 要接兩個對象，among 接多個人或物，beside 是『旁邊』。"},{"form":"A","part":5,"id":"A5-7","set":"","q":"The interview was postponed ______ the manager was out of town.","opts":["because","because of","so","although"],"a":0,"why":"句意：面試延期，因為經理不在城裡。後面是完整句子（the manager was…），要連接詞 because。because of 後面只能接名詞；so 是『所以』，語意相反；although 是『雖然』。"},{"form":"A","part":5,"id":"A5-8","set":"","q":"All visitors must ______ at the front desk before entering the office.","opts":["arrange","borrow","register","replace"],"a":2,"why":"句意：所有訪客進入辦公室前必須在櫃檯登記。register＝登記、報到。arrange 安排、borrow 借、replace 更換，都不能搭配 at the front desk 這個語意。"},{"form":"A","part":6,"id":"A6-1q1","set":"A6-1","q":"空格 [1]","opts":["taking","take","taken","takes"],"a":1,"why":"句意：工程將持續約兩週。will 後面接動詞原形 take（take＝花費時間）。"},{"form":"A","part":6,"id":"A6-1q2","set":"A6-1","q":"空格 [2]","opts":["Our lunch menu will change next month.","The garage has agreed to let our employees park there for free.","The repairs were finished last year.","Please remember to bring your umbrella."],"a":1,"why":"前面說請員工改停 Riverside 停車場，後面說「請向管理員出示員工證」。(B) 說停車場同意讓員工免費停，剛好銜接『出示員工證』。其他三句和停車無關，或時間（last year）與『下個月維修』矛盾。"},{"form":"A","part":6,"id":"A6-1q3","set":"A6-1","q":"空格 [3]","opts":["convenient","conveniently","inconvenience","inconvenient"],"a":2,"why":"any 後面要名詞。inconvenience＝不便（apologize for any inconvenience 是道歉常用語）。convenient 是形容詞，conveniently 是副詞。"},{"form":"A","part":6,"id":"A6-1q4","set":"A6-1","q":"空格 [4]","opts":["contact","contract","contrast","contest"],"a":0,"why":"句意：如有問題請聯絡我。contact me＝聯絡我。contract 合約、contrast 對比、contest 比賽，拼法相似但意思不對。"},{"form":"A","part":7,"id":"A7-1q1","set":"A7-1","q":"What is the purpose of the notice?","opts":["To introduce a new employee","To announce a temporary kitchen closure","To advertise a kitchen sale","To change a meeting date"],"a":1,"why":"公告重點是四樓廚房因安裝設備而暫時關閉（temporary closure）。","qzh":"這則公告的目的是什麼？"},{"form":"A","part":7,"id":"A7-1q2","set":"A7-1","q":"When is the fourth floor kitchen expected to reopen?","opts":["On May 10","On May 3","On May 6","On May 13"],"a":0,"why":"“expected to reopen on Friday, May 10”。5/3 是要帶走食物的期限；5/6 是開始關閉的日子。","qzh":"四樓廚房預計何時重新開放？"},{"form":"A","part":7,"id":"A7-1q3","set":"A7-1","q":"What should employees do by May 3?","opts":["Move to the third floor","Order a new refrigerator","Take their food home from the refrigerator","Clean the microwave ovens"],"a":2,"why":"“take any food you keep in the refrigerator home by Friday, May 3”。","qzh":"員工在 5 月 3 日前應該做什麼？"},{"form":"A","part":7,"id":"A7-2q1","set":"A7-2","q":"Why did Mr. Liu write the email?","opts":["To explain a problem with an order","To thank a customer for a payment","To ask for a refund","To announce a new product"],"a":0,"why":"信中說 Model C 缺貨，並提出兩個解決方案，所以是說明訂單的問題。","qzh":"Liu 先生為什麼寫這封信？"},{"form":"A","part":7,"id":"A7-2q2","set":"A7-2","q":"What is indicated about the Model D chairs?","opts":["They are more comfortable","They are out of stock","They cost the same as the Model C chairs","They need to be assembled"],"a":2,"why":"“Model D chairs, which are available now at the same price”，價格相同；D 型現在有貨，所以 out of stock 錯。舒適度和組裝都沒提。","qzh":"關於 D 型椅子，信中指出什麼？"},{"form":"A","part":7,"id":"A7-2q3","set":"A7-2","q":"What does Mr. Liu ask Ms. Moore to do?","opts":["Pay an extra charge","Visit the store on June 15","Cancel the order","Reply with her decision by June 14"],"a":3,"why":"“Please reply by June 14 to let me know your decision.” 6/15 是 D 型最快送達日，不是要她去店裡。","qzh":"Liu 先生要求 Moore 女士做什麼？"},{"form":"A","part":7,"id":"A7-3q1","set":"A7-3","q":"Why will Ben be late?","opts":["He missed a meeting","He is meeting a supplier","His notes are not ready","His train has stopped"],"a":3,"why":"Ben 說 “I'm on the train, but it has stopped”。他的筆記已經寄出，所以 notes 不是原因。","qzh":"Ben 為什麼會遲到？"},{"form":"A","part":7,"id":"A7-3q2","set":"A7-3","q":"What has Ben already done?","opts":["Sent his notes to Nina","Booked the meeting room","Printed the price list","Asked Mr. Evans for samples"],"a":0,"why":"“I've already sent you my notes.” 訂會議室只說房間已訂，沒說是 Ben 訂的；樣品是 Nina 要去請 Evans 帶。","qzh":"Ben 已經做了什麼？"},{"form":"A","part":7,"id":"A7-3q3","set":"A7-3","q":"What will Nina do?","opts":["Wait at the train station","Ask Mr. Evans to bring samples","Move the meeting to noon","Send the price list to Ben"],"a":1,"why":"“I'll also ask Mr. Evans to bring the sample products.” 會議不是移到中午，而是房間訂到中午。","qzh":"Nina 會做什麼？"},{"form":"A","part":7,"id":"A7-4q1","set":"A7-4","q":"What is one responsibility of the job?","opts":["Processing returns","Delivering furniture","Training new staff","Designing catalogs"],"a":0,"why":"廣告的 Responsibilities 列出：接電話與 email、processing returns（處理退貨）、更新客戶資料。","qzh":"這份工作的職責之一是什麼？"},{"form":"A","part":7,"id":"A7-4q2","set":"A7-4","q":"What will determine the salary for the job?","opts":["The number of weekends worked","The applicant's education","The size of the team","The applicant's experience"],"a":3,"why":"“Salary: $18–$22 per hour, depending on experience.” 薪資依經驗而定。","qzh":"什麼會決定薪資？"},{"form":"A","part":7,"id":"A7-4q3","set":"A7-4","q":"Why did Ms. Chen write the email?","opts":["To ask about a product","To apply for a job","To make a complaint","To change an order"],"a":1,"why":"信中第一句 “I would like to apply for the … position.”","qzh":"Chen 女士為什麼寫信？"},{"form":"A","part":7,"id":"A7-4q4","set":"A7-4","q":"Which requirement does Ms. Chen clearly meet?","opts":["Computer skills at an expert level","Ability to work every weekend","A college degree","One year of customer service experience"],"a":3,"why":"她有兩年電信公司的客服經驗，超過『至少一年』。電腦只說「熟悉」，沒說專家；她星期日不能上班，所以不是『每個週末』。","qzh":"Chen 女士明確符合哪項條件？"},{"form":"A","part":7,"id":"A7-4q5","set":"A7-4","q":"What might be a problem with Ms. Chen's application?","opts":["She cannot work on Sundays","She sent it too late","She has no experience","Her salary request is too high"],"a":0,"why":"廣告要求「可在週末工作」，而她說星期日不行（星期六可以），可能不完全符合。她 3 月 20 日寄信，在 3/31 截止前，沒有太晚；她也沒提薪資要求。","qzh":"Chen 女士的申請可能有什麼問題？"},{"form":"B","part":1,"id":"B1-1q","set":"B1-1","q":"","opts":["He’s shoveling some soil.","He’s moving a wheelbarrow.","He’s cutting some grass.","He’s planting a tree."],"a":0,"why":"照片中的男子拿著鏟子，正把土石鏟進手推車，所以 (A) 最能描述照片。(B) 照片裡有手推車，但他是在用鏟子鏟東西，不是在移動手推車；(C) 沒有在割草；(D) 沒有在種樹。"},{"form":"B","part":1,"id":"B1-2q","set":"B1-2","q":"","opts":["A woman is putting on a pair of shoes.","A woman is dusting a television screen.","A woman is watching television.","A woman is plugging a power cord into an outlet."],"a":3,"why":"照片中的女子蹲在電視櫃旁，正把電源線的插頭插進插座，所以 (D) 正確。(A) 她沒有在穿鞋；(B) 她沒有在擦電視螢幕；(C) 照片裡有電視，但她沒有在看。"},{"form":"B","part":2,"id":"B2-1q","set":"B2-1","q":"When does the new employee start work?","opts":["In the personnel office.","No, he is a new manager.","Next Monday, I think."],"a":2,"why":"When 問時間。(C) 回答「下星期一」，正確。(A) 回答地點（where）；(B) 用 No 回答 When 問句，不合。"},{"form":"B","part":2,"id":"B2-2q","set":"B2-2","q":"Where can I find the supply cabinet?","opts":["Yes, I bought some pens.","It's down the hall, next to the copy room.","At about three o'clock."],"a":1,"why":"Where 問地點。(B) 說明在走廊盡頭、影印室旁邊。(A) 用 Yes 回答 Where，且只是聯想到文具；(C) 回答時間。"},{"form":"B","part":2,"id":"B2-3q","set":"B2-3","q":"Would you like me to book a taxi for you?","opts":["I took the train yesterday.","That would be great, thanks.","No, the bookstore is closed."],"a":1,"why":"Would you like me to…? 是主動提議幫忙，(B)「那太好了，謝謝」是接受提議。(A) 時態與內容都不相關；(C) 只是聽到 book 聯想到 bookstore。"},{"form":"B","part":2,"id":"B2-4q","set":"B2-4","q":"How much does the monthly parking pass cost?","opts":["About ten minutes.","Yes, the lot is full.","Seventy dollars for employees."],"a":2,"why":"How much 問價錢，(C) 回答七十元。(A) 回答時間長度（How long）；(B) 用 Yes 回答 How much。"},{"form":"B","part":2,"id":"B2-5q","set":"B2-5","q":"I can't open the file you sent me.","opts":["Let me send it again in a different format.","He opened a new branch.","Yes, a very long file."],"a":0,"why":"對方說打不開檔案，(A) 提出解決辦法：換格式重寄。(B) 只重複 open；(C) 用 Yes 回應抱怨，且只是重複 file。"},{"form":"B","part":2,"id":"B2-6q","set":"B2-6","q":"Do you want to take the client to lunch, or should I?","opts":["I have a meeting then, so could you?","A table by the window.","The lunch menu is on the website."],"a":0,"why":"「你去還是我去？」(A) 說自己那時有會，請對方去，等於選擇了「你去」。(B)(C) 只和 lunch 相關，沒回答誰去。"},{"form":"B","part":3,"id":"B3-1q1","set":"B3-1","q":"What event are the speakers preparing for?","opts":["A retirement party","A client lunch","A product launch","A job fair"],"a":0,"why":"女子第一句提到 “Friday's retirement party”。","qzh":"兩位說話者在籌備什麼活動？"},{"form":"B","part":3,"id":"B3-1q2","set":"B3-1","q":"What problem does the woman mention?","opts":["More guests may come than expected","The food is too expensive","The caterer is closed on Friday","The party room is too small"],"a":0,"why":"男子訂了六十人份，女子說 “we may have seventy”，人數可能比預期多。","qzh":"女子提到什麼問題？"},{"form":"B","part":3,"id":"B3-1q3","set":"B3-1","q":"What will the man probably do this morning?","opts":["Call the caterer to change the order","Send invitations","Visit the other branch","Choose a new restaurant"],"a":0,"why":"男子說 “I'll call them back this morning and increase the order.”","qzh":"男子今天早上可能會做什麼？"},{"form":"B","part":3,"id":"B3-2q1","set":"B3-2","q":"What is the woman's problem?","opts":["She lost her luggage","She has no passport","She cannot find her gate","She will miss a connecting flight"],"a":3,"why":"“I'm going to miss my connection to Denver”，她會趕不上轉機。行李沒丟，是問會不會轉運。","qzh":"女子的問題是什麼？"},{"form":"B","part":3,"id":"B3-2q2","set":"B3-2","q":"What will the airline give the woman?","opts":["A free meal","A hotel voucher","A refund","An upgraded seat"],"a":1,"why":"“we can give you a hotel voucher for the night”，飯店住宿券。","qzh":"航空公司會給女子什麼？"},{"form":"B","part":3,"id":"B3-2q3","set":"B3-2","q":"What does the man say about the woman's luggage?","opts":["It will arrive late","She must carry it herself","It is too heavy","It will be transferred automatically"],"a":3,"why":"“it will be moved automatically”＝自動轉運。","qzh":"男子說女子的行李怎樣？"},{"form":"B","part":3,"id":"B3-3q1","set":"B3-3","q":"What are the speakers discussing?","opts":["A new training program","A late delivery","An invoice that is higher than usual","A job application"],"a":2,"why":"一開始問 invoice，女子說比平常高三成，整段都在談這個。","qzh":"兩人在討論什麼？"},{"form":"B","part":3,"id":"B3-3q2","set":"B3-3","q":"What does the man think caused the increase?","opts":["Extra paper for training sessions","A price change at the store","A broken printer","New employees"],"a":0,"why":"“we ordered a lot of paper for the training sessions”。","qzh":"男子認為什麼造成費用增加？"},{"form":"B","part":3,"id":"B3-3q3","set":"B3-3","q":"What does the man say he will do?","opts":["Get price quotes from other suppliers","Cancel the training","Order less paper","Speak with the accountant"],"a":0,"why":"“I'll get quotes from two other companies”，向兩家公司取報價（quote＝報價）。","qzh":"男子說他會做什麼？"},{"form":"B","part":4,"id":"B4-1q1","set":"B4-1","q":"Where is the message from?","opts":["A hospital","A fitness center","A hotel","A bookstore"],"a":1,"why":"開頭 “Thank you for calling Metro Fitness Center”。","qzh":"這則訊息來自哪裡？"},{"form":"B","part":4,"id":"B4-1q2","set":"B4-1","q":"According to the message, how can people become members?","opts":["By calling a trainer","By signing up on the website","By visiting during lunch","By paying cash on Monday"],"a":1,"why":"“visit our website, where you can sign up online”。","qzh":"根據訊息，要怎麼成為會員？"},{"form":"B","part":4,"id":"B4-1q3","set":"B4-1","q":"What should listeners do to report a locker problem?","opts":["Press three","Leave a message","Send an email","Press two"],"a":3,"why":"“To report a problem with a locker, press two.” 按 3 是找教練。","qzh":"要通報置物櫃問題，聽者該怎麼做？"},{"form":"B","part":4,"id":"B4-2q1","set":"B4-2","q":"Who is the speaker?","opts":["A tour guide","A baker's customer","A restaurant owner","A delivery driver"],"a":0,"why":"“I'll be your guide today”，他是導覽人員。","qzh":"說話者是誰？"},{"form":"B","part":4,"id":"B4-2q2","set":"B4-2","q":"What are listeners asked to do before entering the production area?","opts":["Sign a form","Put on hairnets and gloves","Leave their cameras","Wash their hands twice"],"a":1,"why":"“put on the hairnets and gloves provided at the door”。相機可以帶，只是不能用閃光燈。","qzh":"進入生產區前，聽眾被要求做什麼？"},{"form":"B","part":4,"id":"B4-2q3","set":"B4-2","q":"What will listeners be able to do at the end of the tour?","opts":["Buy tickets","Meet the owner","Taste some products","Bake bread"],"a":2,"why":"“at the end you'll have a chance to taste some of our products”。","qzh":"導覽結束時聽眾可以做什麼？"},{"form":"B","part":4,"id":"B4-3q1","set":"B4-3","q":"Why has the training been moved?","opts":["The room is not available","Bad weather is expected","The trainer is sick","A client is visiting"],"a":1,"why":"“Because of the heavy snow forecast”，因為預報大雪。","qzh":"訓練為什麼改時間？"},{"form":"B","part":4,"id":"B4-3q2","set":"B4-3","q":"What is the new start time?","opts":["1 P.M.","9 A.M.","3 P.M.","Noon"],"a":0,"why":"“moved from nine to one in the afternoon”，改到下午一點。九點是原本的時間。","qzh":"新的開始時間是幾點？"},{"form":"B","part":4,"id":"B4-3q3","set":"B4-3","q":"What should listeners do if they cannot attend at the new time?","opts":["Call Room 305","Bring a laptop","Email the speaker tonight","Complete the survey tomorrow"],"a":2,"why":"“let me know by email tonight”。","qzh":"如果聽者無法參加新時間，該怎麼做？"},{"form":"B","part":5,"id":"B5-1","set":"","q":"Mr. Kim is ______ for training new staff members in the sales department.","opts":["responsibly","responsible","responsibility","responsive"],"a":1,"why":"句意：Kim 先生負責訓練業務部的新進員工。is ___ for＝負責，用形容詞 responsible。responsibility 是名詞，responsive 是『反應快的』，意思不對。"},{"form":"B","part":5,"id":"B5-2","set":"","q":"The conference has been ______ until next month because of budget cuts.","opts":["postpone","postponed","postponing","postpones"],"a":1,"why":"句意：因為預算縮減，會議延到下個月。has been 後接過去分詞表被動：has been postponed。"},{"form":"B","part":5,"id":"B5-3","set":"","q":"Ms. Rivera gave a ______ presentation that impressed the clients.","opts":["convince","convinced","convincingly","convincing"],"a":3,"why":"句意：Rivera 女士做了一場讓客戶印象深刻、很有說服力的簡報。冠詞 a 與名詞 presentation 之間要形容詞。convincing＝有說服力的（修飾事物）；convinced 是『被說服的』（修飾人）。"},{"form":"B","part":5,"id":"B5-4","set":"","q":"We need to hire two more people ______ the increase in orders.","opts":["because","so that","because of","although"],"a":2,"why":"句意：由於訂單增加，我們需要再雇用兩人。空格後面是名詞片語 the increase in orders，要用 because of。because 後面要接完整句子。"},{"form":"B","part":5,"id":"B5-5","set":"","q":"Please send the invoice to the accounting department, ______ will process the payment.","opts":["whom","what","where","which"],"a":3,"why":"句意：請把發票寄給會計部，由他們處理付款。空格前是『部門』（物），後面缺主詞，用 which 引導補充說明。whom 是受格，不能當主詞（will process 前需要主詞）；what 不能引導補充說明；where 用於地點。"},{"form":"B","part":5,"id":"B5-6","set":"","q":"The new software is ______ than the old system, so it saves us a lot of time.","opts":["most efficient","efficiently","as efficient","more efficient"],"a":3,"why":"句意：新軟體比舊系統更有效率，所以幫我們省很多時間。than 前面要比較級 more efficient。most 是最高級；as efficient 後面要接 as，不是 than。"},{"form":"B","part":5,"id":"B5-7","set":"","q":"Customers who are not satisfied can ______ the product for a full refund.","opts":["arrange","attend","depart","return"],"a":3,"why":"句意：不滿意的顧客可以退回商品，全額退款。return the product＝退貨。arrange 安排、attend 出席、depart 出發，都不能接 product。"},{"form":"B","part":5,"id":"B5-8","set":"","q":"Neither the manager ______ the assistants were told about the change.","opts":["or","and","nor","but"],"a":2,"why":"句意：經理和助理都沒被告知這項變動。neither … nor … 是固定搭配，意思是『既不…也不…』。"},{"form":"B","part":6,"id":"B6-1q1","set":"B6-1","q":"空格 [1]","opts":["announcement","announced","announcing","announce"],"a":3,"why":"句意：我們很高興宣布…。be pleased to 後面接動詞原形 announce。"},{"form":"B","part":6,"id":"B6-1q2","set":"B6-1","q":"空格 [2]","opts":["This offer is available to all members until the end of the year.","Our bookstore was founded in 1998.","The delivery truck was bought last year.","Please return the books you borrowed from the library."],"a":0,"why":"前一句在宣布免運費優惠，下一句談送達時間。(A) 補充優惠的對象和期限，最連貫。其他句子和免運優惠無關。"},{"form":"B","part":6,"id":"B6-1q3","set":"B6-1","q":"空格 [3]","opts":["delivery","deliver","delivered","delivering"],"a":2,"why":"句意：訂單通常在三到五個工作天內送達。orders 是被送的，用被動 are delivered。"},{"form":"B","part":6,"id":"B6-1q4","set":"B6-1","q":"空格 [4]","opts":["assistant","assistance","assisted","assist"],"a":3,"why":"句意：客服團隊樂意協助您。is happy to 後接動詞原形 assist（協助）。assistant 是助理（名詞），assistance 是協助（名詞）。"},{"form":"B","part":7,"id":"B7-1q1","set":"B7-1","q":"What is the memo about?","opts":["A new clinic","Employee cards","A company party","Free health checkups"],"a":3,"why":"主旨 Health checkups，內容是免費健康檢查。","qzh":"這份備忘錄是關於什麼？"},{"form":"B","part":7,"id":"B7-1q2","set":"B7-1","q":"What must interested employees do by October 14?","opts":["Visit Central Clinic","Submit a receipt","Sign up online","Bring their cards"],"a":2,"why":"“sign up through the company website by October 14”。員工證是檢查當天才帶。","qzh":"有興趣的員工在 10 月 14 日前必須做什麼？"},{"form":"B","part":7,"id":"B7-1q3","set":"B7-1","q":"What can employees do if they cannot attend on either day?","opts":["Skip the checkup this year","Go to a clinic and submit the receipt","Ask for another date at the office","Pay the clinic and forget it"],"a":1,"why":"最後一段：可去 Central Clinic 檢查並 “submit the receipt for payment”（交收據請款）。","qzh":"兩天都不能參加的員工可以怎麼做？"},{"form":"B","part":7,"id":"B7-2q1","set":"B7-2","q":"What is being advertised?","opts":["A new café location","A cooking class","A lunch delivery service","An office cleaning service"],"a":2,"why":"標題 Now Offering Office Lunch Delivery。","qzh":"廣告在宣傳什麼？"},{"form":"B","part":7,"id":"B7-2q2","set":"B7-2","q":"Who will receive a free drink?","opts":["Customers who order by phone","First-time customers","Customers near the café","Customers on public holidays"],"a":1,"why":"“First-time customers receive a free drink with every meal.” 國定假日不接單。","qzh":"誰可以得到免費飲料？"},{"form":"B","part":7,"id":"B7-2q3","set":"B7-2","q":"What is true about an office three miles from the café?","opts":["It cannot order lunch","It will be charged a $5 delivery fee","It will get free delivery","It must order ten meals"],"a":1,"why":"兩英里內免運，更遠收 $5，三英里屬於更遠。最低訂購量是五份，不是十份。","qzh":"關於離咖啡館三英里的辦公室，何者正確？"},{"form":"B","part":7,"id":"B7-3q1","set":"B7-3","q":"Why is Redwood Electronics opening a second factory?","opts":["The current factory cannot meet demand","Its Milton factory is closing","Its speakers are too expensive","It wants to hire a new CEO"],"a":0,"why":"“demand … has doubled … the current factory in Milton cannot produce enough”。Milton 工廠沒有要關閉。","qzh":"Redwood 電子為什麼要開第二座工廠？"},{"form":"B","part":7,"id":"B7-3q2","set":"B7-3","q":"When will construction begin?","opts":["Next spring","In January","In November","On Tuesday"],"a":1,"why":"“Construction will begin in January.” 春天是工廠預計開設的時間；週二是宣布日。","qzh":"工程何時開始？"},{"form":"B","part":7,"id":"B7-3q3","set":"B7-3","q":"What will happen in November?","opts":["A factory opening","A product launch","A job fair","A CEO speech"],"a":2,"why":"“hold a job fair … in November”。","qzh":"十一月會發生什麼事？"},{"form":"B","part":7,"id":"B7-4q1","set":"B7-4","q":"What will participants learn at the workshop?","opts":["How to write business documents","How to use a laptop","How to give a speech","How to manage a team"],"a":0,"why":"公告：學習撰寫 emails、短報告和會議摘要，也就是商業文書。","qzh":"參加者在工作坊會學到什麼？"},{"form":"B","part":7,"id":"B7-4q2","set":"B7-4","q":"What is indicated about Mr. Diaz's email?","opts":["It was sent to the wrong center","It asks for a refund","It was sent after the registration deadline","It was written by a colleague"],"a":2,"why":"報名截止是 4 月 8 日，信的日期是 4 月 9 日，已過期；信中也自己承認 “the deadline has passed”。","qzh":"關於 Diaz 先生的信，何者可知？"},{"form":"B","part":7,"id":"B7-4q3","set":"B7-4","q":"How much will Mr. Diaz probably pay if he is accepted?","opts":["$60","$30","$45","$15"],"a":2,"why":"他說自己是會員，會員價 45 美元。","qzh":"如果獲准，Diaz 先生大概要付多少錢？"},{"form":"B","part":7,"id":"B7-4q4","set":"B7-4","q":"What does Mr. Diaz ask about?","opts":["Borrowing a laptop","Changing the date","Getting a refund","Bringing a colleague"],"a":0,"why":"“I do not own a laptop. Is it possible to borrow one?”","qzh":"Diaz 先生詢問什麼？"},{"form":"B","part":7,"id":"B7-4q5","set":"B7-4","q":"How did Mr. Diaz learn about the workshop?","opts":["From a website","From a newspaper","From the training center","From a colleague"],"a":3,"why":"“I only learned about the workshop yesterday from a colleague.”","qzh":"Diaz 先生如何得知這個工作坊？"}]}</script>
+<script src="full-data.js"></script>
+<script>
+"use strict";
+const D=JSON.parse(document.getElementById("mockdata").textContent);
+const SETS={};D.sets.forEach(s=>SETS[s.id]=s);
+const QMAP={};D.questions.forEach(q=>QMAP[q.id]=q);
+/* 完整版（form F）資料：由 full-data.js 提供，載入失敗時 A/B 照常使用 */
+const FD=(typeof window!=="undefined"&&window.TOEIC_FULL)||null;
+const HAS_F=!!(FD&&Array.isArray(FD.sets)&&Array.isArray(FD.questions)&&FD.questions.length===200&&FD.sets.length>0);
+if(HAS_F){FD.sets.forEach(s=>SETS[s.id]=s);FD.questions.forEach(q=>QMAP[q.id]=q);}
+const NQ={A:52,B:52,F:200};                      // 每卷題數
+const SECN={A:26,B:26,F:100};                    // 每個分項（聽力／閱讀）題數
+const LIM={L:45*60000,R:75*60000};               // 完整版時限（毫秒）
+const formName=f=>f==="F"?"完整版":f+" 卷";
+const LET=["A","B","C","D"];
+const TW="https://www.toeic.com.tw/sample-test/toeic-listening-reading/";
+const IIBCA="https://www.iibc-global.org/hubfs/library/common_migration/orjp/library/toeic_data/toeic/about/tests/media/";
+const PARTS={1:["照片描述",2,6],2:["應答問題",6,25],3:["簡短對話",9,39],4:["簡短獨白",9,30],5:["句子填空",8,30],6:["段落填空",4,16],7:["閱讀理解",14,54]};
+const PDIR={
+ 1:"看照片，聽四句敘述（選項不印在題本上，只聽、只標示 A–D），選出最能描述照片的一句。",
+ 2:"聽一個問句或敘述和三個回應（選項不印在題本上），選出最適當的回應。",
+ 3:"聽一段對話，回答 3 個問題（題目與選項印在題本上）。",
+ 4:"聽一段獨白，回答 3 個問題（題目與選項印在題本上）。",
+ 5:"每題一個句子，空格選最適當的字詞。",
+ 6:"讀一篇文章，在空格選最適當的字詞或句子。",
+ 7:"讀文章（單篇或雙篇），回答問題。"
+};
+const ADVICE={
+ 1:"Part 1：先看照片想「人在做什麼、有什麼東西」再聽，動詞和名詞都要聽。",
+ 2:"Part 2：先抓疑問詞（Who／When／Where／Why…），別被含有相同字的選項騙。",
+ 3:"Part 3：先看題目與選項再聽，邊聽邊找答案。",
+ 4:"Part 4：先判斷是廣播、語音留言還是說明，再看題目。",
+ 5:"Part 5：去「職場常用單字」練單字，並注意詞性（名詞、動詞、形容詞）與介系詞。",
+ 6:"Part 6：先看空格前後句的邏輯關係；單字題去「職場常用單字」練，整句插入題找連接詞和代名詞。",
+ 7:"Part 7：先看題目再找答案，練習略讀、找關鍵字；單字不熟的去「職場常用單字」補。"
+};
+const MINUTES=19;
+const KEY="mom-toeic-mock-v1";   // 本頁唯一使用的 localStorage key
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let toastT=null;
+function toast(m,ms){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),ms||2200);}
+const pad=n=>String(n).padStart(2,"0");
+function fmtDate(t){const d=new Date(t);return (d.getMonth()+1)+"/"+d.getDate()+" "+pad(d.getHours())+":"+pad(d.getMinutes());}
+function fmtFull(t){const d=new Date(t);return d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate()+" "+pad(d.getHours())+":"+pad(d.getMinutes());}
+
+/* ===== 換算 ===== */
+const r5=x=>Math.round(x/5)*5;
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+function estimate(k,n=26){
+  const FLOOR=n===100?15:25;
+  const p=k/n, pt=5+490*p, e=Math.max(FLOOR,490*Math.sqrt(p*(1-p)/n));
+  return {pt:clamp(r5(pt),5,495),lo:clamp(r5(pt-e),5,495),hi:clamp(r5(pt+e),5,495)};
+}
+
+/* ===== 紀錄（只用 KEY） ===== */
+function plain(){return {theme:"",mode:"formal",hist:[],cur:null};}
+function sanitizeHist(h){
+  if(!Array.isArray(h))return [];
+  const out=[];
+  h.forEach(x=>{
+    if(!x||typeof x!=="object")return;
+    const f=x.form==="B"?"B":(x.form==="A"?"A":(x.form==="F"?"F":null));if(!f)return;
+    const rg=a=>Array.isArray(a)&&a.length===3?a.map(v=>+v||0):[0,0,0];
+    const parts={};for(let p=1;p<=7;p++){const v=x.parts&&x.parts[p];parts[p]=Array.isArray(v)?[+v[0]||0,+v[1]||0]:[0,0];}
+    const rec={t:+x.t||0,form:f,ls:+x.ls||0,rs:+x.rs||0,L:rg(x.L),R:rg(x.R),T:rg(x.T),parts:parts,ans:typeof x.ans==="string"?x.ans.slice(0,f==="F"?200:60):""};
+    if(Array.isArray(x.dur)&&x.dur.length===2&&x.dur.every(v=>isFinite(+v)&&+v>=0))rec.dur=[Math.round(+x.dur[0]),Math.round(+x.dur[1])];
+    out.push(rec);
+  });
+  return out;
+}
+function sanitize(p){
+  const s=plain();if(!p||typeof p!=="object")return s;
+  s.theme=p.theme==="dark"||p.theme==="light"?p.theme:"";
+  s.mode=p.mode==="practice"?"practice":"formal";
+  s.hist=sanitizeHist(p.hist).slice(-200);
+  const c=p.cur;
+  if(c&&typeof c==="object"&&c.form==="F"&&!HAS_F){s.stashF=c;}   // 資料檔沒載入：原樣保留，不提供繼續
+  else if(c&&typeof c==="object"&&(c.form==="A"||c.form==="B"||c.form==="F")){
+    const ans={};if(c.ans&&typeof c.ans==="object")for(const id in c.ans){const q=QMAP[id];const v=c.ans[id];if(q&&q.form===c.form&&Number.isInteger(v)&&v>=0&&v<q.opts.length)ans[id]=v;}
+    const played={};if(c.played&&typeof c.played==="object")for(const id in c.played){if(SETS[id])played[id]=1;}
+    s.cur={form:c.form,ans:ans,played:played,pg:Math.max(0,c.pg|0),rt0:+c.rt0||null,t0:+c.t0||Date.now(),mode:c.mode==="practice"?"practice":"formal"};
+    if(c.form==="F"){
+      const u=c.used&&typeof c.used==="object"?c.used:{};const ms=v=>clamp(Math.round(+v)||0,0,24*3600000);
+      s.cur.sec=c.sec==="R"?"R":"L";s.cur.used={L:ms(u.L),R:ms(u.R)};
+      s.cur.locked=!!c.locked&&s.cur.mode==="formal";
+      s.cur.paused=true;s.cur.reloaded=true;     // 重新整理後一律先暫停
+    }
+  }
+  return s;
+}
+let S=plain();
+function load(){try{const r=localStorage.getItem(KEY);if(r)S=sanitize(JSON.parse(r));}catch(e){}}
+function save(){try{const o=Object.assign({},S);delete o.stashF;if(!o.cur&&S.stashF)o.cur=S.stashF;localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
+load();
+if(S.theme)document.documentElement.dataset.theme=S.theme;
+$("#themeBtn").onclick=()=>{
+  const cur=document.documentElement.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
+  const nx=cur==="dark"?"light":"dark";document.documentElement.dataset.theme=nx;S.theme=nx;save();
+};
+
+/* ===== 聲音 ===== */
+const SP=("speechSynthesis" in window)&&("SpeechSynthesisUtterance" in window);
+let VF=null,VM=null;
+function pickVoices(){
+  if(!SP)return;
+  let vs=[];try{vs=speechSynthesis.getVoices()||[];}catch(e){}
+  let en=vs.filter(v=>/^en[-_]US/i.test(v.lang));if(!en.length)en=vs.filter(v=>/^en/i.test(v.lang));
+  const fem=/female|zira|samantha|aria|jenny|susan|karen|victoria|allison|ava|joanna|salli|kendra|emma|michelle/i;
+  const mal=/\bmale\b|david|mark|alex|daniel|guy|fred|tom|matthew|joey|justin|ryan|eric|roger/i;
+  VF=en.find(v=>fem.test(v.name))||null;
+  VM=en.find(v=>mal.test(v.name)&&!/female/i.test(v.name))||null;
+  const any=en[0]||null;
+  if(!VF)VF=any;if(!VM)VM=any;
+}
+if(SP){pickVoices();try{speechSynthesis.onvoiceschanged=pickVoices;}catch(e){}}
+let tok=0,playing=null,curAudio=null;
+function stopAll(){
+  tok++;playing=null;
+  if(SP){try{speechSynthesis.cancel();}catch(e){}}
+  if(curAudio){try{curAudio.pause();}catch(e){}curAudio=null;}
+  refreshPlayers();
+}
+function setQs(s){return FORMQS[s.form]?FORMQS[s.form].filter(q=>q.set===s.id):[];}
+function introText(s){
+  const qs=setQs(s);if(!qs.length)return "";
+  const conv=s.part===3,three=conv&&new Set(s.script.map(l=>l[0]).filter(w=>w!=="N")).size>=3;
+  return "Questions "+NUM[qs[0].id]+" through "+NUM[qs[qs.length-1].id]+" refer to the following "+(conv?"conversation":"talk")+(three?" with three speakers":"")+(s.graphic?" and graphic":"")+".";
+}
+function ttsItems(s){
+  const items=[];
+  if(s.form==="F"&&(s.part===3||s.part===4)){
+    items.push({w:"N",t:introText(s)});items.push({pause:900});
+    s.script.forEach(ln=>{if(ln[0]==="N")return;items.push({w:ln[0],t:ln[1]});items.push({pause:450});});
+    setQs(s).forEach(q=>{items.push({pause:900});items.push({w:"N",t:"Number "+NUM[q.id]+". "+q.q});items.push({pause:5000});});
+    return items;
+  }
+  s.script.forEach((ln,i)=>{
+    let t=ln[1];
+    if((s.part===2||(s.part===1&&s.form==="F"))&&i>0)t=t.replace(/^\(([ABCD])\)\s*/,"$1. ");
+    items.push({w:ln[0],t:t});
+    items.push({pause:(s.part===2&&i===0)?1400:(s.part===2||(s.part===1&&s.form==="F")?700:450)});
+  });
+  return items;
+}
+function runTTS(s,my,done){
+  const items=ttsItems(s);let i=0;
+  const next=()=>{
+    if(my!==tok)return;
+    if(i>=items.length){done();return;}
+    const it=items[i++];
+    if(it.pause){setTimeout(next,it.pause);return;}
+    try{
+      const u=new SpeechSynthesisUtterance(it.t);
+      u.lang="en-US";u.rate=0.92;
+      const f=it.w==="W";
+      const v=f?VF:VM;if(v)u.voice=v;
+      const same=(!VF&&!VM)||(VF===VM);
+      u.pitch=same?(f?1.35:(it.w==="M2"?0.55:0.75)):(it.w==="M2"?0.8:1);
+      u.onend=()=>next();u.onerror=()=>{if(my===tok)next();};
+      speechSynthesis.speak(u);
+    }catch(e){next();}
+  };
+  try{speechSynthesis.cancel();}catch(e){}
+  setTimeout(next,60);
+}
+function canPlay(sid,free){return free||!S.cur||S.cur.mode==="practice"||!S.cur.played[sid];}
+function playSet(sid,free){
+  const s=SETS[sid];if(!s)return;
+  if(!canPlay(sid,free)){toast("正式模式每段只能播一次");return;}
+  stopAll();const my=tok;playing=sid;
+  if(!free&&S.cur&&S.cur.mode==="formal"){S.cur.played[sid]=1;save();}
+  const done=()=>{if(my===tok){playing=null;curAudio=null;refreshPlayers();}};
+  const unmark=()=>{if(S.cur&&!free){delete S.cur.played[sid];save();}};
+  if(s.audio){
+    const a=document.getElementById("au-"+sid+(free?"-r":""));
+    if(!a){done();return;}
+    curAudio=a;try{a.currentTime=0;}catch(e){}
+    a.onended=done;
+    a.onerror=()=>{unmark();toast("音檔無法載入，請檢查網路");done();};
+    const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{unmark();toast("音檔無法播放");done();});
+  }else if(SP){
+    runTTS(s,my,done);
+  }else{done();}
+  refreshPlayers();
+}
+function playerHTML(sid,free){
+  const s=SETS[sid];
+  let h=`<div class="player" data-sid="${sid}" data-free="${free?1:0}">`;
+  if(s.audio){
+    h+=`<audio id="au-${sid}${free?"-r":""}" preload="none"><source src="${TW}audio/${s.audio}" type="audio/mpeg"><source src="${IIBCA+s.audio}" type="audio/mpeg"></audio>`;
+  }
+  const can=s.audio||SP;
+  h+=`<button class="btn" data-act="play" ${can?"":"disabled"}>▶ 播放</button><button class="btn ghost" data-act="stop" ${can?"":"disabled"}>⏹ 停止</button><span class="pst"></span></div>`;
+  return h;
+}
+function refreshPlayers(){
+  document.querySelectorAll(".player").forEach(el=>{
+    const sid=el.dataset.sid,free=el.dataset.free==="1";
+    const pb=el.querySelector('[data-act="play"]'),st=el.querySelector(".pst");
+    const s=SETS[sid];const can=s.audio||SP;
+    const isP=playing===sid;
+    pb.textContent=isP?"🔊 播放中…":"▶ 播放";
+    const used=!canPlay(sid,free);
+    pb.disabled=!can||isP||used;
+    st.textContent=isP?"":(used?"已播放過（正式模式只能播一次）":(!free&&S.cur&&S.cur.mode==="formal"&&can?"正式模式：只能播一次":""));
+  });
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest(".player [data-act]");if(!b)return;
+  const el=b.closest(".player");
+  if(b.dataset.act==="play")playSet(el.dataset.sid,el.dataset.free==="1");else stopAll();
+});
+
+/* ===== 題目整理 ===== */
+const FORMQS={A:[],B:[],F:[]};D.questions.forEach(q=>FORMQS[q.form].push(q));
+if(HAS_F)FD.questions.forEach(q=>FORMQS.F.push(q));
+function pagesOf(f){
+  const qs=FORMQS[f],out=[];
+  const byPart=p=>qs.filter(q=>q.part===p);
+  const sets=p=>{const seen=[];byPart(p).forEach(q=>{if(!seen.includes(q.set))seen.push(q.set);});return seen;};
+  const whole=p=>out.push({part:p,label:"Part "+p,qids:byPart(p).map(q=>q.id)});
+  whole(1);whole(2);
+  sets(3).forEach((sid,i)=>out.push({part:3,label:"Part 3（第 "+(i+1)+" 組）",qids:byPart(3).filter(q=>q.set===sid).map(q=>q.id)}));
+  sets(4).forEach((sid,i)=>out.push({part:4,label:"Part 4（第 "+(i+1)+" 組）",qids:byPart(4).filter(q=>q.set===sid).map(q=>q.id)}));
+  whole(5);whole(6);
+  sets(7).forEach((sid,i)=>out.push({part:7,label:"Part 7（"+(SETS[sid].multi?"雙篇":"單篇第 "+(i+1)+" 篇")+"）",qids:byPart(7).filter(q=>q.set===sid).map(q=>q.id)}));
+  return out;
+}
+function pagesF(){
+  const qs=FORMQS.F,out=[];
+  const byPart=p=>qs.filter(q=>q.part===p);
+  const sets=p=>{const seen=[];byPart(p).forEach(q=>{if(!seen.includes(q.set))seen.push(q.set);});return seen;};
+  const chunk=(p,size,lab)=>{const ids=byPart(p).map(q=>q.id);for(let i=0;i<ids.length;i+=size)out.push({part:p,label:lab(i/size),qids:ids.slice(i,i+size)});};
+  const perSet=(p,lab)=>sets(p).forEach((sid,i)=>out.push({part:p,label:lab(sid,i),qids:byPart(p).filter(q=>q.set===sid).map(q=>q.id)}));
+  chunk(1,6,()=>"Part 1");
+  chunk(2,5,i=>"Part 2（第 "+(i+1)+" 頁）");
+  perSet(3,(sid,i)=>"Part 3（第 "+(i+1)+" 組）");
+  perSet(4,(sid,i)=>"Part 4（第 "+(i+1)+" 組）");
+  chunk(5,10,i=>"Part 5（第 "+(i+1)+" 頁）");
+  perSet(6,(sid,i)=>"Part 6（第 "+(i+1)+" 篇）");
+  perSet(7,(sid,i)=>{const m=SETS[sid].multi?(SETS[sid].passage.length>=3?"三篇":"雙篇"):"單篇";return "Part 7（"+m+"　第 "+(i+1)+" 組）";});
+  out.forEach(pg=>pg.sec=pg.part<=4?"L":"R");
+  return out;
+}
+const PAGES={A:pagesOf("A"),B:pagesOf("B")};
+if(HAS_F)PAGES.F=pagesF();
+const NUM={};["A","B","F"].forEach(f=>FORMQS[f].forEach((q,i)=>NUM[q.id]=i+1));
+const QPG={};if(HAS_F)PAGES.F.forEach((pg,i)=>pg.qids.forEach(id=>QPG[id]=i));
+
+/* ===== 畫面 ===== */
+let view=S.cur?"exam":"home";
+let viewT=null,reviewFilter="all",pickForm="A";
+function answered(){return S.cur?Object.keys(S.cur.ans).length:0;}
+function setView(v){
+  stopAll();
+  if(S.cur&&S.cur.form==="F"&&view==="exam"&&v!=="exam")fPause(false);   // 離開考試畫面就暫停計時
+  view=v;render();window.scrollTo(0,0);
+}
+document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>{if(b.dataset.v==="result")viewT=null;setView(b.dataset.v);});
+function render(){
+  document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===view));
+  const m=$("#main");
+  if(view==="home")m.innerHTML=homeHTML();
+  else if(view==="exam")m.innerHTML=examHTML();
+  else if(view==="result")m.innerHTML=resultHTML();
+  else m.innerHTML=histHTML();
+  if(view==="hist")bindHist();
+  refreshPlayers();tickTimer();
+}
+
+function homeHTML(){
+  const rows=[1,2,3,4,5,6,7].map(p=>{
+    const n=PARTS[p];
+    return (p===1?`<tr class="sec"><td colspan="3">🎧 聽力：每卷 26 題（正式 100 題）</td></tr>`:"")+(p===5?`<tr class="sec"><td colspan="3">📄 閱讀：每卷 26 題（正式 100 題）</td></tr>`:"")+
+      `<tr><td>Part ${p} ${n[0]}</td><td>${n[1]} 題</td><td>${n[2]} 題</td></tr>`;
+  }).join("");
+  let h="";
+  if(S.cur){
+    h+=`<div class="card"><h2>⏳ 有一份進行中的考試</h2><div>${formName(S.cur.form)}，已作答 ${answered()} / ${NQ[S.cur.form]} 題。</div><div class="row" style="margin-top:10px"><button class="btn" id="resumeBtn">繼續考試</button><button class="btn ghost" id="dropBtn">放棄這份</button></div></div>`;
+  }
+  if(S.stashF)h+=`<div class="card"><div class="warn">有一份「完整版」考試進度存在這個瀏覽器，但完整版題目資料目前載入失敗，暫時無法繼續（進度沒有被刪除，資料檔恢復後重新整理即可）。</div></div>`;
+  h+=`<div class="card"><h2>這是什麼？</h2><div>給英文初學的成人使用的「多益縮短版模擬考」：每回 52 題（約為正式 200 題的 1/4），先聽力再閱讀，交卷後會估算分數區間、各 Part 答對率，並逐題解析。有 A 卷、B 卷兩回，內容不重複。</div>
+  <div class="warn" style="margin-top:10px"><b>請先知道：</b>聽力是電腦語音合成，不是真人錄音，語速、口音和正式考試不同（正式考試有美、英、加、澳四種口音），分數只能當參考。Part 1 的 2 題是官方題（照片＋官方音檔），這 2 題你在「題型入門」練過。</div></div>`;
+  h+=`<div class="card"><h2>題數表</h2><table><tr><th>Part</th><th>本頁每卷</th><th>正式考試</th></tr>${rows}</table>
+  <div class="muted" style="margin-top:6px">Part 7 本頁：單篇 9 題（3 篇×3 題）＋雙篇 5 題（1 組）；正式考試單篇 29 題、多篇 25 題。Part 2–7 為原創題，難度以多益 400–700 分程度為主。</div></div>`;
+  h+=`<div class="card"><h2>建議時間</h2><ul style="margin:6px 0;padding-left:20px"><li>閱讀約 <b>${MINUTES} 分鐘</b>（正式 75 分鐘的 1/4 左右）。進入閱讀後會顯示倒數，只提醒，不會強制交卷。</li><li>聽力依播放時間，約 15 分鐘左右。</li></ul></div>`;
+  h+=`<div class="card"><h2>開始</h2><h3>選卷別</h3><div class="chips" id="fChips"><button class="chip ${pickForm==="A"?"on":""}" data-f="A">A 卷</button><button class="chip ${pickForm==="B"?"on":""}" data-f="B">B 卷</button>${HAS_F?`<button class="chip ${pickForm==="F"?"on":""}" data-f="F">完整版（200 題）</button>`:`<button class="chip" data-f="F" disabled title="完整版題目資料載入失敗">完整版（無法使用）</button>`}</div>
+  ${HAS_F?"":`<div class="warn">「完整版」的題目資料沒有載入成功（可能是網路問題），請重新整理；A 卷、B 卷不受影響。</div>`}
+  ${pickForm==="F"&&HAS_F?`<div class="muted" style="margin-top:8px"><b>完整版（200 題）</b>：聽力 100 題（Part 1 6 題、Part 2 25 題、Part 3 39 題、Part 4 30 題）約 45 分鐘；閱讀 100 題（Part 5 30 題、Part 6 16 題、Part 7 54 題）75 分鐘；全部約 2 小時。題目全部是原創（原創），不是 ETS 官方題。Part 1 用簡單插圖代替照片。聽力是瀏覽器的語音合成（電腦語音），和正式考試的真人錄音不同。可以隨時暫停，進度會自動儲存。</div>`:""}
+  <h3>聽力播放模式</h3><div class="chips" id="mChips"><button class="chip ${S.mode==="formal"?"on":""}" data-m="formal">正式模式（每段只播一次）</button><button class="chip ${S.mode==="practice"?"on":""}" data-m="practice">練習模式（可重播）</button></div>
+  ${SP?"":`<div class="warn">此瀏覽器不支援語音，請改用其他瀏覽器，或展開 script 自己讀。（Part 1 官方音檔仍可播放。）</div>`}
+  <div style="margin-top:14px"><button class="btn wide" id="startBtn">開始考試 📝</button></div>
+  <div class="muted" style="margin-top:6px">作答會自動存在這個瀏覽器，中途重新整理可以繼續。成績只供參考。</div></div>`;
+  return h;
+}
+
+function opHTML(q,i,sel,letterOnly){
+  const lab=LET[i];
+  return `<button class="opt ${letterOnly?"letter":""} ${sel===i?"pick":""}" data-q="${q.id}" data-i="${i}"><span class="k">${lab}</span><span class="ot">${letterOnly?"("+lab+")":esc(q.opts[i])}</span></button>`;
+}
+function scriptHTML(s,open){
+  let h=`<details class="scr" ${open?"open":""}><summary>script 與中文翻譯</summary>`;
+  if(s.official)h+=`<p class="muted">官方範例題（ETS／忠欣），音檔與 script 來自官方。</p>`;
+  s.script.forEach((ln,i)=>{
+    const sp={W:"女",M:"男",M2:"男2",N:"旁白"}[ln[0]]||ln[0];
+    let en=ln[1],zh=(s.zh||[])[i]||"";
+    if(s.form==="F"&&s.part===4&&ln[0]==="N"&&i===0){const it=introText(s),qs=setQs(s);if(it){en=it;zh=zh.replace(/\d+\s*到\s*\d+/,qs.length?NUM[qs[0].id]+" 到 "+NUM[qs[qs.length-1].id]:"");}}
+    h+=`<p><b>${sp}</b>：${esc(en)}<br><span class="muted">${esc(zh)}</span></p>`;});
+  return h+`</details>`;
+}
+function chatLine(t){
+  const m=/^(.{1,40}?)\s*(?:\(|,\s*)(\d{1,2}:\d\d\s*[AP]\.?M\.?)\)?:\s*(.*)$/.exec(t);
+  return m?`<p class="msg"><b>${esc(m[1])}</b> <span class="muted">${esc(m[2])}</span><br>${esc(m[3])}</p>`:null;
+}
+function passageHTML(s){
+  if(!s||!s.passage)return "";
+  const F=s.form==="F";
+  let h=`<div class="passage">`;
+  s.passage.forEach(d=>{
+    h+=`<div class="doc"><h4>${esc(d.h)}</h4>`+d.p.map(t=>{
+      if(F){
+        const c=chatLine(t);if(c)return c;
+        if(s.part===7)return `<p>${esc(t).replace(/\[(\d)\]/g,'<b class="blank">[$1]</b>')}</p>`;
+      }
+      return `<p>${esc(t).replace(/\[(\d)\]/g,'<span class="blank">($1) ______</span>')}</p>`;
+    }).join("")+`</div>`;
+  });
+  return h+`</div>`;
+}
+function svgOK(v){return typeof v==="string"&&/^\s*<svg/i.test(v)&&!/<script/i.test(v)&&!/[\s"'\/]on\w+\s*=/i.test(v)&&!/javascript:/i.test(v);}
+function svgHTML(s){
+  let h="";
+  if(svgOK(s.svg))h+=`<div class="svgbox">${s.svg}</div>`;
+  h+=`<div class="muted" style="text-align:center">插圖（不是照片）</div>`;
+  if(s.imgalt)h+=`<details class="scr"><summary>看不清楚？看文字描述</summary><p>${esc(s.imgalt)}</p></details>`;
+  return h;
+}
+function graphicHTML(s,withZh){
+  const g=s&&s.graphic;if(!g||!Array.isArray(g.rows))return "";
+  let h=`<div class="gfx"><div style="font-weight:700;font-size:16px">${esc(g.title||"")}</div><table class="gt">`;
+  if(Array.isArray(g.cols)&&g.cols.length)h+=`<tr>`+g.cols.map(c=>`<th>${esc(c)}</th>`).join("")+`</tr>`;
+  g.rows.forEach(r=>{h+=`<tr>`+(Array.isArray(r)?r:[r]).map(c=>`<td>${esc(c)}</td>`).join("")+`</tr>`;});
+  h+=`</table>`;
+  if(withZh&&g.zh)h+=`<details class="scr"><summary>圖表中文說明</summary><p>${esc(g.zh)}</p></details>`;
+  return h+`</div>`;
+}
+
+/* ===== 完整版：計時／暫停／分段 ===== */
+let lastTick=null,saveCnt=0;
+function fc(){const c=S.cur;if(c&&c.form==="F"){if(!c.used)c.used={L:0,R:0};if(c.sec!=="R")c.sec="L";return c;}return null;}
+function fAccount(){
+  const c=fc();if(!c||c.paused||!lastTick)return;
+  const now=Date.now();c.used[c.sec]+=Math.max(0,now-lastTick);lastTick=now;
+}
+function fRem(sec){const c=fc();return LIM[sec]-c.used[sec];}
+const mmss=ms=>{const a=Math.floor(Math.abs(ms)/1000);return pad(Math.floor(a/60))+":"+pad(a%60);};
+function fTimerText(){
+  const c=fc();if(!c)return "";
+  const rem=fRem(c.sec),lab=c.sec==="L"?"🎧 聽力":"📄 閱讀";
+  if(rem<0&&c.mode!=="formal")return lab+" 已超時 "+mmss(rem);
+  return lab+" ⏱ 剩 "+mmss(Math.max(0,rem));
+}
+function fPause(doRender){
+  const c=fc();if(!c||c.paused)return;
+  fAccount();
+  if(playing&&c.mode==="formal"){delete c.played[playing];}   // 暫停時打斷的那段，繼續後還可以再聽一次
+  stopAll();
+  c.paused=true;c.reloaded=false;lastTick=null;save();
+  if(doRender!==false){render();window.scrollTo(0,0);}
+}
+function fResume(){
+  const c=fc();if(!c)return;
+  c.paused=false;c.reloaded=false;lastTick=Date.now();save();render();window.scrollTo(0,0);
+}
+function fLockToReading(){
+  const c=fc();fAccount();c.sec="R";if(c.mode==="formal")c.locked=true;
+  const i=PAGES.F.findIndex(p=>p.sec==="R");c.pg=i<0?c.pg:i;
+}
+function fCheck(){      // 正式模式的時間到處理；有處理就回傳 true
+  const c=fc();if(!c||c.mode!=="formal")return false;
+  if(c.sec==="L"&&fRem("L")<=0){
+    stopAll();fLockToReading();c.msg="聽力時間到，已自動鎖定並進入閱讀測驗。";save();toast("聽力時間到，進入閱讀測驗",4000);render();window.scrollTo(0,0);return true;
+  }
+  if(c.sec==="R"&&fRem("R")<=0){toast("閱讀時間到，自動交卷",4000);submitExam();return true;}
+  return false;
+}
+function gotoPage(i){
+  const c=S.cur;if(!c)return;
+  const pages=PAGES[c.form];i=Math.min(pages.length-1,Math.max(0,i));
+  if(c.form==="F"){
+    if(c.paused)return;
+    const ts=pages[i].sec;
+    if(ts!==c.sec){
+      if(ts==="L"&&c.mode==="formal"){toast("正式模式：聽力已鎖定，不能回去");return;}
+      if(ts==="R"&&c.mode==="formal"&&!confirm("進入閱讀測驗後，聽力答案會鎖定，不能再修改。確定要進入閱讀嗎？"))return;
+      fAccount();c.sec=ts;if(ts==="R"&&c.mode==="formal")c.locked=true;
+    }
+  }
+  c.pg=i;save();stopAll();render();window.scrollTo(0,0);
+}
+let navOpen=false;
+function navGridOnly(c){
+  if(!navOpen)return "";
+  const pages=PAGES.F,cur=pages[c.pg];
+  let h=`<div id="navGrid">`;
+  for(let p=1;p<=7;p++){
+    const qs=FORMQS.F.filter(q=>q.part===p);if(!qs.length)continue;
+    h+=`<div class="muted" style="margin-top:6px"><b>Part ${p}</b>（${NUM[qs[0].id]}–${NUM[qs[qs.length-1].id]}）</div><div class="qgrid">`;
+    qs.forEach(q=>{
+      const pi=QPG[q.id],lk=c.locked&&c.mode==="formal"&&pages[pi].sec==="L";
+      h+=`<button class="qn ${c.ans[q.id]!==undefined?"done":""} ${cur.qids.includes(q.id)?"on":""} ${lk?"lk":""}" data-pg="${pi}" aria-label="第 ${NUM[q.id]} 題">${NUM[q.id]}</button>`;
+    });
+    h+=`</div>`;
+  }
+  return h+`</div>`;
+}
+function examHTML(){
+  const c=S.cur;
+  if(!c)return `<div class="card"><h2>目前沒有進行中的考試</h2><div>請到首頁選 A 卷、B 卷或完整版開始。</div><div style="margin-top:10px"><button class="btn" id="goHome">回首頁</button></div></div>`;
+  const F=c.form==="F";
+  const pages=PAGES[c.form];c.pg=Math.min(Math.max(0,c.pg),pages.length-1);
+  if(F){
+    fc();
+    if(c.locked&&c.mode==="formal"&&pages[c.pg].sec==="L"){const i=pages.findIndex(p=>p.sec==="R");c.pg=i<0?c.pg:i;c.sec="R";}
+    if(c.pg>=0&&pages[c.pg].sec!==c.sec&&!c.paused)c.sec=pages[c.pg].sec;
+    return examHTMLF(c,pages);
+  }
+  const pg=pages[c.pg];
+  if(pg.part>=5&&!c.rt0){c.rt0=Date.now();save();}
+  const listen=pg.part<=4;
+  let h=`<div class="card"><div class="row" style="justify-content:space-between"><div><b>${formName(c.form)}</b>　${listen?"🎧 聽力":"📄 閱讀"}　<span class="tag">已作答 ${answered()} / ${NQ[c.form]}</span></div>${c.rt0?`<div class="timer" id="timer"></div>`:`<div class="muted">閱讀倒數 ${MINUTES} 分</div>`}</div>
+  <div class="bar"><i style="width:${Math.round(answered()/NQ[c.form]*100)}%"></i></div>
+  <div class="chips" style="margin-top:8px">${pages.map((p,i)=>{const done=p.qids.every(id=>c.ans[id]!==undefined);return `<button class="chip sm ${i===c.pg?"on":""} ${done?"done":""}" data-pg="${i}">${i+1}</button>`;}).join("")}</div></div>`;
+  h+=pageBody(c,pages,pg);
+  const last=c.pg===pages.length-1;
+  h+=`<div class="nav2"><button class="btn ghost" id="prevBtn" ${c.pg===0?"disabled":""}>← 上一頁</button><span class="mid">${c.pg+1} / ${pages.length}</span>${last?`<button class="btn" id="submitBtn">交卷 ✅</button>`:`<button class="btn" id="nextBtn">下一頁 →</button>`}</div>`;
+  h+=`<div class="muted" style="margin-top:10px">${c.mode==="formal"?"正式模式：每段聽力只能播一次。":"練習模式：聽力可重播。"}</div>`;
+  return h;
+}
+function pageBody(c,pages,pg){
+  const F=c.form==="F";
+  let h=`<div class="card"><h2>${pg.label}　${PARTS[pg.part][0]}</h2><div class="muted">${PDIR[pg.part]}</div>`;
+  const qs=pg.qids.map(id=>QMAP[id]);
+  if(F)h+=`<div class="muted">第 ${NUM[qs[0].id]}–${NUM[qs[qs.length-1].id]} 題</div>`;
+  if(pg.part===1||pg.part===2){
+    qs.forEach(q=>{
+      const s=SETS[q.set];
+      h+=`<div class="item"><div class="sethead">第 ${NUM[q.id]} 題</div>`;
+      if(pg.part===1){
+        if(F)h+=svgHTML(s);
+        else{
+          h+=`<img class="pic" src="${TW}images/${s.img}" alt="${esc(s.imgalt)}" loading="lazy">`;
+          h+=`<div class="muted">官方範例題（出處：ETS／忠欣）。這 2 題你在「題型入門」練過。</div>`;
+        }
+      }
+      h+=playerHTML(s.id,false);
+      if(!SP&&pg.part===2)h+=scriptHTML(s,true);
+      h+=`<div>`+q.opts.map((o,i)=>opHTML(q,i,c.ans[q.id],true)).join("")+`</div></div>`;
+    });
+  }else{
+    if(pg.part===3||pg.part===4){
+      const s=SETS[qs[0].set];
+      if(F)h+=graphicHTML(s,false);
+      h+=playerHTML(s.id,false);
+      h+=SP?`<div class="muted">script 作答時隱藏，交卷後可看。</div>`:scriptHTML(s,true);
+    }else if(qs[0].set)h+=passageHTML(SETS[qs[0].set]);
+    qs.forEach(q=>{
+      h+=`<div class="item"><div class="sethead">第 ${NUM[q.id]} 題</div><div class="qtext">${esc(q.q)}</div>`+q.opts.map((o,i)=>opHTML(q,i,c.ans[q.id],false)).join("")+`</div>`;
+    });
+  }
+  return h+`</div>`;
+}
+function examHTMLF(c,pages){
+  const pg=pages[c.pg],listen=pg.sec==="L";
+  const hdr=`<div class="card"><div class="row" style="justify-content:space-between"><div><b>完整版</b>　<span class="tag">已作答 ${answered()} / 200</span></div>${c.paused?`<div class="timer">⏸ 已暫停</div>`:`<div class="timer" id="timer">${esc(fTimerText())}</div>`}</div>
+  <div class="bar"><i style="width:${Math.round(answered()/200*100)}%"></i></div>
+  ${c.paused?"":`<div class="row" style="margin-top:8px"><button class="btn ghost sm" id="pauseBtn">⏸ 暫停</button>${navHTMLInline(c)}</div>${navGridOnly(c)}`}</div>`;
+  if(c.paused){
+    return hdr+`<div class="card pausecard"><h2>⏸ 已暫停</h2>
+      ${c.reloaded?`<div class="banner">頁面剛重新載入，所以先暫停了（頁面關閉時不計時）。你的答案和剩餘時間都還在。</div>`:`<div class="muted">題目先藏起來了，計時已停止。</div>`}
+      <div class="grid2" style="margin-top:10px"><div><div class="muted">🎧 聽力剩餘</div><div class="big">${mmss(Math.max(0,fRem("L")))}</div></div><div><div class="muted">📄 閱讀剩餘</div><div class="big">${mmss(Math.max(0,fRem("R")))}</div></div></div>
+      <div class="muted" style="margin:8px 0">目前在：${listen?"聽力":"閱讀"}測驗　${pg.label}</div>
+      <button class="btn wide" id="resumeTimerBtn">▶ 繼續</button></div>`;
+  }
+  let h=hdr;
+  if(c.msg)h+=`<div class="banner">${esc(c.msg)}</div>`;
+  h+=pageBody(c,pages,pg);
+  const last=c.pg===pages.length-1;
+  const lastL=listen&&pages[c.pg+1]&&pages[c.pg+1].sec==="R";
+  if(lastL)h+=`<div class="card"><div class="muted">聽力測驗到這裡結束。${c.mode==="formal"?"進入閱讀後，聽力答案會鎖定，不能再修改。":"（練習模式：進入閱讀後仍可回頭修改聽力。）"}</div><button class="btn wide" id="toReadingBtn" style="margin-top:8px">進入閱讀測驗 📄</button></div>`;
+  const prevBlocked=c.pg===0||(c.mode==="formal"&&listen===false&&pages[c.pg-1].sec==="L");
+  h+=`<div class="nav2"><button class="btn ghost" id="prevBtn" ${prevBlocked?"disabled":""}>← 上一頁</button><span class="mid">${c.pg+1} / ${pages.length}</span>${last?`<button class="btn" id="submitBtn">交卷 ✅</button>`:`<button class="btn" id="nextBtn">下一頁 →</button>`}</div>`;
+  h+=`<div class="muted" style="margin-top:10px">${c.mode==="formal"?"正式模式：每段聽力只能播一次；進入閱讀後聽力鎖定；時間到會自動換區／交卷。":"練習模式：聽力可重播，不會鎖定，超時也不會自動交卷。"}</div>`;
+  return h;
+}
+function navHTMLInline(c){return `<button class="chip" id="navToggle" aria-expanded="${navOpen}">題號總覽 ${navOpen?"▲":"▼"}</button>`;}
+let timerI=null;
+function tickTimer(){
+  clearInterval(timerI);
+  const fcur=fc();
+  if(fcur){
+    if(view!=="exam"||fcur.paused)return;
+    if(!lastTick)lastTick=Date.now();
+    const upd=()=>{const el=$("#timer");if(el){el.textContent=fTimerText();el.classList.toggle("over",fRem(S.cur.sec)<0);}};
+    if(fCheck())return;
+    upd();
+    timerI=setInterval(()=>{
+      const c=fc();if(!c||view!=="exam"||c.paused){clearInterval(timerI);return;}
+      fAccount();if(fCheck())return;upd();
+      if(++saveCnt%3===0)save();
+    },1000);
+    return;
+  }
+  if(!$("#timer")||!S.cur||!S.cur.rt0)return;
+  const upd=()=>{
+    const el=$("#timer");if(!el||!S.cur){clearInterval(timerI);return;}
+    const rem=MINUTES*60-Math.floor((Date.now()-S.cur.rt0)/1000);
+    const a=Math.abs(rem);
+    el.textContent=(rem>=0?"⏱ 剩 ":"⏱ 超時 ")+pad(Math.floor(a/60))+":"+pad(a%60);
+    el.classList.toggle("over",rem<0);
+  };
+  upd();timerI=setInterval(upd,1000);
+}
+
+/* ===== 計分 ===== */
+function scoreRecord(form,ans,t,dur){
+  const n=SECN[form]||26;
+  const parts={};for(let p=1;p<=7;p++)parts[p]=[0,0];
+  let s="";
+  FORMQS[form].forEach(q=>{
+    parts[q.part][1]++;
+    const v=ans[q.id];
+    if(v===q.a)parts[q.part][0]++;
+    s+=v===undefined?"-":String(v);
+  });
+  const ls=[1,2,3,4].reduce((a,p)=>a+parts[p][0],0),rs=[5,6,7].reduce((a,p)=>a+parts[p][0],0);
+  const L=estimate(ls,n),R=estimate(rs,n);
+  const rec={t:t,form:form,ls:ls,rs:rs,L:[L.lo,L.hi,L.pt],R:[R.lo,R.hi,R.pt],T:[L.lo+R.lo,L.hi+R.hi,L.pt+R.pt],parts:parts,ans:s};
+  if(Array.isArray(dur)&&dur.length===2)rec.dur=[Math.round(dur[0]),Math.round(dur[1])];
+  return rec;
+}
+function submitExam(){
+  stopAll();
+  const c=S.cur;let dur=null;
+  if(c.form==="F"){fAccount();fc();dur=[c.used.L,c.used.R];}
+  const rec=scoreRecord(c.form,c.ans,Date.now(),dur);
+  S.hist.push(rec);if(S.hist.length>200)S.hist=S.hist.slice(-200);
+  S.cur=null;save();viewT=rec.t;reviewFilter="all";view="result";render();window.scrollTo(0,0);
+}
+
+/* ===== 結果 ===== */
+const rangeTxt=a=>a[0]+"–"+a[1];
+function resultHTML(){
+  const rec=viewT?S.hist.find(h=>h.t===viewT):S.hist[S.hist.length-1];
+  if(!rec)return `<div class="card"><h2>還沒有成績</h2><div>交卷後這裡會顯示最近一次的結果。</div><div style="margin-top:10px"><button class="btn" id="goHome">回首頁</button></div></div>`;
+  const rates=[];for(let p=1;p<=7;p++){const ok=rec.parts[p][0],n=rec.parts[p][1];rates.push(n?ok/n:1);}
+  const mn=Math.min(...rates);
+  const weak=p=>{const r=rates[p-1];return r<0.6||(r===mn&&mn<1);};
+  let h=`<div class="card" style="text-align:center"><div class="muted">${fmtFull(rec.t)}　${formName(rec.form)}${rec.dur?`　用時 聽力 ${mmss(rec.dur[0])}／閱讀 ${mmss(rec.dur[1])}`:""}</div>
+   <div class="grid2" style="margin-top:8px"><div><div class="muted">🎧 聽力</div><div class="big">${rec.ls}<span style="font-size:20px"> / ${SECN[rec.form]}</span></div><div>預估 <b>${rangeTxt(rec.L)}</b></div><div class="muted">點估計 ${rec.L[2]}</div></div>
+   <div><div class="muted">📄 閱讀</div><div class="big">${rec.rs}<span style="font-size:20px"> / ${SECN[rec.form]}</span></div><div>預估 <b>${rangeTxt(rec.R)}</b></div><div class="muted">點估計 ${rec.R[2]}</div></div></div>
+   <div style="margin-top:10px" class="muted">總分預估</div><div class="big">${rangeTxt(rec.T)}</div><div class="muted">點估計約 ${rec.T[2]}（滿分 990）</div>
+   <div class="warn" style="text-align:left;margin-top:10px">⚠️ 僅供參考：這是用簡單線性比例估算，${rec.form==="F"?"區間比 26 題的小卷窄，但仍":"題數很少，區間很寬，"}不是 ETS 官方計分或等化，不能代表正式成績。聽力是電腦語音合成，和正式考試不同。</div></div>`;
+  h+=`<div class="card"><h2>各 Part 答對率</h2><table><tr><th>Part</th><th>答對</th><th>答對率</th><th></th></tr>`;
+  for(let p=1;p<=7;p++){
+    const ok=rec.parts[p][0],n=rec.parts[p][1];const r=Math.round((n?ok/n:1)*100);
+    h+=`<tr><td>Part ${p} ${PARTS[p][0]}</td><td>${ok} / ${n}</td><td>${r}%</td><td>${weak(p)?`<span class="tag bad">需加強</span>`:""}</td></tr>`;
+  }
+  h+=`</table>`;
+  const ws=[1,2,3,4,5,6,7].filter(weak);
+  if(ws.length){
+    h+=`<h3>建議</h3><ul style="margin:6px 0;padding-left:20px">`+ws.map(p=>`<li>${ADVICE[p]}　<a href="${p>=5?"../business-vocab/":"../toeic-intro/"}">${p>=5?"職場常用單字":"多益題型入門"} →</a></li>`).join("")+`</ul><div class="muted">「需加強」＝答對率低於 60%，或是各 Part 中答對率最低的。${rec.form==="F"?"Part 1 只有 6 題，參考就好。":"Part 1 只有 2 題，答對率只會是 0／50／100%，參考就好。"}</div>`;
+  }else h+=`<div class="muted" style="margin-top:8px">各 Part 都全對，很棒！</div>`;
+  h+=`</div>`;
+  h+=`<div class="card"><h2>換算方法</h2><div style="font-size:16px">${rec.form==="F"?`聽力、閱讀各自換算（各 100 題）：<br>p＝答對題數 ÷ 100<br>點估計＝5 ＋ 490 × p<br>誤差 e＝490 × √(p(1−p)／100)，最小 15 分<br>區間大小：每個分項約 ±15–25 分（總分約 ±30–50 分）；26 題的 A／B 卷則是每個分項約 ±25–50 分。<br>`:`聽力、閱讀各自換算（各 26 題）：<br>p＝答對題數 ÷ 26<br>點估計＝5 ＋ 490 × p<br>誤差 e＝490 × √(p(1−p)／26)，最小 25 分<br>區間大小：每個分項約 ±25–50 分。<br>`}區間＝［點估計 − e，點估計 + e］，各自四捨五入到 5 的倍數，限制在 5–495。<br>總分區間＝兩分項下限相加 ～ 上限相加（10–990）。</div>
+   <div class="warn" style="margin-top:8px">⚠️ 僅供參考：多益官方沒有公開固定的答對題數換算表，正式分數是用統計等化（equating）依每次考卷難度換算；本頁用簡單的線性比例估算（不是 ETS 官方計分或等化）${rec.form==="F"?"":"，題數少所以區間很寬"}；聽力是電腦語音；不能代表正式成績。</div></div>`;
+  h+=`${rec.form==="F"&&!HAS_F?`<div class="card"><div class="warn">完整版題目資料沒有載入，無法顯示逐題檢討（分數與紀錄不受影響）。</div></div>`:""}<div class="card"><h2>逐題檢討</h2><div class="chips"><button class="chip ${reviewFilter==="all"?"on":""}" data-rf="all">全部</button><button class="chip ${reviewFilter==="wrong"?"on":""}" data-rf="wrong">只看錯題／未答</button></div><div>${reviewHTML(rec)}</div></div>`;
+  return h;
+}
+function reviewHTML(rec){
+  let h="",lastSet=null;
+  FORMQS[rec.form].forEach((q,idx)=>{
+    const ch=rec.ans[idx];const v=(ch===undefined||ch==="-")?-1:+ch;
+    const ok=v===q.a;
+    const sid=q.set||"";
+    const first=sid&&sid!==lastSet;
+    if(sid)lastSet=sid;
+    if(reviewFilter==="wrong"&&ok)return;
+    const s=sid?SETS[sid]:null;
+    const showCtx=rec.form!=="F"||first;
+    h+=`<div class="item"><div class="qmeta"><span>第 ${idx+1} 題 · Part ${q.part}</span><span>${ok?"✅ 答對":(v<0?"⬜ 未作答":"❌ 答錯")}</span></div>`;
+    if(s&&showCtx){
+      if(q.part<=2){
+        if(q.part===1)h+=s.svg||s.form==="F"?svgHTML(s):`<img class="pic" src="${TW}images/${s.img}" alt="${esc(s.imgalt)}" loading="lazy">`;
+        h+=playerHTML(s.id,true)+scriptHTML(s,false);
+      }else if(q.part<=4){
+        h+=graphicHTML(s,true)+playerHTML(s.id,true)+scriptHTML(s,false);
+      }else h+=`<details class="scr"><summary>文章與中文翻譯</summary>${passageHTML(s)}<div class="passage">${(s.passzh||[]).map(t=>`<p class="muted">${esc(t)}</p>`).join("")}</div></details>`;
+    }
+    if(q.q)h+=`<div class="qtext">${esc(q.q)}${q.qzh?` <span class="qzh">${esc(q.qzh)}</span>`:""}</div>`;
+    h+=q.opts.map((o,i)=>`<div class="opt ${i===q.a?"ok":(i===v?"bad":"")}" style="cursor:default"><span class="k">${LET[i]}</span><span class="ot">${esc(o)}${i===q.a?"　✔ 正解":""}${i===v&&!ok?"　（你選的）":""}</span></div>`).join("");
+    h+=`<div class="fb ${ok?"ok":"bad"}"><p><b>正解：(${LET[q.a]})</b>${v<0?"　你沒有作答":(ok?"":"　你選：("+LET[v]+")")}</p><p>${esc(q.why)}</p></div></div>`;
+  });
+  if(!h)h=`<div class="muted" style="margin-top:8px">沒有錯題，太棒了！</div>`;
+  return h;
+}
+
+/* ===== 紀錄頁 ===== */
+function chartSVG(series,ymin,ymax,ticks){
+  const W=360,H=210,L=36,R=12,T=12,B=26;
+  const n=Math.max(...series.map(s=>s.pts.length));
+  const x=i=>n<=1?(L+(W-L-R)/2):L+(W-L-R)*i/(n-1);
+  const y=v=>T+(H-T-B)*(1-(v-ymin)/(ymax-ymin));
+  let g=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="成績折線圖">`;
+  for(let k=0;k<=ticks;k++){const v=ymin+(ymax-ymin)*k/ticks;g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/><text class="tx" x="${L-4}" y="${(y(v)+4).toFixed(1)}" text-anchor="end">${Math.round(v)}</text>`;}
+  const step=n>12?Math.ceil(n/8):1;
+  for(let i=0;i<n;i+=step)g+=`<text class="tx" x="${x(i).toFixed(1)}" y="${H-8}" text-anchor="middle">${i+1}</text>`;
+  series.forEach(s=>{
+    const pts=s.pts;
+    if(pts.length>=2){
+      const up=pts.map((p,i)=>x(i).toFixed(1)+","+y(p.hi).toFixed(1)),dn=pts.map((p,i)=>x(i).toFixed(1)+","+y(p.lo).toFixed(1)).reverse();
+      g+=`<polygon points="${up.concat(dn).join(" ")}" style="fill:${s.color};fill-opacity:.15"/>`;
+      g+=`<polyline points="${pts.map((p,i)=>x(i).toFixed(1)+","+y(p.pt).toFixed(1)).join(" ")}" style="fill:none;stroke:${s.color};stroke-width:2"/>`;
+    }
+    pts.forEach((p,i)=>{
+      g+=`<line x1="${x(i).toFixed(1)}" x2="${x(i).toFixed(1)}" y1="${y(p.hi).toFixed(1)}" y2="${y(p.lo).toFixed(1)}" style="stroke:${s.color};stroke-width:2;stroke-opacity:.45"/>`;
+      const tt=`<title>${esc(s.name)} 第${i+1}次${p.f?"（完整版）":""}：${p.lo}–${p.hi}（點估計 ${p.pt}）</title>`;
+      g+=p.f?`<rect x="${(x(i)-4.5).toFixed(1)}" y="${(y(p.pt)-4.5).toFixed(1)}" width="9" height="9" style="fill:${s.color}">${tt}</rect>`:`<circle cx="${x(i).toFixed(1)}" cy="${y(p.pt).toFixed(1)}" r="3.5" style="fill:${s.color}">${tt}</circle>`;
+    });
+  });
+  return g+`</svg>`;
+}
+function histHTML(){
+  const H=S.hist;let h="";
+  if(!H.length)h+=`<div class="card"><h2>還沒有紀錄</h2><div>交卷後，成績會記在這裡，可以看進步曲線。</div></div>`;
+  else{
+    const last=H.slice(-20);
+    const mk=k=>last.map(r=>({lo:r[k][0],hi:r[k][1],pt:r[k][2],f:r.form==="F"}));
+    const hasF=last.some(r=>r.form==="F");
+    const fleg=hasF?`<span>● 小卷（A／B）　■ 完整版</span>`:"";
+    h+=`<div class="card"><h2>📈 進步曲線</h2><div class="muted">橫軸：第幾次（最近 ${last.length} 次）。點＝點估計，淡色帶與直線＝預估區間。</div>
+    <h3>聽力與閱讀（5–495）</h3><div class="legend"><span><i style="background:var(--c1)"></i>聽力</span><span><i style="background:var(--c2)"></i>閱讀</span>${fleg}</div>
+    ${chartSVG([{name:"聽力",color:"var(--c1)",pts:mk("L")},{name:"閱讀",color:"var(--c2)",pts:mk("R")}],0,500,5)}
+    <h3>總分（10–990）</h3><div class="legend"><span><i style="background:var(--brand)"></i>總分</span>${fleg}</div>
+    ${chartSVG([{name:"總分",color:"var(--brand)",pts:mk("T")}],0,1000,5)}</div>`;
+    h+=`<div class="card"><h2>每次成績</h2><table><tr><th>日期／卷</th><th>聽力</th><th>閱讀</th><th>總分</th><th></th></tr>`;
+    H.slice().reverse().forEach(r=>{
+      h+=`<tr><td>${fmtDate(r.t)}<br>${formName(r.form)}${r.dur?`<br><span class="muted">${Math.round((r.dur[0]+r.dur[1])/60000)} 分</span>`:""}</td><td>${r.ls}/${SECN[r.form]}<br>${rangeTxt(r.L)}</td><td>${r.rs}/${SECN[r.form]}<br>${rangeTxt(r.R)}</td><td>${rangeTxt(r.T)}</td><td><button class="btn ghost sm" data-see="${r.t}">看</button><br><button class="btn ghost sm" data-del="${r.t}" style="margin-top:4px">🗑</button></td></tr>`;
+    });
+    h+=`</table><div class="muted" style="margin-top:6px">區間為估算，僅供參考。</div></div>`;
+  }
+  h+=`<div class="card"><h2>備份紀錄（換手機用）</h2><div class="row"><button class="btn ghost" id="expBtn">複製備份碼</button></div>
+  <textarea id="impBox" placeholder="把備份碼貼在這裡，再按「匯入」" style="margin-top:10px"></textarea>
+  <div class="row" style="margin-top:8px"><button class="btn ghost" id="impBtn">匯入（合併）</button></div>
+  <div class="muted" style="margin-top:8px">紀錄只存在這個瀏覽器（localStorage），不會上傳。匯入只會加入新的成績紀錄，不會刪除現有的。</div></div>`;
+  return h;
+}
+function bindHist(){
+  document.querySelectorAll("[data-see]").forEach(b=>b.onclick=()=>{viewT=+b.dataset.see;reviewFilter="all";setView("result");});
+  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{
+    const t=+b.dataset.del;
+    if(!confirm("確定要刪除這筆紀錄（"+fmtFull(t)+"）？刪除後無法復原。"))return;
+    S.hist=S.hist.filter(h=>h.t!==t);save();render();toast("已刪除");
+  });
+  const ex=$("#expBtn"),im=$("#impBtn");
+  if(ex)ex.onclick=()=>{
+    const code="MOCK1:"+btoa(unescape(encodeURIComponent(JSON.stringify(S.hist))));
+    const box=$("#impBox");box.value=code;box.select();
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).then(()=>toast("已複製備份碼"),()=>toast("請手動複製文字框內容"));
+    else{try{document.execCommand("copy");toast("已複製備份碼");}catch(e){toast("請手動複製文字框內容");}}
+  };
+  if(im)im.onclick=()=>{
+    const v=($("#impBox").value||"").trim();
+    if(v.indexOf("MOCK1:")!==0){toast("備份碼格式不對");return;}
+    try{
+      const arr=sanitizeHist(JSON.parse(decodeURIComponent(escape(atob(v.slice(6))))));
+      if(!arr.length){toast("備份碼裡沒有紀錄");return;}
+      const have=new Set(S.hist.map(h=>h.t));let n=0;
+      arr.forEach(r=>{if(r.t&&!have.has(r.t)){S.hist.push(r);have.add(r.t);n++;}});
+      S.hist.sort((a,b)=>a.t-b.t);S.hist=S.hist.slice(-200);save();render();toast("已匯入 "+n+" 筆新紀錄");
+    }catch(e){toast("備份碼無法解析");}
+  };
+}
+
+/* ===== 全域點擊 ===== */
+document.addEventListener("click",e=>{
+  const t=e.target;
+  const f=t.closest("#fChips [data-f]");if(f){pickForm=f.dataset.f;render();return;}
+  const m=t.closest("#mChips [data-m]");if(m){S.mode=m.dataset.m;save();render();return;}
+  if(t.id==="startBtn"){
+    if(S.cur&&!confirm("目前有一份進行中的考試，開始新考試會放棄它。確定嗎？"))return;
+    if(S.stashF&&!confirm("這個瀏覽器裡還有一份完整版的進度（題目資料目前載入失敗）。開始新考試會覆蓋它。確定嗎？"))return;
+    S.stashF=null;
+    if(pickForm==="F"&&!HAS_F){toast("完整版資料沒有載入");return;}
+    S.cur={form:pickForm,ans:{},played:{},pg:0,rt0:null,t0:Date.now(),mode:S.mode};
+    if(pickForm==="F"){Object.assign(S.cur,{sec:"L",used:{L:0,R:0},locked:false,paused:false});lastTick=Date.now();}
+    save();setView("exam");return;
+  }
+  if(t.id==="resumeBtn"){setView("exam");return;}
+  if(t.id==="pauseBtn"){fPause();return;}
+  if(t.id==="resumeTimerBtn"){fResume();return;}
+  if(t.id==="navToggle"){navOpen=!navOpen;render();return;}
+  if(t.id==="toReadingBtn"){gotoPage(S.cur.pg+1);return;}
+  if(t.id==="dropBtn"){if(confirm("確定放棄這份進行中的考試？作答會被刪除。")){S.cur=null;save();render();}return;}
+  if(t.id==="goHome"){setView("home");return;}
+  const o=t.closest(".opt[data-q]");
+  if(o&&view==="exam"&&S.cur){
+    const id=o.dataset.q,i=+o.dataset.i;
+    if(S.cur.form==="F"){
+      if(S.cur.paused)return;
+      if(S.cur.locked&&S.cur.mode==="formal"&&QMAP[id]&&QMAP[id].part<=4){toast("聽力已鎖定");return;}
+    }
+    if(S.cur.ans[id]===i)delete S.cur.ans[id];else S.cur.ans[id]=i;
+    save();const y=window.scrollY;render();window.scrollTo(0,y);return;
+  }
+  const pgb=t.closest("[data-pg]");
+  if(pgb&&view==="exam"&&S.cur){gotoPage(+pgb.dataset.pg);return;}
+  if(t.id==="prevBtn"||t.id==="nextBtn"){gotoPage(S.cur.pg+(t.id==="nextBtn"?1:-1));return;}
+  if(t.id==="submitBtn"){
+    const un=NQ[S.cur.form]-answered();
+    if(un>0&&!confirm("還有 "+un+" 題沒有作答（沒作答算答錯，答錯不倒扣）。確定要交卷嗎？"))return;
+    if(un===0&&!confirm("確定要交卷嗎？交卷後就不能修改答案。"))return;
+    submitExam();return;
+  }
+  const rf=t.closest("[data-rf]");
+  if(rf&&view==="result"){reviewFilter=rf.dataset.rf;const y=window.scrollY;render();window.scrollTo(0,y);}
+});
+window.addEventListener("pagehide",()=>{
+  try{if(SP)speechSynthesis.cancel();}catch(e){}
+  const c=fc();if(c&&!c.paused){fAccount();c.paused=true;c.reloaded=true;lastTick=null;save();}
+});
+window.addEventListener("pageshow",e=>{if(e.persisted)render();});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){const c=fc();if(c&&!c.paused&&view==="exam"){fAccount();save();}}});
+render();
+</script>
+</body>
+</html>
