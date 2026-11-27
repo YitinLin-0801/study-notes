@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>多益題型入門</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="多益入門">
+<meta name="theme-color" content="#2f7d5b">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%232f7d5b'/%3E%3Ctext x='90' y='118' font-size='64' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'%3ETOEIC%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f6f4ee;--card:#ffffff;--ink:#22302a;--muted:#66736c;--line:#e2ddd2;
+  --brand:#2f7d5b;--brand-soft:#e3f1e9;--ok:#2f8f4e;--ok-soft:#e2f4e6;--bad:#c2463d;--bad-soft:#fbe6e3;
+  --star:#e3a20b;--chip:#efece4;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#151a17;--card:#1f2622;--ink:#eef2ee;--muted:#a5b1aa;--line:#2f3833;
+    --brand:#5cc196;--brand-soft:#21362c;--ok:#5fcf84;--ok-soft:#1d3426;--bad:#f0827a;--bad-soft:#3a2321;
+    --star:#f4c04a;--chip:#29312c;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#151a17;--card:#1f2622;--ink:#eef2ee;--muted:#a5b1aa;--line:#2f3833;
+  --brand:#5cc196;--brand-soft:#21362c;--ok:#5fcf84;--ok-soft:#1d3426;--bad:#f0827a;--bad-soft:#3a2321;
+  --star:#f4c04a;--chip:#29312c;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);max-width:100%;overflow-x:hidden}
+body{font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;font-size:18px;line-height:1.6;-webkit-text-size-adjust:100%}
+.wrap{max-width:720px;margin:0 auto;padding:12px 16px 90px;overflow-wrap:anywhere;word-break:break-word}
+a{color:var(--brand)}
+img{max-width:100%;height:auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0 10px}
+header h1{font-size:22px;margin:0}
+nav.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav.tabs button{border:0;background:none;color:var(--muted);font-size:15px;padding:6px 0;border-radius:10px;font-family:inherit;position:relative;min-width:0}
+nav.tabs button .i{display:block;font-size:22px;line-height:1.2}
+.badge{position:absolute;top:2px;left:50%;margin-left:8px;background:var(--bad);color:#fff;font-size:11px;line-height:16px;min-width:18px;padding:0 4px;border-radius:9px;font-weight:700}
+nav.tabs button.on{color:var(--brand);background:var(--brand-soft);font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.card h2{font-size:19px;margin:0 0 8px}
+.card h3{font-size:17px;margin:14px 0 6px}
+.muted{color:var(--muted);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:6px 14px;font-size:16px;font-family:inherit;cursor:pointer}
+.chip.on{border-color:var(--brand);background:var(--brand-soft);color:var(--brand);font-weight:700}
+.btn{display:inline-block;border:0;border-radius:14px;padding:12px 18px;font-size:18px;font-weight:700;font-family:inherit;cursor:pointer;background:var(--brand);color:#fff}
+.btn.ghost{background:var(--chip);color:var(--ink)}
+.btn.wide{width:100%}
+.btn[disabled]{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.lessons{display:grid;grid-template-columns:1fr;gap:8px}
+.lesson{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:var(--chip);font-size:16px}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:4px}
+.bar>i{display:block;height:100%;background:var(--brand)}
+.qmeta{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--muted);flex-wrap:wrap}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:999px;background:var(--chip);color:var(--muted);margin-right:4px}
+.tag.mine{background:var(--brand-soft);color:var(--brand)}
+.qtext{font-size:21px;font-weight:700;margin:10px 0 14px;line-height:1.5}
+.qtext.long{font-size:19px}
+.opts{display:block}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;width:100%;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:10px 14px;font-size:19px;font-family:inherit;cursor:pointer;min-height:56px;margin:0 0 10px}
+.opt .k{flex:0 0 30px;height:30px;border-radius:50%;background:var(--chip);display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--muted)}
+.opt .ot{flex:1;min-width:0;line-height:1.4}
+.opt .ot small{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+.opt.letter .ot{font-size:24px;font-weight:700}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft)}
+.opt.bad{border-color:var(--bad);background:var(--bad-soft)}
+.opt.pick{border-color:var(--brand);background:var(--brand-soft)}
+.opt[disabled]{cursor:default}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:17px}
+.fb p{margin:6px 0}
+.fb.ok{background:var(--ok-soft)}
+.fb.bad{background:var(--bad-soft)}
+.nav2{display:flex;gap:8px;margin-top:14px}
+.nav2 .btn{flex:1;font-size:16px;padding:12px 6px;white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+tr.sec td{background:var(--brand-soft);color:var(--brand);font-weight:700}
+textarea{width:100%;min-height:90px;font-size:14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px;font-family:monospace}
+.hide{display:none}
+.result{text-align:center}
+.result .score{font-size:48px;font-weight:800;color:var(--brand)}
+.toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:16px;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+audio{display:block;width:100%;max-width:100%;margin:8px 0}
+.pic{display:block;margin:8px auto;border-radius:8px;border:1px solid var(--line)}
+.grp{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0 14px;background:var(--bg)}
+.grp>summary,.scr>summary{cursor:pointer;font-weight:700;font-size:16px}
+.scr{border:1px dashed var(--line);border-radius:12px;padding:6px 12px;margin:10px 0;background:var(--bg);font-size:16px}
+.scr p{margin:6px 0}
+.links{font-size:14px;margin-top:8px;color:var(--muted)}
+.links a{margin-right:8px;display:inline-block}
+.passage{font-size:17px;line-height:1.7;margin-top:8px}
+.passage .mail{background:var(--chip);border-radius:10px;padding:8px 10px;font-size:15px;margin:10px 0 6px;line-height:1.5}
+.passage .note{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:2px 12px;margin:10px 0}
+.passage .chat div{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 10px;margin:6px 0}
+.passage .chat span{float:right;color:var(--muted);font-size:14px}
+.passage table{font-size:15px}
+.blank{font-weight:700;color:var(--brand);white-space:nowrap}
+mark{background:var(--brand-soft);color:var(--ink);padding:0 3px;border-radius:4px;font-weight:700}
+blockquote{margin:8px 0;padding:8px 12px;border-left:4px solid var(--brand);background:var(--bg);font-size:15px;color:var(--muted)}
+details.pc{margin:12px 0}
+details.pc>summary{cursor:pointer;font-weight:700;font-size:19px;padding:4px 0}
+ul.tips{margin:6px 0;padding-left:20px}
+ul.tips li{margin:6px 0}
+ol.order{margin:6px 0;padding-left:22px}
+footer{margin:22px 0 8px;font-size:13px;color:var(--muted);line-height:1.6}
+footer h2{font-size:15px;margin:0 0 6px;color:var(--ink)}
+footer li{margin:4px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>📘 多益題型入門</h1>
+    <div class="row"><button class="chip" id="themeBtn" aria-label="切換深淺色">🌓</button></div>
+  </header>
+  <noscript><div class="card">這個頁面需要開啟 JavaScript 才能使用。</div></noscript>
+
+  <!-- 首頁 -->
+  <section id="v-home">
+    <div class="card">
+      <h2>這個頁面做什麼？</h2>
+      <div>給第一次接觸多益（TOEIC® Listening and Reading）的人，用官方公開的範例題認識 7 種題型、練習作答。題目、音檔、圖片都來自官方範例（Form ST-05），解析與中文說明是本頁整理。</div>
+    </div>
+    <div class="card">
+      <h2>多益 Listening and Reading 總覽 <span class="tag">出處 <a href="https://www.toeic.com.tw/toeic/listening-reading/about/content/" target="_blank" rel="noopener noreferrer">S4</a></span></h2>
+      <table>
+        <tr><th>Part</th><th>題型</th><th>題數</th></tr>
+        <tr class="sec"><td colspan="3">🎧 聽力：4 大題、共 100 題，約 45 分鐘</td></tr>
+        <tr><td>1</td><td>照片描述</td><td>6 題</td></tr>
+        <tr><td>2</td><td>應答問題</td><td>25 題</td></tr>
+        <tr><td>3</td><td>簡短對話</td><td>39 題（3×13）</td></tr>
+        <tr><td>4</td><td>簡短獨白</td><td>30 題（3×10）</td></tr>
+        <tr class="sec"><td colspan="3">📄 閱讀：3 大題、共 100 題，75 分鐘</td></tr>
+        <tr><td>5</td><td>句子填空</td><td>30 題</td></tr>
+        <tr><td>6</td><td>段落填空</td><td>16 題（4×4）</td></tr>
+        <tr><td>7</td><td>單篇閱讀／多篇閱讀</td><td>29 題／25 題</td></tr>
+      </table>
+      <div class="muted" style="margin-top:8px">全部 200 題皆為單選題，測驗時間約 2 小時 30 分鐘（含基本資料及問卷填寫）。總分 10–990 分，<b>答錯不倒扣</b>。（S4）</div>
+    </div>
+    <div class="card">
+      <h2>各 Part 進度</h2>
+      <div class="lessons" id="partList"></div>
+      <div class="muted" style="margin-top:8px">答對率＝你每次作答的答對次數 ÷ 作答次數。本頁共 60 題官方範例題（Part 1：2、Part 2：4、Part 3：12、Part 4：12、Part 5：5、Part 6：4、Part 7：21）。</div>
+    </div>
+    <div class="card">
+      <h2>建議學習順序 <span class="tag mine">本頁整理，非官方</span></h2>
+      <ol class="order">
+        <li>先到「📖 重點」讀題型說明和官方 Directions，聽一下各 Part 的 Directions 音檔。</li>
+        <li>聽力從 Part 2（短）和 Part 1 開始；剛開始可以打開「先看 script」，邊聽邊看。</li>
+        <li>再練 Part 3、Part 4（先看題目與選項，再聽音檔）。</li>
+        <li>閱讀從 Part 5（一句話）、Part 6（一封信）到 Part 7（多種文章）。</li>
+        <li>每個 Part 練完後，到「🔁 不熟」把答錯的題目再做一次。</li>
+        <li>最後用「📝 模擬考」一次做完一個範圍，看各 Part 的答對題數。</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h2>備份紀錄（換手機用）</h2>
+      <div class="row">
+        <button class="btn ghost" id="exportBtn">複製備份碼</button>
+        <button class="btn ghost" id="copyWrongBtn">複製錯題清單</button>
+      </div>
+      <textarea id="importBox" placeholder="把備份碼貼在這裡，再按「匯入」" style="margin-top:10px"></textarea>
+      <div class="row" style="margin-top:8px">
+        <button class="btn ghost" id="importBtn">匯入</button>
+        <button class="btn ghost" id="resetBtn">清除紀錄</button>
+      </div>
+      <div class="muted" style="margin-top:8px">紀錄只存在這個瀏覽器（localStorage），不會上傳。</div>
+    </div>
+  </section>
+
+  <!-- 重點 -->
+  <section id="v-notes" class="hide"></section>
+
+  <!-- 練習 -->
+  <section id="v-practice" class="hide">
+    <div id="pSetup">
+      <div class="card">
+        <h2>選 Part（可多選）</h2>
+        <div class="chips" id="pParts"></div>
+      </div>
+      <div class="card">
+        <h2>出題順序</h2>
+        <div class="chips" id="pOrder"></div>
+        <h2 style="margin-top:14px">聽力輔助</h2>
+        <div class="chips" id="pPeek"></div>
+        <div class="muted" style="margin-top:6px">Part 1、2 的選項正式考試不印在題本上，所以作答時只顯示字母；打開「先看 script」可以在作答前就看到官方 script。</div>
+        <div style="margin-top:14px"><button class="btn wide" id="pStart">開始練習 ▶</button></div>
+        <div class="muted" id="pCount" style="margin-top:6px"></div>
+      </div>
+    </div>
+    <div id="pRun" class="hide"><button class="btn ghost" id="pBack" style="margin-bottom:6px">← 回設定</button><div id="pHost"></div></div>
+  </section>
+
+  <!-- 不熟 -->
+  <section id="v-weak" class="hide"><h2 id="wHead" style="font-size:19px;margin:6px 0 0"></h2><div id="wRun"></div></section>
+
+  <!-- 模擬考 -->
+  <section id="v-exam" class="hide">
+    <div id="eSetup">
+      <div class="card">
+        <h2>模擬考範圍</h2>
+        <div class="row" style="margin-bottom:8px">
+          <button class="chip" id="eListen">🎧 聽力（Part 1–4）</button>
+          <button class="chip" id="eRead">📄 閱讀（Part 5–7）</button>
+          <button class="chip" id="eAll">全部</button>
+        </div>
+        <div class="chips" id="eParts"></div>
+        <h2 style="margin-top:14px">聽力輔助</h2>
+        <div class="chips" id="ePeek"></div>
+      </div>
+      <div class="card">
+        <button class="btn wide" id="eStart">開始考試 📝</button>
+        <div class="muted" style="margin-top:6px">全部作答後再交卷，交卷後一起看對錯和解析，答錯（含未作答）的題目會放進「不熟」。<b>成績只是官方範例題的答對題數，不是多益分數，也不會換算成 990 分制。</b></div>
+        <div class="muted" id="eCount" style="margin-top:6px"></div>
+      </div>
+      <div class="card" id="eHist"></div>
+    </div>
+    <div id="eRun" class="hide"></div>
+  </section>
+
+  <footer>
+    <h2>出處清單</h2>
+    <ul>
+      <li>S1　ETS《TOEIC Listening and Reading Sample Tests》（Form ST-05）：題本、聽力 script、官方答案。<br><a href="https://www.ets.org/pdfs/toeic/toeic-listening-reading-sample-test.pdf" target="_blank" rel="noopener noreferrer">https://www.ets.org/pdfs/toeic/toeic-listening-reading-sample-test.pdf</a></li>
+      <li>S2　ETS 準備資料頁。<br><a href="https://www.ets.org/toeic/test-takers/prepare.html" target="_blank" rel="noopener noreferrer">https://www.ets.org/toeic/test-takers/prepare.html</a></li>
+      <li>S3　台灣區官方（忠欣）TOEIC® Listening and Reading 題型範例（附官方音檔與題目圖）。<br><a href="https://www.toeic.com.tw/sample-test/toeic-listening-reading/sample01.html" target="_blank" rel="noopener noreferrer">https://www.toeic.com.tw/sample-test/toeic-listening-reading/sample01.html</a>（Part 1；Part 2–6 為 sample02–sample06，Part 7 為 sample07_01–sample07_04）</li>
+      <li>S4　台灣區官方「測驗內容」（題數、時間、計分不倒扣）。<br><a href="https://www.toeic.com.tw/toeic/listening-reading/about/content/" target="_blank" rel="noopener noreferrer">https://www.toeic.com.tw/toeic/listening-reading/about/content/</a></li>
+      <li>S5　ETS Global《Examinee Handbook – TOEIC Tests》（Preparing／Tips）。<br><a href="https://www.eu.ets.org/content/dam/ets-org/eu/pdfs/toeic/toeic-4-skills-tests-examinee-handbook.pdf" target="_blank" rel="noopener noreferrer">https://www.eu.ets.org/content/dam/ets-org/eu/pdfs/toeic/toeic-4-skills-tests-examinee-handbook.pdf</a></li>
+      <li>S6　日本 IIBC 官方範例題（同一份範例題，備援音檔）。<br><a href="https://www.iibc-global.org/toeic/test/lr/about/format/sample01.html" target="_blank" rel="noopener noreferrer">https://www.iibc-global.org/toeic/test/lr/about/format/sample01.html</a>（sample01 … sample07_04）</li>
+    </ul>
+    <h2>著作權聲明</h2>
+    <p>題目、聽力音檔、圖片與 script 的著作權屬 ETS（Educational Testing Service）。COPYRIGHT © 2016 BY EDUCATIONAL TESTING SERVICE. ALL RIGHTS RESERVED. ETS, THE ETS LOGO, AND TOEIC ARE REGISTERED TRADEMARKS OF EDUCATIONAL TESTING SERVICE.</p>
+    <p>本頁僅供個人學習使用，不是 ETS 或 TOEIC 官方網頁。音檔與圖片直接連結到官方網站，未複製到本站。中文翻譯、解析、重點單字、作答技巧整理（標示「本頁整理」者）是本頁自行整理，不是官方內容；英文題目、選項、script 與文章照官方範例題收錄，正確答案依官方答案。</p>
+  </footer>
+</div>
+
+<nav class="tabs">
+  <button data-v="home" class="on"><span class="i">🏠</span>首頁</button>
+  <button data-v="notes"><span class="i">📖</span>重點</button>
+  <button data-v="practice"><span class="i">✏️</span>練習</button>
+  <button data-v="weak"><span class="i">🔁</span>不熟<span id="weakBadge"></span></button>
+  <button data-v="exam"><span class="i">📝</span>模擬考</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script id="qdata" type="application/json">{"parts":{"1":{"name":"照片描述","en":"Photographs","count":6,"audio":"Part1Direction.mp3","page":"sample01","dir":"Directions: For each question in this part, you will hear four statements about a picture in your test book. When you hear the statements, you must select the one statement that best describes what you see in the picture. Then find the number of the question on your answer sheet and mark your answer. The statements will not be printed in your test book and will be spoken only one time.","dirzh":"每題會看到題本上的一張照片，聽四句關於照片的敘述，選出最能描述照片的那一句。敘述不會印在題本上，只播一次。","tips":[["四句敘述（statements）不會印在題本上，只播放一次。","S1"],["要選出「最能描述照片內容」的那一句。","S1"],["範例題兩題的四句敘述，差別都在「動作＋物品」（例如 shoveling some soil／moving a wheelbarrow）。聽之前先看照片：人在做什麼？有哪些東西？","本頁整理"],["範例 Q1 的錯誤選項也提到照片裡真的有的東西（wheelbarrow），但動作不符；所以動詞和名詞都要聽。","本頁整理"]]},"2":{"name":"應答問題","en":"Question-Response","count":25,"audio":"Part2Direction.mp3","page":"sample02","dir":"Directions: You will hear a question or statement and three responses spoken in English. They will not be printed in your test book and will be spoken only one time. Select the best response to the question or statement and mark the letter (A), (B), or (C) on your answer sheet.","dirzh":"聽一個問句或敘述，加上三個回應（只有 A、B、C 三個選項），選出最適當的回應。回應不印在題本上，只播一次。","tips":[["只有 (A)(B)(C) 三個選項，選項不印在題本上，只播一次。","S1"],["先抓問句的疑問詞或重點：Q7 的 Where 要回答地點；Q8 的 How well 要回答程度或評價。","本頁整理"],["範例題中，含有和題目相同或相近字詞的選項都不是答案（Q7 的 fax、Q9 的 meet、Q10 的 tired）。","本頁整理"],["答案不一定直接回答 Yes／No：Q9 用反問 “would you like a ride?”，Q10 用 “Right, …” 附和。","本頁整理"]]},"3":{"name":"簡短對話","en":"Conversations","count":39,"audio":"Part3Direction.mp3","page":"sample03","dir":"Directions: You will hear some conversations between two or more people. You will be asked to answer three questions about what the speakers say in each conversation. Select the best response to each question and mark the letter (A), (B), (C), or (D) on your answer sheet. The conversations will not be printed in your test book and will be spoken only one time.","dirzh":"聽兩人以上的對話，每段對話回答三題。對話不印在題本上，只播一次；題目與選項則印在題本上。","tips":[["題目與選項印在題本上，對話本身不印、只播一次。","S1"],["每段對話 3 題（共 13 段，39 題）。","S4"],["因為題目印在題本上，可以趁播放前先瀏覽題目與選項，知道要聽什麼。","本頁整理"],["範例題的三題，順序和對話內容出現的順序相同（Q32→33→34、Q35→36→37、Q41→42→43）。","本頁整理"],["範例中有三種變化：看圖表題（Q43 “Look at the graphic.”，要把聽到的條件對照圖表）、說話意圖題（Q39 “Why does the woman say, “I can’t believe it”?”，要看上下文）、推論題（Q40 “What do the men imply…”）。","本頁整理"]]},"4":{"name":"簡短獨白","en":"Talks","count":30,"audio":"Part4Direction.mp3","page":"sample04","dir":"Directions: You will hear some talks given by a single speaker. You will be asked to answer three questions about what the speaker says in each talk. Select the best response to each question and mark the letter (A), (B), (C), or (D) on your answer sheet. The talks will not be printed in your test book and will be spoken only one time.","dirzh":"聽一個人說的獨白，每段回答三題。獨白不印在題本上，只播一次；題目與選項印在題本上。","tips":[["題目與選項印在題本上，獨白本身不印、只播一次。","S1"],["每段獨白 3 題（共 10 段，30 題）。","S4"],["範例題的獨白有四種：電話留言（telephone message）、talk、會議節錄（excerpt from a meeting）、talk and program。","本頁整理"],["和 Part 3 一樣：先瀏覽題目；範例中也有說話意圖題（Q78 “Here’s the thing”）和看圖表題（Q82）。","本頁整理"]]},"5":{"name":"句子填空","en":"Incomplete Sentences","count":30,"audio":null,"page":"sample05","dir":"Directions: A word or phrase is missing in each of the sentences below. Four answer choices are given below each sentence. Select the best answer to complete the sentence. Then mark the letter (A), (B), (C), or (D) on your answer sheet.","dirzh":"每個句子缺一個字或片語，從四個選項選出最適合的答案。","tips":[["每題一個句子、缺一個字或片語，四選一。","S1"],["先看四個選項：如果是同一個字的不同詞性（Q101 complicated／Q103 regularly），就看空格在句中要當什麼詞；如果是意思不同的字（Q102 since、Q105 synthetic），就看語意與用法。","本頁整理"],["Do not spend too much time on any one question.（不要在任何一題花太多時間。）","S5"]]},"6":{"name":"段落填空","en":"Text Completion","count":16,"audio":null,"page":"sample06","dir":"Directions: Read the texts that follow. A word, phrase, or sentence is missing in parts of each text. Four answer choices for each question are given below the text. Select the best answer to complete the text. Then mark the letter (A), (B), (C), or (D) on your answer sheet.","dirzh":"閱讀文章，文中有些地方缺一個字、片語或一個句子，從四個選項選出最適合的答案。","tips":[["缺的可能是字、片語或整個句子；每篇文章 4 題（共 4 篇，16 題）。","S1"],["範例的 131–134 四題分別是：詞性（131）、字詞搭配（132）、連接副詞（133）、整句插入（134）。要連前後句、甚至整封信一起看。","本頁整理"],["If you do not know the answer to a question, come back to it later.（不知道答案的題目，可以晚點再回來做。）","S5"]]},"7":{"name":"閱讀理解","en":"Reading Comprehension","count":54,"audio":null,"page":"sample07_01","dir":"Directions: In this part you will read a selection of texts, such as magazine and newspaper articles, e-mails, and instant messages. Each text or set of texts is followed by several questions. Select the best answer for each question and mark the letter (A), (B), (C), or (D) on your answer sheet.","dirzh":"閱讀各種文章（如雜誌、報紙文章、電子郵件、即時訊息），每篇或每組文章後面有幾題，選出最佳答案。","tips":[["單篇閱讀 29 題、多篇閱讀 25 題，共 54 題。","S4"],["範例涵蓋：廣告、新聞文章、簡訊對話、公告、廣告＋電子郵件、廣告＋購物車＋電子郵件。","本頁整理"],["範例題型：細節題（Q150）、推論題（Q147 “What is suggested…”）、NOT 題（Q162、Q179）、同義字題（Q196）、句子插入題（Q164）、說話意圖題（Q153）、跨文件整合題（Q198、Q199）。","本頁整理"],["Pay close attention to the timer during the Reading section… pace yourself.（閱讀測驗要注意計時、自己控制速度。）","S5"]]}},"groups":[{"id":"p1-1","part":1,"title":"第 1 題 · 照片描述","audio":"Part1No1.mp3","img":"part1-no01.jpg","imgalt":"官方 Part 1 第 1 題照片：一名男子拿著鏟子，把土石鏟進一台手推車","s3":"sample01","pdfpg":"題本第 3 頁","imgs":[["part1-no01.jpg","官方照片"]],"script":"<p><b>(N)<\/b> Look at the picture marked number 1 in your test book.<\/p><p><b>(W-Am)<\/b> (A) He’s shoveling some soil.<br>(B) He’s moving a wheelbarrow.<br>(C) He’s cutting some grass.<br>(D) He’s planting a tree.<\/p>","zh":""},{"id":"p1-2","part":1,"title":"第 2 題 · 照片描述","audio":"Part1No2.mp3","img":"part1-no02.jpg","imgalt":"官方 Part 1 第 2 題照片：一名女子蹲在電視櫃旁，把電源線插頭插進延長線插座","s3":"sample01","pdfpg":"題本第 3 頁","imgs":[["part1-no02.jpg","官方照片"]],"script":"<p><b>(N)<\/b> Look at the picture marked number 2 in your test book.<\/p><p><b>(M-Au)<\/b> (A) A woman is putting on a pair of shoes.<br>(B) A woman is dusting a television screen.<br>(C) A woman is watching television.<br>(D) A woman is plugging a power cord into an outlet.<\/p>","zh":""},{"id":"p2-7","part":2,"title":"第 7 題 · 應答問題","audio":"Part2No7.mp3","s3":"sample02","pdfpg":"題本第 4 頁","imgs":[],"script":"<p><b>(W-Br)<\/b> Where’s the new fax machine?<\/p><p><b>(M-Cn)<\/b> (A) Next to the water fountain.<br>(B) I’ll send a fax tomorrow.<br>(C) By Wednesday.<\/p>","zh":""},{"id":"p2-8","part":2,"title":"第 8 題 · 應答問題","audio":"Part2No8.mp3","s3":"sample02","pdfpg":"題本第 4 頁","imgs":[],"script":"<p><b>(W-Br)<\/b> How well does Thomas play the violin?<\/p><p><b>(M-Cn)<\/b> (A) Sure, I really like it.<br>(B) Oh, he’s a professional.<br>(C) I’ll turn down the volume.<\/p>","zh":""},{"id":"p2-9","part":2,"title":"第 9 題 · 應答問題","audio":"Part2No9.mp3","s3":"sample02","pdfpg":"題本第 4 頁","imgs":[],"script":"<p><b>(W-Am)<\/b> Martin, are you driving to the client meeting?<\/p><p><b>(M-Au)<\/b> (A) Oh, would you like a ride?<br>(B) Nice to meet you, too.<br>(C) I thought it went well!<\/p>","zh":""},{"id":"p2-10","part":2,"title":"第 10 題 · 應答問題","audio":"Part2No10.mp3","s3":"sample02","pdfpg":"題本第 4 頁","imgs":[],"script":"<p><b>(M-Cn)<\/b> Mariko announced that she’s retiring in April.<\/p><p><b>(W-Am)<\/b> (A) How many did you count?<br>(B) I’m not tired at all.<br>(C) Right, she’s been here twenty-five years.<\/p>","zh":""},{"id":"p3-32","part":3,"title":"Questions 32–34 · 對話","audio":"Part3No32_34.mp3","s3":"sample03","pdfpg":"題本第 5 頁","imgs":[],"script":"<p><b>(W-Am)<\/b> Hello. I’m calling about a coffee machine I purchased from your Web site. It stopped working even though I haven’t had it for very long. I expected it to last much longer than this.<\/p><p><b>(M-Au)<\/b> Oh, I’m sorry to hear that. Our warranty covers products for up to a year. Do you know when you bought it?<\/p><p><b>(W-Am)<\/b> I’ve had it for a little over a year, so the warranty has probably just expired. This is so disappointing.<\/p><p><b>(M-Au)<\/b> Well, I’ll tell you what we can do. Although we can’t replace it, since you’re a valued customer I can offer you a coupon for forty percent off your next purchase.<\/p>","zh":"大意（本頁整理）：客人打電話說她在網站買的咖啡機壞了；店員問購買日期，說明保固期一年，因保固已過、無法更換，所以提供下次購物四折的優惠券。"},{"id":"p3-35","part":3,"title":"Questions 35–37 · 對話","audio":"Part3No35_37.mp3","s3":"sample03","pdfpg":"題本第 5 頁","imgs":[],"script":"<p><b>(M-Au)<\/b> Oh, hi Yolanda—I’m surprised to see you at the front desk this late. Don’t you usually work at the hotel in the morning?<\/p><p><b>(W-Am)<\/b> Actually, I’m going to be working the evening shift for a while; I’m covering for a front-desk supervisor who was just promoted, but only until the hotel hires a permanent replacement.<\/p><p><b>(M-Au)<\/b> Oh, so there’s a front-desk supervisor position open? I’ve been looking for a chance to take on a managerial role. Are they still accepting applications?<\/p><p><b>(W-Am)<\/b> Yes, and if you don’t mind working evening hours, I think you have a good chance at the job. I’d contact the manager right now, though—she’s starting interviews this week.<\/p>","zh":"大意（本頁整理）：兩位飯店員工聊天，女士暫時代班晚班；男士得知櫃檯主管有缺，詢問是否還在收申請，女士建議他馬上聯絡經理。"},{"id":"p3-38","part":3,"title":"Questions 38–40 · 三人對話","audio":"Part3No38_40.mp3","s3":"sample03","pdfpg":"題本第 6 頁","imgs":[],"script":"<p><b>(M-Au)<\/b> Have you two taken a look at the progress they’ve made upstairs on the office expansion? It looks great!<\/p><p><b>(W-Am)<\/b> I know! <mark>I can’t believe it!<\/mark> And the offices up there have amazing views of the city.<\/p><p><b>(M-Cn)<\/b> I wonder which division will move up there when it’s finished.<\/p><p><b>(W-Am)<\/b> I heard it’s the research department.<\/p><p><b>(M-Au)<\/b> Ah, because they have the most people.<\/p><p><b>(W-Am)<\/b> Probably. I’d love to have an office on that floor, though.<\/p><p><b>(M-Cn)<\/b> Yeah. Well, the company must be making good money if they’re adding that space!<\/p><p><b>(M-Au)<\/b> I think you’re right, there!<\/p>","zh":"大意（本頁整理）：三位同事在聊樓上辦公室擴建的進度，猜哪個部門會搬上去，並說公司一定賺了不少錢才會增加空間。"},{"id":"p3-41","part":3,"title":"Questions 41–43 · 對話與圖表","audio":"Part3No41_43.mp3","s3":"sample03","pdfpg":"題本第 6 頁","imgs":[["no41-43.png","Q43 官方圖表"]],"script":"<p><b>(W-Br)<\/b> Larry, we have a new graphic designer starting next month and we’ll need to set her up with a laptop and extra monitor. Can you place orders for those?<\/p><p><b>(M-Cn)<\/b> Sure. You know our vendor has raised their prices, right?<\/p><p><b>(W-Br)<\/b> Really?<\/p><p><b>(M-Cn)<\/b> Yes. I just looked at the catalog a few minutes ago, and their current models are more expensive.<\/p><p><b>(W-Br)<\/b> Right. Well, our budget per work area is $1,000 maximum. So let’s order the system with the largest screen that falls within that price.<\/p><p><b>(M-Cn)<\/b> OK. I’ll take a look at the prices again and place the order.<\/p>","zh":"大意（本頁整理）：女士請同事訂新設計師的筆電和螢幕；同事說供應商漲價了；女士說每個工作區預算最多 $1,000，要訂在這個價格內螢幕最大的機型。"},{"id":"p4-71","part":4,"title":"Questions 71–73 · 電話留言","audio":"Part4No71_73.mp3","s3":"sample04","pdfpg":"題本第 7 頁","imgs":[],"script":"<p><b>(M-Cn)<\/b> Hello Mr. Lee, this is Thomas from BKS Auto Shop calling with some information about your car repair. I know we told you that it would take until next week to get the part we ordered, but we got the part early, and I was able to finish the repair. We’re going to be closing for the day in a few minutes, but you’re welcome to come get your car anytime tomorrow. If you need a ride to the shop tomorrow, let me know, and I can arrange one for you.<\/p>","zh":"大意（本頁整理）：修車廠留言給 Lee 先生，零件提早到、車已修好，明天任何時間都可來取車，需要接送可以安排。"},{"id":"p4-74","part":4,"title":"Questions 74–76 · 談話","audio":"Part4No74_76.mp3","s3":"sample04","pdfpg":"題本第 7 頁","imgs":[],"script":"<p><b>(W-Am)<\/b> OK, before you start serving food, I want to let you know that the restaurant is a bit understaffed tonight. Tamara called me this afternoon to let me know that she has a cold. So I’m asking each of you to be in charge of one extra table tonight. Please also remember to tell each table of guests about our new menu special—it’s a rice dish with assorted grilled vegetables. I think it’ll be very popular because many of our customers have been asking for more vegetarian options. That’s all for tonight.<\/p>","zh":"大意（本頁整理）：餐廳主管開工前交代：今晚人手不足（Tamara 感冒），每人多負責一桌，並記得向客人介紹新的主廚特餐。"},{"id":"p4-77","part":4,"title":"Questions 77–79 · 會議節錄","audio":"Part4No77_79.mp3","s3":"sample04","pdfpg":"題本第 8 頁","imgs":[],"script":"<p><b>(M-Au)<\/b> So I called this meeting to discuss our contract with Torland Advertising and to decide whether we should … ahm … should continue to use them to develop our radio advertising materials. I had a discussion with their people yesterday and I have to say, I’m a little concerned. They seem much more focused on cutting their costs than they are on providing good quality advertising for us. <mark>Here’s the thing.<\/mark> If we decide to end this business relationship, we’ll need to pay them for anything they’ve already developed. Please take a minute to look at this contract with me. You’ll see that’s part of the agreement we made.<\/p>","zh":"大意（本頁整理）：主管召開會議，討論是否繼續和 Torland 廣告公司合作；他擔心對方只顧降低成本，並提醒若終止合約，仍須支付已開發的部分，請大家看合約。"},{"id":"p4-80","part":4,"title":"Questions 80–82 · 談話與節目表","audio":"Part4No80_82.mp3","s3":"sample04","pdfpg":"題本第 8 頁","imgs":[["no80-82.png","Q82 官方節目表"]],"script":"<p><b>(W-Br)<\/b> We’re happy to see you all at this seminar this afternoon—we have a lot of useful information to cover. But before we start, a few administrative details. There will be one break, half way through the afternoon. You can leave your laptops here if you leave the room—there will always be someone in here—but do keep your money and phones or … ah … other small electronic devices with you. Don’t leave them at the tables. And please note that there’s an error in your printed program: there will be a change—a switch—in times for the last two presenters. Ms. Ohta has to leave a little early today.<\/p>","zh":"大意（本頁整理）：研討會開始前的行政說明：中場休息一次，筆電可留下、但錢和手機等小型電子裝置要隨身帶；印好的節目表有誤，最後兩位講者的時間要對調。"},{"id":"p5-101","part":5,"title":"第 101 題 · 句子填空","s3":"sample05","pdfpg":"題本第 10 頁","imgs":[],"script":"","zh":""},{"id":"p5-102","part":5,"title":"第 102 題 · 句子填空","s3":"sample05","pdfpg":"題本第 10 頁","imgs":[],"script":"","zh":""},{"id":"p5-103","part":5,"title":"第 103 題 · 句子填空","s3":"sample05","pdfpg":"題本第 10 頁","imgs":[],"script":"","zh":""},{"id":"p5-104","part":5,"title":"第 104 題 · 句子填空","s3":"sample05","pdfpg":"題本第 10 頁","imgs":[],"script":"","zh":""},{"id":"p5-105","part":5,"title":"第 105 題 · 句子填空","s3":"sample05","pdfpg":"題本第 10 頁","imgs":[],"script":"","zh":""},{"id":"p6-131","part":6,"title":"Questions 131–134 · 電子郵件","s3":"sample06","pdfpg":"題本第 11 頁","imgs":[["no131-134.png","看官方原圖"]],"script":"","html":"<div class='mail'><div><b>To:<\/b> Project Leads<\/div><div><b>From:<\/b> James Pak<\/div><div><b>Subject:<\/b> Training Courses<\/div><\/div><p>To all Pak Designs project leaders:<\/p><p>In the coming weeks, we will be organizing several training sessions for <span class='blank'>------- [131]<\/span> employees. At Pak Designs, we believe that with the proper help and support from our senior project leaders, less experienced staff can quickly <span class='blank'>------- [132]<\/span> a deep understanding of the design process. <span class='blank'>------- [133]<\/span>, they can improve their ability to communicate effectively across divisions. When employees at all experience levels interact, every employee’s competency level rises and the business overall benefits. For that reason, we are urging experienced project leaders to attend each one of the interactive seminars that will be held throughout the coming month. <span class='blank'>------- [134]<\/span>.<\/p><p>Thank you for your support.<\/p><p>James Pak<br>Pak Designs<\/p>","zh":"大意（本頁整理）：James Pak 寫信給專案負責人，說明即將舉辦訓練課程，希望資深的專案負責人參加每一場互動式研討會，帶領經驗較少的同事。"},{"id":"p7-147","part":7,"title":"Questions 147–148 · 廣告","s3":"sample07_01","pdfpg":"題本第 12 頁","imgs":[["no147-148.png","看官方原圖"]],"script":"","html":"<div class='note'><p><b>Used Car For Sale.<\/b> Six-year-old Carlisle Custom. Only one owner. Low mileage. Car used to commute short distances to town. Brakes and tires replaced six months ago. Struts replaced two weeks ago. Air conditioning works well, but heater takes a while to warm up. Brand new spare tire included. Priced to sell. Owner going overseas at the end of this month and must sell the car. Call Firoozeh Ghorbani at (848) 555-0132.<\/p><\/div>","zh":"大意（本頁整理）：二手車出售廣告，六年車齡、只有一位車主、里程低，車主月底要出國所以急售。"},{"id":"p7-149","part":7,"title":"Questions 149–151 · 新聞文章","s3":"sample07_01","pdfpg":"題本第 13 頁","imgs":[],"script":"","html":"<p>On Monday, Salinas Products, a large food distributor based in Mexico City, announced its plans to acquire the Pablo’s restaurant chain. Pablo Benavidez, the chain’s owner, had been considering holding an auction for ownership of the chain. He ultimately made the decision to sell to Salinas without seeking other offers. According to inside sources, Salinas has agreed to keep the restaurant’s name as part of the deal. Mr. Benavidez started the business 40 years ago right after finishing school. He opened a small food stand in his hometown of Cancún. Following that, he opened restaurants in Puerto Vallarta and Veracruz, and there are now over 50 Pablo’s restaurants nationwide.<\/p>","zh":"大意（本頁整理）：食品經銷商 Salinas 宣布要收購連鎖餐廳 Pablo’s；老闆 Benavidez 沒有拍賣，直接賣給 Salinas，餐廳名稱會保留。"},{"id":"p7-152","part":7,"title":"Questions 152–153 · 簡訊對話","s3":"sample07_01","pdfpg":"題本第 14 頁","imgs":[["no152-153.png","看官方原圖"]],"script":"","html":"<div class='chat'><div><b>SAM BACH<\/b> <span>11:59<\/span><br>My first flight was delayed, so I missed my connection in Beijing.<\/div><div><b>SAM BACH<\/b> <span>12:00<\/span><br>So now, I’m going to be on a flight arriving in Kansai at 18:00.<\/div><div><b>AKIRA OTANI<\/b> <span>12:05<\/span><br>OK. Same airline?<\/div><div><b>SAM BACH<\/b> <span>12:06<\/span><br>It’s still Fly Right Airlines. It will be later in the day but still in time for our client meeting.<\/div><div><b>AKIRA OTANI<\/b> <span>12:06<\/span><br>I’ll confirm the arrival time. Do you have any checked bags?<\/div><div><b>SAM BACH<\/b> <span>12:10<\/span><br>I do. Would you mind meeting me at the door after I go through customs?<\/div><div><b>AKIRA OTANI<\/b> <span>12:15<\/span><br>Sure thing. Parking spots can be hard to find, but now I’ll have extra time to drive around and look.<\/div><div><b>SAM BACH<\/b> <span>12:16<\/span><br>Yes, sorry about that. See you then!<\/div><\/div>","zh":"大意（本頁整理）：Sam Bach 班機延誤、改搭另一班飛往關西的航班；Akira Otani 答應在他過海關後到出口接他，並說會提早去繞著找停車位。"},{"id":"p7-161","part":7,"title":"Questions 161–164 · 公告","s3":"sample07_02","pdfpg":"題本第 15 頁","imgs":[["no161-164.png","看官方原圖"]],"script":"","html":"<div class='note'><p><b>Notice Board Space Available to Community Groups<\/b><\/p><p>Mooringtown Library is pleased to invite local community groups to use the free advertising space on its new notice board, located outside the front entrance of the library. Space on the board is available for up to four weeks at a time.<\/p><p>Notices must be approved in advance at the library’s front desk and must meet the following requirements. All content must be suitable for public display. The notice must be written or printed on standard-quality paper with dimensions of either 8.5 in x 11 in or 5.5 in x 8.5 in. The desired start and end date for display should be written in the front bottom right corner. — [1] —. Any notices that do not meet these requirements will not be considered and will be discarded. — [2] —.<\/p><p>— [3] —. Submissions are now being accepted at the Mooringtown Library front desk. Please have the actual notice, in the format in which you would like it to appear, with you when you arrive. Within one business day, you will receive a call confirming that your notice has been added to the board. — [4] —.<\/p><p>Mooringtown Library<br>www.mooringtownlib.co.au<\/p><\/div>","zh":"大意（本頁整理）：Mooringtown 圖書館邀請在地社區團體免費使用新的佈告欄，說明張貼規定與申請方式。"},{"id":"p7-176","part":7,"title":"Questions 176–180 · 廣告與電子郵件","s3":"sample07_03","pdfpg":"題本第 16–17 頁","imgs":[["no176-180_1.png","官方原圖（廣告）"],["no176-180_2.png","官方原圖（電子郵件）"]],"script":"","html":"<div class='note'><p class='muted'>【廣告】http://www.businessaudiopro.com<\/p><p><b>Business Audio Pro<\/b><\/p><p><b><i>Enhance Your Company’s Image with a Professionally Recorded Telephone Greeting<\/i><\/b><\/p><p>A professional, personalized voicemail message creates an excellent first impression. <b>Business Audio Pro<\/b> meets your specifications to record a customized telephone greeting within three business days!<\/p><p><b>Services We Offer:<\/b><\/p><ol><li><b>Professional Voice Talent for Voicemail Messages<\/b> – We have numerous male and female voice actors with a wide range of tones, accents, and dialects. Visit businessaudiopro.com to hear examples of what each actor sounds like and choose the one that best suits your needs.<\/li><li><b>On-Hold Messages<\/b> – We also create professional on-hold messages with pleasant music to enhance your customers’ experience.<\/li><li><b>Customized Script Writing<\/b> – Our experienced script writers can help you craft a personalized message that distinguishes you and your business.<\/li><li><b>Multilingual Voice Production<\/b> – For those with a multilingual customer base, we offer services in a wide range of languages.<\/li><\/ol><p>Send us an e-mail (inquiry@businessaudiopro.com) with your contact information and your specific needs. A representative will call you within 24 hours to discuss your project and provide a price estimate.<\/p><\/div><div class='mail'><div class='muted'>【電子郵件】<\/div><div><b>To:<\/b> inquiry@businessaudiopro.com<\/div><div><b>From:<\/b> j.annesly@anneslydata.com<\/div><div><b>Date:<\/b> June 25<\/div><div><b>Subject:<\/b> Request<\/div><\/div><p>I found your notice in the newspaper and wish to use your services for my data-processing and transcription business. I am looking specifically for a professionally recorded voicemail greeting intended for my clients, and I wonder if you would be available to write and record this for me, and how soon. Since I work with English- and Spanish-speaking clients, I would like the message to be recorded in both languages. Please reach out to me at my mobile phone between the hours of 10:00 A.M. and 5:00 P.M. I hope to hear from you soon.<\/p><p>Thank you,<\/p><p>Jody Annesly<br>Annesly Data<br>512-555-6879 (mobile)<br>342 Maymill Road, Fort Worth, TX 70609<\/p>","zh":"大意（本頁整理）：Business Audio Pro 的廣告介紹電話語音錄製服務；Annesly 女士寫信詢問能否為她的資料處理公司撰寫並錄製雙語語音信箱問候語。"},{"id":"p7-196","part":7,"title":"Questions 196–200 · 廣告、購物車與電子郵件","s3":"sample07_04","pdfpg":"題本第 18–19 頁","imgs":[["no196-200_1.png","官方原圖（廣告）"],["no196-200_2.png","官方原圖（購物車）"],["no196-200_3.png","官方原圖（電子郵件）"]],"script":"","html":"<div class='note'><p class='muted'>【廣告】<\/p><p><b>Sparky Paints, Inc.<\/b><\/p><p>Sparky Paints, Inc., makes it easy to select the right colors for your home. Browse through hundreds of colors on our Web site, www.sparkypaints.com. Select your top colors, and we’ll send free samples right to your door. Our color samples are three times larger than typical samples found in home-improvement stores and come with self-adhesive backing, allowing you to adhere them to your walls so you can easily see how colors will coordinate in your home. When you’re ready to begin painting, simply select your chosen colors online, and we’ll ship the paint of your choice to arrive at your home within 3-5 business days, or within 2 business days for an additional expedited shipping fee.<\/p><p>*Actual colors may differ slightly from what appears on your monitor. For this reason, we recommend ordering several samples in similar shades.<\/p><\/div><div class='note'><p class='muted'>【線上購物車】http://www.sparkypaints.com/shoppingcart<\/p><p><b>Sparky Paints, Inc.<\/b><\/p><p><b>Order Summary #3397<\/b>　<b>Customer:<\/b> Arun Phan<\/p><table><tr><th>Item<\/th><th>Size<\/th><th>Quantity<\/th><th>Price<\/th><\/tr><tr><td>Caspian Blue<br>SP 237<\/td><td>n/a<\/td><td>1<\/td><td>$0.00<\/td><\/tr><tr><td>Deep Sea Blue<br>SP 298<\/td><td>n/a<\/td><td>1<\/td><td>$0.00<\/td><\/tr><tr><td>Stormy Blue<br>SP 722<\/td><td>n/a<\/td><td>1<\/td><td>$0.00<\/td><\/tr><tr><td>Misty Gray<br>SP 944<\/td><td>Gallon<\/td><td>2<\/td><td>$50.00<\/td><\/tr><\/table><p>Tax (8 percent)　$4.00<br>Expedited shipping　$18.99<br><b>Total　$72.99<\/b><\/p><\/div><div class='mail'><div class='muted'>【電子郵件】<\/div><div><b>From:<\/b> Arun Phan &lt;arun.phan@tnet.com&gt;<\/div><div><b>To:<\/b> Customer Support &lt;support@sparkypaints.com&gt;<\/div><div><b>Date:<\/b> March 12<\/div><div><b>Subject:<\/b> Order #3397<\/div><\/div><p>Hello,<\/p><p>Thanks for sending my order #3397—it arrived this morning. Unfortunately, the paint was not the one I had asked for. I had selected color SP 944 but received SP 945 (Ocean Waves). They appear right next to each other on your Web site, so the two may have been confused at your end. Could you send me the correct paint, along with additional samples that are close in color to SP 722? That sample worked well in my house; the others looked too green on my walls.<\/p><p>Thank you,<\/p><p>Arun Phan<\/p>","zh":"大意（本頁整理）：Sparky Paints 廣告說明線上選色、免費樣品與配送時間；購物車是 Arun Phan 的訂單；他寫信說收到的顏色寄錯了，並想再要接近 SP 722 的樣品。"}],"questions":[{"n":1,"part":1,"g":"p1-1","q":"","qz":"","o":["He’s shoveling some soil.","He’s moving a wheelbarrow.","He’s cutting some grass.","He’s planting a tree."],"oz":["他正在鏟土。","他正在移動手推車。","他正在割草。","他正在種樹。"],"a":"A","why":"照片中的男子拿著鏟子，正把土石鏟進手推車，所以 (A) “He’s shoveling some soil.” 最能描述照片。(B) 照片裡有手推車，但他是在用鏟子鏟東西，不是在「移動（moving）」手推車；(C) 沒有在割草；(D) 沒有在種樹。","words":"shovel 用鏟子鏟；soil 泥土；wheelbarrow 手推車","src":"S1 題本第 3 頁（Q1）・S1 Script（Part 1）・S1 官方答案：Q1 = A","pg":"題本第 3 頁"},{"n":2,"part":1,"g":"p1-2","q":"","qz":"","o":["A woman is putting on a pair of shoes.","A woman is dusting a television screen.","A woman is watching television.","A woman is plugging a power cord into an outlet."],"oz":["一位女士正在穿鞋子。","一位女士正在擦電視螢幕上的灰塵。","一位女士正在看電視。","一位女士正在把電源線插進插座。"],"a":"D","why":"照片中的女子蹲在電視櫃旁，正把電源線的插頭插進插座，所以 (D) “plugging a power cord into an outlet” 正確。(A) 她沒有在穿鞋；(B) 她沒有在擦電視螢幕；(C) 照片裡有電視，但她沒有在看。","words":"plug 插（插頭）；power cord 電源線；outlet 插座；dust 撢灰塵","src":"S1 題本第 3 頁（Q2）・S1 Script（Part 1）・S1 官方答案：Q2 = D","pg":"題本第 3 頁"},{"n":7,"part":2,"g":"p2-7","q":"Mark your answer on your answer sheet.","qz":"新的傳真機在哪裡？","o":["Next to the water fountain.","I’ll send a fax tomorrow.","By Wednesday."],"oz":["在飲水機旁邊。","我明天會寄傳真。","星期三以前。"],"a":"A","why":"問句 “Where’s the new fax machine?” 問的是地點，(A) “Next to the water fountain.” 回答了位置。(B) 只是重複 fax，沒有說在哪裡；(C) “By Wednesday.” 是回答「什麼時候」，不是「哪裡」。","words":"fax machine 傳真機；water fountain 飲水機","src":"S1 題本第 4 頁・S1 Script（Part 2）・S1 官方答案：Q7 = A","pg":"題本第 4 頁"},{"n":8,"part":2,"g":"p2-8","q":"Mark your answer on your answer sheet.","qz":"Thomas 小提琴拉得多好？","o":["Sure, I really like it.","Oh, he’s a professional.","I’ll turn down the volume."],"oz":["當然，我真的很喜歡。","噢，他是專業的。","我會把音量調小。"],"a":"B","why":"“How well…” 問的是拉得好不好的程度，(B) “he’s a professional.” 說明他的水準。(A) “Sure” 不適合回答 How well 的問句；(C) 在談調小音量，和 Thomas 拉得多好無關。","words":"professional 專業人士；turn down 調小（音量）","src":"S1 題本第 4 頁・S1 Script（Part 2）・S1 官方答案：Q8 = B","pg":"題本第 4 頁"},{"n":9,"part":2,"g":"p2-9","q":"Mark your answer on your answer sheet.","qz":"Martin，你要開車去客戶會議嗎？","o":["Oh, would you like a ride?","Nice to meet you, too.","I thought it went well!"],"oz":["噢，你要搭便車嗎？","我也很高興認識你。","我覺得進行得很順利！"],"a":"A","why":"女士問 Martin 是不是開車去開會，(A) 用反問 “would you like a ride?” 回應（提出順路載她），是接得上話的回應。(B) 是初次見面時的客套話，和問句無關（只是出現類似的 meet）；(C) 說會議「已經進行過了」，與「你要不要開車去」不搭。","words":"client 客戶；ride 搭便車","src":"S1 題本第 4 頁・S1 Script（Part 2）・S1 官方答案：Q9 = A","pg":"題本第 4 頁"},{"n":10,"part":2,"g":"p2-10","q":"Mark your answer on your answer sheet.","qz":"Mariko 宣布她四月要退休了。","o":["How many did you count?","I’m not tired at all.","Right, she’s been here twenty-five years."],"oz":["你數了多少個？","我一點也不累。","對啊，她已經在這裡二十五年了。"],"a":"C","why":"這題是敘述句。(C) “Right, she’s been here twenty-five years.” 先附和 “Right”，再補充她在公司二十五年，內容銜接退休的話題。(A) 問「數了多少個」，與退休無關；(B) 說自己不累，只是用了聽起來像 retiring 的 tired，意思不相關。","words":"announce 宣布；retire 退休","src":"S1 題本第 4 頁・S1 Script（Part 2）・S1 官方答案：Q10 = C","pg":"題本第 4 頁"},{"n":32,"part":3,"g":"p3-32","q":"Why is the woman calling?","qz":"女士為什麼打電話？","o":["To cancel an order","To complain about a product","To redeem a gift card","To renew a warranty"],"oz":["取消訂單","抱怨產品","兌換禮物卡","延長保固"],"a":"B","why":"女士一開始就說 “I’m calling about a coffee machine I purchased from your Web site. It stopped working even though I haven’t had it for very long.”，是在反映產品壞了，所以選 (B)。(A) 沒提取消訂單；(C) 沒提禮物卡；(D) 她說保固 “has probably just expired”，並不是要續保。","words":"purchase 購買；warranty 保固","src":"S1 題本第 5 頁（Q32）・S1 Script（Questions 32 through 34）","pg":"題本第 5 頁"},{"n":33,"part":3,"g":"p3-32","q":"What does the man ask the woman about?","qz":"男士問女士什麼？","o":["A model name","A brand of coffee","A catalog number","A date of purchase"],"oz":["型號名稱","咖啡品牌","目錄編號","購買日期"],"a":"D","why":"男士說 “Do you know when you bought it?”，問的就是購買日期，所以選 (D)。其他三項在對話中都沒有被問到。","words":"expire 到期","src":"S1 題本第 5 頁（Q33）・S1 Script（Questions 32 through 34）","pg":"題本第 5 頁"},{"n":34,"part":3,"g":"p3-32","q":"What does the man offer to do?","qz":"男士提出要做什麼？","o":["Provide a discount","Send a free sample","Extend a warranty","Issue a refund"],"oz":["提供折扣","寄送免費樣品","延長保固","退款"],"a":"A","why":"男士最後說 “I can offer you a coupon for forty percent off your next purchase.”，也就是提供折扣，選 (A)。他說 “we can’t replace it”，保固也已過期，對話中沒有提到延長保固（C）、免費樣品（B）或退款（D）。","words":"coupon 優惠券；valued customer 重要客戶","src":"S1 題本第 5 頁（Q34）・S1 Script（Questions 32 through 34）","pg":"題本第 5 頁"},{"n":35,"part":3,"g":"p3-35","q":"Where do the speakers work?","qz":"說話者在哪裡工作？","o":["At a hotel","At a department store","At a restaurant","At a call center"],"oz":["飯店","百貨公司","餐廳","客服中心"],"a":"A","why":"男士說 “Don’t you usually work at the hotel in the morning?”，女士也說 “until the hotel hires a permanent replacement”，可知他們在飯店工作，選 (A)。","words":"front desk 櫃檯；shift 班","src":"S1 題本第 5 頁（Q35）・S1 Script（Questions 35 through 37）","pg":"題本第 5 頁"},{"n":36,"part":3,"g":"p3-35","q":"What does the man ask about?","qz":"男士問了什麼？","o":["How many people have applied for a promotion","If a manager is in the lobby","Whether a position is available","When new shifts will be assigned"],"oz":["有多少人申請升遷","經理是否在大廳","是否有職缺","何時分配新班表"],"a":"C","why":"男士說 “so there’s a front-desk supervisor position open?”，又問 “Are they still accepting applications?”，關心的是有沒有職缺可以申請，選 (C)。","words":"position 職位；managerial role 管理職","src":"S1 題本第 5 頁（Q36）・S1 Script（Questions 35 through 37）","pg":"題本第 5 頁"},{"n":37,"part":3,"g":"p3-35","q":"What does the woman say the man should be prepared to do?","qz":"女士說男士應該準備好做什麼？","o":["Handle customer complaints","Work within a budget","Get to know local clients","Work evening hours"],"oz":["處理客訴","在預算內工作","認識本地客戶","在晚上工作"],"a":"D","why":"女士說 “if you don’t mind working evening hours, I think you have a good chance at the job.”，所以要準備好上晚班，選 (D)。","words":"evening shift 晚班；interview 面試","src":"S1 題本第 5 頁（Q37）・S1 Script（Questions 35 through 37）","pg":"題本第 5 頁"},{"n":38,"part":3,"g":"p3-38","q":"What is the conversation mainly about?","qz":"這段對話主要在談什麼？","o":["An enlargement of office space","A move into a new market","An increase in staff numbers","A change in company leadership"],"oz":["辦公空間的擴大","進入新市場","員工人數增加","公司領導層更動"],"a":"A","why":"男士開頭就說 “the progress they’ve made upstairs on the office expansion”，之後也在討論哪個部門會搬上去，主題是辦公室擴建，選 (A)。","words":"expansion 擴建；division 部門","src":"S1 題本第 6 頁（Q38）・S1 Script（Questions 38 through 40）","pg":"題本第 6 頁"},{"n":39,"part":3,"g":"p3-38","q":"Why does the woman say, “I can’t believe it”?","qz":"女士為什麼說 “I can’t believe it”？","o":["She strongly disagrees.","She would like an explanation.","She feels disappointed.","She is happily surprised."],"oz":["她強烈不同意。","她想要解釋。","她覺得失望。","她又驚又喜。"],"a":"D","why":"男士才說 “It looks great!”，女士回 “I know! I can’t believe it! And the offices up there have amazing views of the city.”。她同意進度很棒、還稱讚景觀，所以這句是開心的驚訝，選 (D)。","words":"amazing 驚人的、很棒的","src":"S1 題本第 6 頁（Q39）・S1 Script（Questions 38 through 40）","pg":"題本第 6 頁"},{"n":40,"part":3,"g":"p3-38","q":"What do the men imply about the company?","qz":"兩位男士暗示公司怎麼樣？","o":["It was recently founded.","It is planning to adjust salaries.","It is in a good financial situation.","It has offices in other countries."],"oz":["公司剛成立。","公司打算調整薪資。","公司財務狀況良好。","公司在其他國家有辦公室。"],"a":"C","why":"男士說 “the company must be making good money if they’re adding that space!”，另一位回 “I think you’re right, there!”，表示公司賺錢、財務狀況好，選 (C)。","words":"imply 暗示","src":"S1 題本第 6 頁（Q40）・S1 Script（Questions 38 through 40）","pg":"題本第 6 頁"},{"n":41,"part":3,"g":"p3-41","q":"What does the woman ask the man to do?","qz":"女士請男士做什麼？","o":["Order some equipment","Find a new vendor","Repair a laptop","Contact a job candidate"],"oz":["訂購一些設備","找新的供應商","修理筆電","聯絡求職者"],"a":"A","why":"女士說 “we’ll need to set her up with a laptop and extra monitor. Can you place orders for those?”，請他下訂單買筆電和螢幕，選 (A)。她沒有要他換供應商（B）、修電腦（C）或聯絡應徵者（D）。","words":"place an order 下訂單；equipment 設備","src":"S1 題本第 6 頁（Q41）・S1 Script（Questions 41 through 43）","pg":"題本第 6 頁"},{"n":42,"part":3,"g":"p3-41","q":"What problem does the man mention?","qz":"男士提到什麼問題？","o":["A designer has left the company.","A supplier has increased its prices.","A computer model has been discontinued.","A departmental budget has been reduced."],"oz":["一位設計師離職了。","供應商調高了價格。","某款電腦已停產。","部門預算被削減了。"],"a":"B","why":"男士說 “You know our vendor has raised their prices, right?”，又說 “their current models are more expensive.”。vendor 就是供應商（supplier），所以選 (B)。","words":"vendor 供應商；raise prices 漲價","src":"S1 題本第 6 頁（Q42）・S1 Script（Questions 41 through 43）","pg":"題本第 6 頁"},{"n":43,"part":3,"g":"p3-41","q":"Look at the graphic. What size screen will the man order?","qz":"請看圖表。男士會訂多大的螢幕？","o":["11 inches","13 inches","15 inches","17 inches"],"oz":["11 吋","13 吋","15 吋","17 吋"],"a":"C","why":"女士說 “our budget per work area is $1,000 maximum. So let’s order the system with the largest screen that falls within that price.”。對照圖表：11 吋 $799、13 吋 $899、15 吋 $999、17 吋 $1,099。$1,000 以內最大的是 15 吋（$999），17 吋（$1,099）超過預算，所以選 (C)。","words":"maximum 最多；largest 最大的；within 在……範圍內","src":"S1 題本第 6 頁（Q43）・S1 Script（Questions 41 through 43）・S3 官方圖表 no41-43.png","pg":"題本第 6 頁","img":"no41-43.png","imgalt":"官方圖表：螢幕尺寸與系統價格。11 吋 $799、13 吋 $899、15 吋 $999、17 吋 $1,099"},{"n":71,"part":4,"g":"p4-71","q":"What does the speaker say about the repair?","qz":"說話者提到修車的什麼事？","o":["It is not required.","It has been finished early.","It will be inexpensive.","It is covered by a warranty."],"oz":["不需要修。","提早完成了。","費用不貴。","在保固範圍內。"],"a":"B","why":"說話者說 “we got the part early, and I was able to finish the repair.”。原本說要等到下週（“until next week”），現在提早修好，選 (B)。","words":"repair 修理；part 零件","src":"S1 題本第 7 頁（Q71）・S1 Script（Questions 71 through 73）","pg":"題本第 7 頁"},{"n":72,"part":4,"g":"p4-71","q":"When can the listener pick up his car?","qz":"聽者什麼時候可以來取車？","o":["Today","Tomorrow","Next week","In two weeks"],"oz":["今天","明天","下週","兩週後"],"a":"B","why":"說話者說 “We’re going to be closing for the day in a few minutes, but you’re welcome to come get your car anytime tomorrow.”。今天快打烊，歡迎明天任何時間來取，選 (B)。“next week” 是原本預計等零件的時間，不是取車時間。","words":"pick up 取走；anytime 任何時間","src":"S1 題本第 7 頁（Q72）・S1 Script（Questions 71 through 73）","pg":"題本第 7 頁"},{"n":73,"part":4,"g":"p4-71","q":"What does the speaker offer to do?","qz":"說話者提出要做什麼？","o":["Look for a used part","Refund the cost of a charge","Send an invoice","Arrange a ride"],"oz":["找二手零件","退還一筆費用","寄發帳單","安排接送"],"a":"D","why":"說話者說 “If you need a ride to the shop tomorrow, let me know, and I can arrange one for you.”，也就是安排交通接送，選 (D)。","words":"arrange 安排；invoice 帳單","src":"S1 題本第 7 頁（Q73）・S1 Script（Questions 71 through 73）","pg":"題本第 7 頁"},{"n":74,"part":4,"g":"p4-74","q":"What kind of business does the speaker work for?","qz":"說話者在什麼行業工作？","o":["A restaurant","A supermarket","A furniture store","A fitness center"],"oz":["餐廳","超市","家具店","健身中心"],"a":"A","why":"說話者說 “before you start serving food, … the restaurant is a bit understaffed tonight”，又提到 “each table of guests” 和 “new menu special”，可知是餐廳，選 (A)。","words":"serve 供餐；understaffed 人手不足","src":"S1 題本第 7 頁（Q74）・S1 Script（Questions 74 through 76）","pg":"題本第 7 頁"},{"n":75,"part":4,"g":"p4-74","q":"Why does the speaker assign extra work to the listeners?","qz":"說話者為什麼要聽者多做事？","o":["A deadline is approaching.","A staff member is unwell.","Many customers are expected.","Equipment needs to be unpacked."],"oz":["截止日快到了。","有一位員工不舒服。","預期會有很多客人。","設備需要拆箱。"],"a":"B","why":"說話者說 “Tamara called me this afternoon to let me know that she has a cold. So I’m asking each of you to be in charge of one extra table tonight.”。Tamara 感冒（unwell）無法上班，所以大家多負責一桌，選 (B)。","words":"have a cold 感冒；in charge of 負責","src":"S1 題本第 7 頁（Q75）・S1 Script（Questions 74 through 76）","pg":"題本第 7 頁"},{"n":76,"part":4,"g":"p4-74","q":"What does the speaker ask listeners to tell customers about?","qz":"說話者要聽者向客人介紹什麼？","o":["New business hours","Discount cards","A special dish","A holiday sale"],"oz":["新的營業時間","折扣卡","一道特別的菜","節日特賣"],"a":"C","why":"說話者說 “Please also remember to tell each table of guests about our new menu special—it’s a rice dish with assorted grilled vegetables.”。menu special 就是特餐，選 (C)。","words":"menu special 特餐；vegetarian 素食的","src":"S1 題本第 7 頁（Q76）・S1 Script（Questions 74 through 76）","pg":"題本第 7 頁"},{"n":77,"part":4,"g":"p4-77","q":"What bothers the man about Torland Advertising?","qz":"Torland 廣告公司的什麼讓男士困擾？","o":["Their failure to meet deadlines","Their problems with staffing","Their request to revise a contract","Their focus on cost cutting"],"oz":["他們無法如期完成","他們的人員問題","他們要求修改合約","他們專注於削減成本"],"a":"D","why":"男士說 “I have to say, I’m a little concerned. They seem much more focused on cutting their costs than they are on providing good quality advertising for us.”，困擾他的是對方一心降低成本，選 (D)。","words":"cut costs 削減成本；concerned 擔心的","src":"S1 題本第 8 頁（Q77）・S1 Script（Questions 77 through 79）","pg":"題本第 8 頁"},{"n":78,"part":4,"g":"p4-77","q":"What does the man mean when he says, “Here’s the thing”?","qz":"男士說 “Here’s the thing” 是什麼意思？","o":["He will demonstrate a product.","He has forgotten a word.","He has found what he was looking for.","He will introduce a point to consider."],"oz":["他要示範一項產品。","他忘了一個字。","他找到了在找的東西。","他要提出一個需要考慮的重點。"],"a":"D","why":"“Here’s the thing.” 後面接的是 “If we decide to end this business relationship, we’ll need to pay them for anything they’ve already developed.”，也就是接著說出一個決定時要考慮的事，所以選 (D)。前面雖然有 “ahm” 的停頓，但這句後面接的是完整的重點，不是忘字（B）。","words":"contract 合約；develop 開發","src":"S1 題本第 8 頁（Q78）・S1 Script（Questions 77 through 79）","pg":"題本第 8 頁"},{"n":79,"part":4,"g":"p4-77","q":"What are the listeners asked to look at?","qz":"聽者被要求看什麼？","o":["A design idea","A business contract","An advertisement","A budget"],"oz":["一個設計構想","一份商業合約","一則廣告","一份預算"],"a":"B","why":"男士說 “Please take a minute to look at this contract with me.”，請大家一起看這份合約，選 (B)。","words":"agreement 協議","src":"S1 題本第 8 頁（Q79）・S1 Script（Questions 77 through 79）","pg":"題本第 8 頁"},{"n":80,"part":4,"g":"p4-80","q":"Where most likely is the speaker?","qz":"說話者最可能在哪裡？","o":["At an award ceremony","At a musical performance","At a retirement celebration","At a training seminar"],"oz":["頒獎典禮","音樂表演","退休慶祝會","培訓研討會"],"a":"D","why":"說話者說 “We’re happy to see you all at this seminar this afternoon—we have a lot of useful information to cover.”，還提到 “printed program”、“presenters” 和 “laptops”，是在研討會場合，選 (D)。","words":"seminar 研討會；presenter 講者","src":"S1 題本第 8 頁（Q80）・S1 Script（Questions 80 through 82）","pg":"題本第 8 頁"},{"n":81,"part":4,"g":"p4-80","q":"What are listeners asked to do?","qz":"聽者被要求做什麼？","o":["Stay seated during the break","Carry their valuables with them","Return any borrowed equipment","Share printed programs with others"],"oz":["休息時間留在座位上","隨身攜帶貴重物品","歸還借用的設備","和別人共用印好的節目表"],"a":"B","why":"說話者說 “do keep your money and phones or … ah … other small electronic devices with you. Don’t leave them at the tables.”，要大家把錢和手機等隨身帶著，選 (B)。她說筆電（laptops）可以留在原地。","words":"valuables 貴重物品","src":"S1 題本第 8 頁（Q81）・S1 Script（Questions 80 through 82）","pg":"題本第 8 頁"},{"n":82,"part":4,"g":"p4-80","q":"Look at the graphic. Who will be the final presenter?","qz":"請看圖表。最後一位講者會是誰？","o":["Ms. Carbajal","Mr. Buteux","Mr. Chambers","Ms. Ohta"],"oz":["Carbajal 女士","Buteux 先生","Chambers 先生","Ohta 女士"],"a":"C","why":"節目表上最後兩位是 Mr. Chambers（3:00–3:50）和 Ms. Ohta（3:55–4:45）。說話者說 “there will be a change—a switch—in times for the last two presenters. Ms. Ohta has to leave a little early today.”，兩人時間對調後，Ms. Ohta 提早，最後一位變成 Mr. Chambers，選 (C)。","words":"switch 對調；final 最後的","src":"S1 題本第 8 頁（Q82）・S1 Script（Questions 80 through 82）・S3 官方圖表 no80-82.png","pg":"題本第 8 頁","img":"no80-82.png","imgalt":"官方節目表：Ms. Carbajal 1:00–1:50；Mr. Buteux 1:55–2:45；BREAK 2:45–3:00；Mr. Chambers 3:00–3:50；Ms. Ohta 3:55–4:45"},{"n":101,"part":5,"g":"p5-101","q":"Customer reviews indicate that many modern mobile devices are often unnecessarily ------- .","qz":"顧客評論指出，許多現代行動裝置常常不必要地複雜。","o":["complication","complicates","complicate","complicated"],"oz":["（名詞）複雜的狀況","（動詞第三人稱單數）使複雜","（動詞原形）使複雜","（形容詞）複雜的"],"a":"D","why":"空格在 “are often unnecessarily ------- ” 之後，副詞 unnecessarily 修飾空格，句型是「be 動詞＋形容詞」，要用形容詞 (D) complicated（複雜的）。(A) 是名詞；(B) complicates 是單數動詞，主詞 devices 是複數；(C) “are … complicate” 文法不通。","words":"device 裝置；unnecessarily 不必要地","src":"S1 題本第 10 頁（Q101）・S3 sample05","pg":"題本第 10 頁"},{"n":102,"part":5,"g":"p5-102","q":"Jamal Nawzad has received top performance reviews ------- he joined the sales department two years ago.","qz":"Jamal Nawzad 自從兩年前加入業務部以來，一直獲得最高的績效評價。","o":["despite","except","since","during"],"oz":["儘管","除了","自從","在……期間"],"a":"C","why":"主要子句用現在完成式 “has received”，後面接 “he joined … two years ago”（過去的起點），用 since（自從）表示「從那時到現在」，選 (C)。(A) despite、(D) during 後面要接名詞，不接完整子句；(B) except（除了）語意不通。","words":"performance review 績效評價；department 部門","src":"S1 題本第 10 頁（Q102）・S3 sample05","pg":"題本第 10 頁"},{"n":103,"part":5,"g":"p5-103","q":"Gyeon Corporation’s continuing education policy states that ------- learning new skills enhances creativity and focus.","qz":"Gyeon 公司的持續進修政策指出，定期學習新技能能提升創造力與專注力。","o":["regular","regularity","regulate","regularly"],"oz":["規律的","規律","規範","定期地"],"a":"D","why":"空格後面是動名詞 “learning new skills”（作主詞），要用副詞修飾它，所以選 (D) regularly（定期地）。(A) regular 是形容詞，(B) 是名詞，(C) 是動詞，都不能放在這裡修飾動名詞片語。","words":"enhance 提升；creativity 創造力","src":"S1 題本第 10 頁（Q103）・S3 sample05","pg":"題本第 10 頁"},{"n":104,"part":5,"g":"p5-104","q":"Among ------- recognized at the company awards ceremony were senior business analyst Natalie Obi and sales associate Peter Comeau.","qz":"在公司頒獎典禮上受到表揚的人當中，有資深商務分析師 Natalie Obi 和業務專員 Peter Comeau。","o":["who","whose","they","those"],"oz":["（關係代名詞）誰","（關係代名詞）……的","他們（主格）","那些人"],"a":"D","why":"“Among ------- recognized at the … ceremony” 要有一個名詞當 among 的受詞，再由 “recognized …” 修飾，意思是「在受到表揚的人當中」，所以用 (D) those（那些人）。(A) who、(B) whose 是關係詞，前面需要先行詞；(C) they 是主格，介系詞後面不能用。","words":"recognize 表揚、認可；senior 資深的","src":"S1 題本第 10 頁（Q104）・S3 sample05","pg":"題本第 10 頁"},{"n":105,"part":5,"g":"p5-105","q":"All clothing sold in Develyn’s Boutique is made from natural materials and contains no ------- dyes.","qz":"Develyn’s Boutique 販售的所有衣物都由天然材質製成，不含人工染料。","o":["immediate","synthetic","reasonable","assumed"],"oz":["立即的","人工合成的","合理的","假定的"],"a":"B","why":"前半句說 “made from natural materials”，後半句 “contains no ------- dyes” 要和 natural 形成對比，所以填 (B) synthetic（人工合成的）：不含人工染料。其他三個字（立即的、合理的、假定的）放在 dyes 前面語意都不通。","words":"natural 天然的；dye 染料","src":"S1 題本第 10 頁（Q105）・S3 sample05","pg":"題本第 10 頁"},{"n":131,"part":6,"g":"p6-131","q":"文中空格 ------- [131]（選出最適合的答案）","qz":"訓練課程是為了「（有興趣的）員工」舉辦。","o":["interest","interests","interested","interesting"],"oz":["興趣（名詞）","興趣（複數名詞）","感興趣的","有趣的"],"a":"C","why":"空格在名詞 employees 前面，要用形容詞。interested 是「（人）感到有興趣的」，“interested employees” 是「有興趣的員工」，符合語意，選 (C)。(D) interesting 是「（事物）有趣的」，會變成「員工很有趣」；(A)(B) 是名詞，放在 for 之後不通。","words":"session 場次；interested 感興趣的","src":"S1 題本第 11 頁（Q131）・S3 sample06","pg":"題本第 11 頁"},{"n":132,"part":6,"g":"p6-131","q":"文中空格 ------- [132]（選出最適合的答案）","qz":"經驗較少的員工可以很快「培養出」對設計流程的深入了解。","o":["develop","raise","open","complete"],"oz":["培養、發展","提高","打開","完成"],"a":"A","why":"空格後面是 “a deep understanding”，要找適合搭配的動詞。develop an understanding（培養出了解）是自然的搭配，選 (A)。raise／open／complete 都不適合接 a deep understanding。（此為本頁整理的字詞搭配說明。）","words":"understanding 了解；less experienced 經驗較少的","src":"S1 題本第 11 頁（Q132）・S3 sample06","pg":"題本第 11 頁"},{"n":133,"part":6,"g":"p6-131","q":"文中空格 ------- [133]（選出最適合的答案）","qz":"「同時」，他們也能提升跨部門有效溝通的能力。","o":["After all","For","Even so","At the same time"],"oz":["畢竟","（介系詞）為了","即使如此","同時"],"a":"D","why":"前一句說員工能培養對設計流程的了解，這句說他們「也」能提升跨部門溝通能力，是在補充另一個好處，用 (D) At the same time（同時）銜接。(A) After all（畢竟）用來補充理由；(C) Even so（即使如此）表示轉折；(B) For 不能這樣單獨放在句首。","words":"communicate 溝通；division 部門","src":"S1 題本第 11 頁（Q133）・S3 sample06","pg":"題本第 11 頁"},{"n":134,"part":6,"g":"p6-131","q":"文中空格 ------- [134]（選出最適合的答案）","qz":"（請選出放在信末最適合的句子）","o":["Let me explain our plans for on-site staff training.","We hope that you will strongly consider joining us.","Today’s training session will be postponed until Monday.","This is the first in a series of such lectures."],"oz":["讓我說明我們現場員工訓練的計畫。","我們希望您會認真考慮加入我們。","今天的訓練課程將延到星期一。","這是系列講座的第一場。"],"a":"B","why":"前一句是 “we are urging experienced project leaders to attend each one of the interactive seminars”，希望資深負責人來參加，接著 (B) “We hope that you will strongly consider joining us.” 語氣呼應。(A) 信中沒有要接著說明現場訓練計畫；(C) 信中講的是「未來幾週」的課程，不是今天；(D) 研討會還在籌備，尚未開始，不會是「第一場」。","words":"urge 力勸；postpone 延期","src":"S1 題本第 11 頁（Q134）・S3 sample06","pg":"題本第 11 頁"},{"n":147,"part":7,"g":"p7-147","q":"What is suggested about the car?","qz":"文中暗示這輛車怎麼樣？","o":["It was recently repaired.","It has had more than one owner.","It is very fuel efficient.","It has been on sale for six months."],"oz":["最近修理過。","有過不只一位車主。","非常省油。","已經賣了六個月。"],"a":"A","why":"廣告寫 “Brakes and tires replaced six months ago. Struts replaced two weeks ago.”，表示最近才換過零件、整修過，選 (A)。(B) 廣告說 “Only one owner.”；(C) 沒有提到油耗；(D) “six months ago” 是換煞車和輪胎的時間，不是上市時間。","words":"strut 避震支柱；mileage 里程","src":"S1 題本第 12 頁（Q147）・S3 sample07_01","pg":""},{"n":148,"part":7,"g":"p7-147","q":"According to the advertisement, why is Ms. Ghorbani selling her car?","qz":"根據廣告，Ghorbani 女士為什麼要賣車？","o":["She cannot repair the car’s temperature control.","She finds it difficult to maintain.","She would like to have a newer model.","She is leaving for another country."],"oz":["她無法修好車子的溫度控制。","她覺得車子很難維修保養。","她想要換新款車。","她即將離開前往另一個國家。"],"a":"D","why":"廣告寫 “Owner going overseas at the end of this month and must sell the car.”，車主月底要出國，所以賣車，選 (D)。廣告提到暖氣（heater）要一陣子才會熱，但並沒說這是她賣車的原因（A）。","words":"overseas 海外","src":"S1 題本第 12 頁（Q148）・S3 sample07_01","pg":""},{"n":149,"part":7,"g":"p7-149","q":"What is suggested about Mr. Benavidez?","qz":"文中暗示 Benavidez 先生怎麼樣？","o":["He has hired Salinas Products to distribute his products.","He has agreed to sell his business to Salinas Products.","He has recently been hired as an employee of a school.","He has been chosen to be the new president of Salinas Products."],"oz":["他雇用 Salinas Products 來經銷他的產品。","他同意把事業賣給 Salinas Products。","他最近被一所學校聘為員工。","他被選為 Salinas Products 的新總裁。"],"a":"B","why":"文中說 Salinas 宣布要收購 Pablo’s 連鎖餐廳，而且 “He ultimately made the decision to sell to Salinas without seeking other offers.”，表示他同意把事業賣給 Salinas，選 (B)。(A) 是賣掉餐廳，不是雇用對方經銷；(C) “right after finishing school” 指他剛畢業就創業，不是受聘於學校。","words":"acquire 收購；auction 拍賣","src":"S1 題本第 13 頁（Q149）・S3 sample07_01","pg":""},{"n":150,"part":7,"g":"p7-149","q":"According to the article, where is Mr. Benavidez from?","qz":"根據文章，Benavidez 先生來自哪裡？","o":["Cancún","Veracruz","Mexico City","Puerto Vallarta"],"oz":["坎昆","韋拉克魯斯","墨西哥城","巴亞爾塔港"],"a":"A","why":"文中寫 “He opened a small food stand in his hometown of Cancún.”，hometown（家鄉）就是 Cancún，選 (A)。Veracruz 和 Puerto Vallarta 是他後來開餐廳的地方；Mexico City 是 Salinas Products 所在地。","words":"hometown 家鄉","src":"S1 題本第 13 頁（Q150）・S3 sample07_01","pg":""},{"n":151,"part":7,"g":"p7-149","q":"What is indicated about the Pablo’s restaurant chain?","qz":"文中指出 Pablo’s 連鎖餐廳怎麼樣？","o":["It was recently sold in an auction.","It will soon change its name.","It was founded 40 years ago.","It operates in several countries."],"oz":["最近在拍賣會上賣出。","很快會更改名稱。","四十年前創立。","在數個國家營運。"],"a":"C","why":"文中寫 “Mr. Benavidez started the business 40 years ago”，所以是四十年前創立，選 (C)。(A) 他決定 “without seeking other offers”，沒有拍賣；(B) “Salinas has agreed to keep the restaurant’s name”，名稱會保留；(D) 文中說的是 “nationwide”（全國），沒有說跨國。","words":"found 創立；nationwide 全國性的","src":"S1 題本第 13 頁（Q151）・S3 sample07_01","pg":""},{"n":152,"part":7,"g":"p7-152","q":"What is suggested about Mr. Bach?","qz":"文中暗示 Bach 先生怎麼樣？","o":["He has been to Kansai more than once.","He currently works in Beijing.","He is on a business trip.","He works for Fly Right Airlines."],"oz":["他去過關西不只一次。","他目前在北京工作。","他正在出差。","他任職於 Fly Right 航空。"],"a":"C","why":"Bach 說 “I missed my connection in Beijing”，並說新的班機 “still in time for our client meeting”，可知他在途中，要趕客戶會議，是出差，選 (C)。(A) 沒有提到他去過關西幾次；(B) 北京只是轉機地點；(D) Fly Right Airlines 是他搭乘的航空公司，不是他的雇主。","words":"connection 轉機；client 客戶","src":"S1 題本第 14 頁（Q152）・S3 sample07_01","pg":""},{"n":153,"part":7,"g":"p7-152","q":"At 12:15, what does Mr. Otani mean when he writes, “Sure thing”?","qz":"12:15 時，Otani 先生寫 “Sure thing” 是什麼意思？","o":["He has confirmed the arrival time of a flight.","He is certain he will be able to find a parking place.","He agrees to wait at the door near the customs area.","He knows Mr. Bach must pass through customs."],"oz":["他已確認班機抵達時間。","他確定能找到停車位。","他同意在海關附近的門口等候。","他知道 Bach 先生必須通過海關。"],"a":"C","why":"12:10 Bach 問 “Would you mind meeting me at the door after I go through customs?”，12:15 Otani 回 “Sure thing.”，這是同意這個請求，所以選 (C)。後面他接著說 “Parking spots can be hard to find…”，是在說找停車位可能不容易，並不是確定找得到（B）。","words":"customs 海關；parking spot 停車位","src":"S1 題本第 14 頁（Q153）・S3 sample07_01","pg":""},{"n":161,"part":7,"g":"p7-161","q":"What is indicated about advertising space on the Mooringtown Library notice board?","qz":"文中指出 Mooringtown 圖書館佈告欄的廣告空間怎麼樣？","o":["It is available at no charge.","It can be used for any length of time.","It is open to all area businesses.","It is intended mainly for sporting events."],"oz":["免費提供。","可以使用任何長度的時間。","開放給所有地區的商家。","主要用於運動賽事。"],"a":"A","why":"公告第一句寫 “the free advertising space”，免費，選 (A)。(B) 是 “up to four weeks at a time”，有上限；(C) 邀請的是 “local community groups”，不是所有商家；(D) 沒有提到運動賽事。","words":"community group 社區團體","src":"S1 題本第 15 頁（Q161）・S3 sample07_02","pg":""},{"n":162,"part":7,"g":"p7-161","q":"What is NOT a stated requirement for a notice to be placed on the board?","qz":"下列何者「不是」張貼佈告的明訂要求？","o":["It must meet certain size requirements.","It must be marked with posting dates.","It must be reviewed beforehand.","It must be signed by a librarian."],"oz":["必須符合特定尺寸規定。","必須標示張貼日期。","必須事先審核。","必須由圖書館員簽名。"],"a":"D","why":"(A) 公告寫 “either 8.5 in x 11 in or 5.5 in x 8.5 in”（尺寸）；(B) “The desired start and end date for display should be written…”（日期）；(C) “must be approved in advance at the library’s front desk”（事先審核）。只有 (D) 圖書館員簽名，文中完全沒有提到，所以答案是 (D)。","words":"requirement 要求；in advance 事先","src":"S1 題本第 15 頁（Q162）・S3 sample07_02","pg":""},{"n":163,"part":7,"g":"p7-161","q":"What should an advertiser bring to the library when making a submission?","qz":"刊登者提出申請時，應該帶什麼到圖書館？","o":["An outline of proposed content","A final version of the notice","A completed submission form","A letter from an organization"],"oz":["擬刊登內容的大綱","佈告的定稿","填好的申請表","機構的信函"],"a":"B","why":"公告寫 “Please have the actual notice, in the format in which you would like it to appear, with you when you arrive.”，要帶最後要張貼的實際佈告，選 (B)。文中沒有提到大綱、申請表或機構信函。","words":"submission 提交","src":"S1 題本第 15 頁（Q163）・S3 sample07_02","pg":""},{"n":164,"part":7,"g":"p7-161","q":"In which of the positions marked [1], [2], [3], and [4] does the following sentence best belong? “The name and telephone number of the person posting the notice must be clearly marked on the back.”","qz":"下面這句話放在 [1]、[2]、[3]、[4] 哪個位置最適合？「張貼佈告者的姓名與電話必須清楚標示在背面。」","o":["[1]","[2]","[3]","[4]"],"oz":["[1]","[2]","[3]","[4]"],"a":"A","why":"[1] 前面一句剛寫完一項要求（日期要寫在正面右下角），[1] 後面是 “Any notices that do not meet these requirements will not be considered…”（不符合「這些要求」的不予考慮）。這句話也是一項要求（姓名電話寫在背面），放在 [1]，才會在「這些要求」總結之前被列出，且與前一句的「正面右下角」形成呼應，選 (A)。（此為本頁整理的邏輯說明。）","words":"mark 標示；back 背面","src":"S1 題本第 15 頁（Q164）・S3 sample07_02","pg":""},{"n":176,"part":7,"g":"p7-176","q":"According to the advertisement, why should customers visit the Business Audio Pro Web site?","qz":"根據廣告，顧客為什麼應該造訪 Business Audio Pro 的網站？","o":["To hear voice samples","To add a new phone number","To submit a credit card payment","To request recording equipment"],"oz":["聽聲音範例","新增電話號碼","提交信用卡付款","申請錄音設備"],"a":"A","why":"廣告第 1 項服務寫 “Visit businessaudiopro.com to hear examples of what each actor sounds like and choose the one that best suits your needs.”，到網站聽聲音範例，選 (A)。","words":"voice actor 配音員；sample 範例","src":"S1 題本第 16–17 頁（Q176）・S3 sample07_03","pg":""},{"n":177,"part":7,"g":"p7-176","q":"What is suggested about Business Audio Pro?","qz":"文中暗示 Business Audio Pro 怎麼樣？","o":["It fills orders once a week.","It advertises in the newspaper.","It specializes in data-processing services.","It has recently expanded its business."],"oz":["每週處理一次訂單。","在報紙上刊登廣告。","專門做資料處理服務。","最近擴大了業務。"],"a":"B","why":"Annesly 在信中寫 “I found your notice in the newspaper”，她是在報紙上看到公司的廣告，所以暗示 Business Audio Pro 有在報紙上刊登廣告，選 (B)。(C) data-processing 是 Annesly 自己的事業；(A)(D) 文中沒有提到。","words":"notice 啟事、公告","src":"S1 題本第 17 頁（Q177）・S3 sample07_03","pg":""},{"n":178,"part":7,"g":"p7-176","q":"Who most likely is Ms. Annesly?","qz":"Annesly 女士最可能是誰？","o":["An actor","A script writer","A sales associate","A business owner"],"oz":["演員","編劇／文案撰寫者","業務專員","企業主"],"a":"D","why":"她在信中寫 “my data-processing and transcription business”，是在說「我的」事業，並且要為「我的客戶」做語音信箱問候語，可知她是企業主，選 (D)。她是要「請人」寫稿和配音，所以不是演員（A）或文案撰寫者（B）。","words":"transcription 轉錄；business owner 企業主","src":"S1 題本第 17 頁（Q178）・S3 sample07_03","pg":""},{"n":179,"part":7,"g":"p7-176","q":"What service does Ms. Annesly NOT request from Business Audio Pro?","qz":"Annesly 女士「沒有」向 Business Audio Pro 要求哪項服務？","o":["Professional voice talent","On-hold messages","Customized script writing","Multilingual voice production"],"oz":["專業配音人員","等候音訊息","客製化腳本撰寫","多語言語音製作"],"a":"B","why":"對照廣告四項服務：Annesly 要 “a professionally recorded voicemail greeting”（1 專業配音）、“available to write and record this for me”（3 腳本撰寫）、“recorded in both languages”（4 多語言）。信中沒有要求 on-hold messages（等候音訊息），所以選 (B)。","words":"request 要求；multilingual 多語言的","src":"S1 題本第 17 頁（Q179）・S3 sample07_03","pg":""},{"n":180,"part":7,"g":"p7-176","q":"What will Ms. Annesly most likely do within 24 hours?","qz":"Annesly 女士在 24 小時內最可能做什麼？","o":["Meet with an actor","Visit a recording studio","Write a script","Speak with a representative"],"oz":["和演員會面","參觀錄音室","撰寫腳本","和業務代表交談"],"a":"D","why":"廣告寫 “A representative will call you within 24 hours to discuss your project and provide a price estimate.”，而 Annesly 在信中留了手機並寫 “Please reach out to me at my mobile phone between the hours of 10:00 A.M. and 5:00 P.M.”，所以她 24 小時內很可能會和業務代表通話，選 (D)。","words":"representative 業務代表","src":"S1 題本第 17 頁（Q180）・S3 sample07_03","pg":""},{"n":196,"part":7,"g":"p7-196","q":"In the advertisement, the word “top” in paragraph 1, line 2, is closest in meaning to","qz":"廣告中第 1 段第 2 行的 “top” 意思最接近：","o":["maximum","favorite","important","upper"],"oz":["最大的","最喜愛的","重要的","上面的"],"a":"B","why":"原句是 “Select your top colors, and we’ll send free samples right to your door.”，top colors 是「你最喜歡的幾個顏色」，意思最接近 (B) favorite。(A) maximum（最大的）、(D) upper（上面的）不符語意；(C) important（重要的）不如 favorite 貼切。","words":"closest in meaning 意思最接近","src":"S1 題本第 18–19 頁（Q196）・S3 sample07_04","pg":""},{"n":197,"part":7,"g":"p7-196","q":"What are Sparky Paints customers advised to do?","qz":"Sparky Paints 建議顧客做什麼？","o":["Apply an adhesive to color samples","Visit a store to compare paint colors","Adjust the color on their computer monitor","Order samples of several similar colors"],"oz":["在色樣上塗黏著劑","到店裡比較油漆顏色","調整電腦螢幕的顏色","訂購幾種相近顏色的樣品"],"a":"D","why":"廣告最後寫 “Actual colors may differ slightly from what appears on your monitor. For this reason, we recommend ordering several samples in similar shades.”，建議訂購幾個相近色調的樣品，選 (D)。(A) 樣品本身就有 self-adhesive backing，不需要另外塗；(C) 只說螢幕上的顏色可能略有差異，沒有建議調整螢幕。","words":"recommend 建議；shade 色調","src":"S1 題本第 18 頁（Q197）・S3 sample07_04","pg":""},{"n":198,"part":7,"g":"p7-196","q":"What is most likely true about order #3397?","qz":"關於訂單 #3397，最可能為真的是？","o":["It arrived within two business days.","It included an extra sample.","It was shipped in February.","It contained four gallons of paint."],"oz":["兩個工作天內送達。","包含額外的樣品。","在二月出貨。","包含四加侖的油漆。"],"a":"A","why":"購物車的訂單 #3397 有 “Expedited shipping $18.99”（加急運費），廣告說 “within 2 business days for an additional expedited shipping fee”，加急運送是兩個工作天內到達，因此最可能為真的是 (A)。(B) 購物車的三個樣品都是 1 份；(C) 信的日期是 March 12 且說 “it arrived this morning”，不是二月；(D) Misty Gray 是 Gallon、Quantity 2，是兩加侖。","words":"expedited 加急的","src":"S1 題本第 18–19 頁（Q198）・S3 sample07_04","pg":""},{"n":199,"part":7,"g":"p7-196","q":"Which color does Mr. Phan indicate that he likes?","qz":"Phan 先生表示他喜歡哪個顏色？","o":["Caspian Blue","Deep Sea Blue","Stormy Blue","Misty Gray"],"oz":["Caspian Blue","Deep Sea Blue","Stormy Blue","Misty Gray"],"a":"C","why":"Phan 在信中寫 “additional samples that are close in color to SP 722? That sample worked well in my house; the others looked too green on my walls.”。對照購物車：SP 722 是 Stormy Blue，選 (C)。","words":"sample 樣品","src":"S1 題本第 19 頁（Q199）・S3 sample07_04","pg":""},{"n":200,"part":7,"g":"p7-196","q":"What problem does Mr. Phan mention in his e-mail?","qz":"Phan 先生在信中提到什麼問題？","o":["He received the wrong item.","He was charged the wrong price.","The delivery time was too long.","The instructions were too confusing."],"oz":["他收到錯誤的商品。","他被收取了錯誤的價格。","運送時間太長。","說明太令人困惑。"],"a":"A","why":"信中寫 “the paint was not the one I had asked for. I had selected color SP 944 but received SP 945 (Ocean Waves).”，他收到的油漆不是他選的顏色，是收到錯的商品，選 (A)。","words":"unfortunately 很遺憾","src":"S1 題本第 19 頁（Q200）・S3 sample07_04","pg":""}]}</script>
+<script>
+"use strict";
+/* ===================== 資料 ===================== */
+const D=JSON.parse(document.getElementById("qdata").textContent);
+const PARTS=D.parts, QS=D.questions, GS={};
+D.groups.forEach(g=>GS[g.id]=g);
+const QMAP={};QS.forEach(q=>{q.id="q"+q.n;QMAP[q.id]=q;});
+const L=["A","B","C","D"];
+const TW="https://www.toeic.com.tw/sample-test/toeic-listening-reading/";
+const IIBC="https://www.iibc-global.org/toeic/test/lr/about/format/";
+const IIBCA="https://www.iibc-global.org/hubfs/library/common_migration/orjp/library/toeic_data/toeic/about/tests/media/";
+const SRC={
+  S1:["S1","https://www.ets.org/pdfs/toeic/toeic-listening-reading-sample-test.pdf"],
+  S2:["S2","https://www.ets.org/toeic/test-takers/prepare.html"],
+  S4:["S4","https://www.toeic.com.tw/toeic/listening-reading/about/content/"],
+  S5:["S5","https://www.eu.ets.org/content/dam/ets-org/eu/pdfs/toeic/toeic-4-skills-tests-examinee-handbook.pdf"]
+};
+const $=s=>document.querySelector(s);
+const lnk=(u,t)=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`;
+function audioHTML(f){
+  const ii=f==="Part1Direction.mp3"?"https://www.iibc-global.org/hubfs/Part1Direction-1.mp3":IIBCA+f;
+  return `<audio controls preload="none"><source src="${TW}audio/${f}" type="audio/mpeg"><source src="${ii}" type="audio/mpeg">你的瀏覽器不支援音檔播放，請改用官方頁面。</audio>`;
+}
+function tagHTML(s){
+  if(s==="本頁整理")return `<span class="tag mine">本頁整理（依官方範例題觀察，非官方原文）</span>`;
+  const m=SRC[s];return m?`<span class="tag">出處 ${lnk(m[1],m[0])}</span>`:`<span class="tag">${s}</span>`;
+}
+function srcLinks(o){ // o: {s3,pdfpg}
+  return `${lnk(TW+o.s3+".html","S3 官方範例頁")}　${lnk(SRC.S1[1],"S1 ETS PDF（"+(o.pdfpg||"題本")+"）")}　${lnk(IIBC+o.s3+".html","S6 IIBC")}`;
+}
+
+/* ===================== 紀錄 ===================== */
+const KEY="mom-toeic-intro-v1";
+function plain(){return {rec:{},weak:[],peek:false,hist:[]};}
+function sanitize(p){
+  const s=plain();if(!p||typeof p!=="object")return s;
+  if(p.rec&&typeof p.rec==="object")for(const id in p.rec){if(QMAP[id]){const x=p.rec[id];const r=+x.r||0,w=+x.w||0;if(r>0||w>0)s.rec[id]={r:Math.max(0,r|0),w:Math.max(0,w|0)};}}
+  if(Array.isArray(p.weak))s.weak=[...new Set(p.weak.filter(id=>QMAP[id]))];
+  s.peek=!!p.peek;
+  if(Array.isArray(p.hist))s.hist=p.hist.slice(-20).map(h=>({t:+h.t||0,ok:+h.ok||0,n:+h.n||0,p:String(h.p||"")}));
+  return s;
+}
+let S=plain();
+function load(){try{const r=localStorage.getItem(KEY);if(r)S=sanitize(JSON.parse(r));}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}renderBadge();}
+function renderBadge(){const n=S.weak.length;$("#weakBadge").innerHTML=n?`<span class="badge">${n}</span>`:"";}
+function rec(id){return S.rec[id]||(S.rec[id]={r:0,w:0});}
+function mark(id,ok){const r=rec(id);if(ok){r.r++;S.weak=S.weak.filter(x=>x!==id);}else{r.w++;if(!S.weak.includes(id))S.weak.push(id);}}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("show"),1600);}
+function chipRow(el,items,isOn,onClick){
+  el.innerHTML=items.map(it=>`<button class="chip${isOn(it.k)?" on":""}" data-k="${it.k}">${it.t}</button>`).join("");
+  el.onclick=e=>{const b=e.target.closest(".chip");if(b)onClick(b.dataset.k);};
+}
+const partQs=p=>QS.filter(q=>q.part===p);
+const partLabel=p=>`Part ${p} ${PARTS[p].name}`;
+
+/* ===================== 題目顯示 ===================== */
+function groupHTML(g,open){
+  if(g.part===5)return"";
+  const shared=[3,4,6,7].includes(g.part)?"（本組共用）":"";
+  let h=`<details class="grp"${open?" open":""}><summary>${g.part<=4?"🎧":"📄"} ${g.title}${shared}</summary>`;
+  if(g.audio)h+=audioHTML(g.audio);
+  if(g.img)h+=`<img class="pic" src="${TW}images/${g.img}" alt="${g.imgalt}" loading="lazy">`;
+  if(g.html)h+=`<div class="passage">${g.html}</div>`;
+  if(g.zh&&g.part>=6)h+=`<div class="muted" style="margin-top:6px">${g.zh}</div>`;
+  const imgs=(g.imgs||[]).map(([f,t])=>lnk(TW+"images/"+f,"🖼 "+t)).join("");
+  h+=`<div class="links">${imgs}<br>${srcLinks(g)}</div></details>`;
+  return h;
+}
+function scriptHTML(q,open){
+  const g=GS[q.g];if(!g.script)return"";
+  return `<details class="scr"${open?" open":""}><summary>📜 官方 script（S1）</summary>${g.script}${g.zh&&g.part<=4?`<div class="muted">${g.zh}</div>`:""}</details>`;
+}
+function qHTML(q,picked,mode){ // mode: prac | exam | review
+  const reveal=mode==="review"||(mode==="prac"&&!!picked);
+  const letters=q.part<=2&&!reveal;
+  let h=`<div class="qmeta"><span><span class="tag">Part ${q.part}</span><span class="tag">第 ${q.n} 題</span></span></div>`;
+  if(q.part===1)h+=`<div class="qtext long">看照片，聽四句敘述，選出最能描述照片的一句。</div>`;
+  else if(q.q)h+=`<div class="qtext${q.part>=3?" long":""}">${q.n}. ${q.q}</div>`;
+  if(q.img)h+=`<img class="pic" src="${TW}images/${q.img}" alt="${q.imgalt}" loading="lazy">`;
+  if(q.part<=4&&(reveal||S.peek))h+=scriptHTML(q,q.part<=2||S.peek);
+  if(reveal&&q.qz&&q.part>=2)h+=`<div class="muted" style="margin-bottom:8px">中譯（本頁整理）：${q.qz}</div>`;
+  h+=`<div class="opts">`;
+  q.o.forEach((t,i)=>{
+    const k=L[i];let cls="opt"+(letters?" letter":""),dis="";
+    if(mode==="exam"){if(picked===k)cls+=" pick";}
+    else if(reveal){dis=" disabled";if(k===q.a)cls+=" ok";else if(k===picked)cls+=" bad";}
+    const body=letters?`(${k})`:`${t}${reveal&&q.oz?`<small>${q.oz[i]}</small>`:""}`;
+    h+=`<button class="${cls}" data-q="${q.id}" data-k="${k}"${dis}><span class="k">${k}</span><span class="ot">${body}</span></button>`;
+  });
+  h+=`</div>`;
+  return h;
+}
+function fbHTML(q,picked){
+  const ok=picked===q.a,i=L.indexOf(q.a);
+  const head=picked?(ok?"✅ 答對了":"❌ 答錯了（你選 ("+picked+")）"):"⚪ 未作答";
+  return `<div class="fb ${ok?"ok":"bad"}"><b>${head}　正解：(${q.a}) ${q.o[i]}</b>
+  <p><b>解析</b>（本頁整理，依官方 script／原文）：${q.why}</p>
+  ${q.part===1?`<p class="muted">照片請對照上方官方照片；官方答案見 S1 Sample Form Correct Answers。</p>`:""}
+  ${q.words?`<p class="muted">重點單字（本頁整理）：${q.words}</p>`:""}
+  <p class="muted">出處：${q.src}<br>${srcLinks(GS[q.g])}</p></div>`;
+}
+
+/* ===================== Runner（一題一題） ===================== */
+function Runner(host,list,opt){
+  opt=opt||{};
+  if(!list.length){host.innerHTML=`<div class="card">${opt.empty||"沒有題目。"}</div>`;return;}
+  let i=0,lastG=null;const picks={};
+  host.innerHTML=`<div class="row" style="justify-content:space-between"><span class="muted" id="rTop"></span><button class="chip" id="rPeek"></button></div>
+  <div class="card"><div id="gbox"></div><div id="qbox"></div></div>
+  <div class="nav2"><button class="btn ghost" id="rPrev">◀ 上一題</button><button class="btn" id="rNext">下一題 ▶</button></div>`;
+  const draw=up=>{
+    const q=list[i],g=GS[q.g],p=picks[q.id];
+    $("#rTop").textContent=`第 ${i+1} / ${list.length} 題`;
+    $("#rPeek").style.display=q.part<=4?"":"none";
+    $("#rPeek").textContent=S.peek?"✅ 先看 script":"☐ 先看 script";
+    $("#rPeek").className="chip"+(S.peek?" on":"");
+    if(lastG!==g.id){host.querySelector("#gbox").innerHTML=groupHTML(g,true);lastG=g.id;}
+    host.querySelector("#qbox").innerHTML=qHTML(q,p,"prac")+(p?fbHTML(q,p):"");
+    $("#rPrev").disabled=i===0;
+    $("#rNext").textContent=i===list.length-1?"完成 ✔":"下一題 ▶";
+    if(up)window.scrollTo({top:host.getBoundingClientRect().top+scrollY-8});
+  };
+  const finish=()=>{
+    const n=Object.keys(picks).length,ok=list.filter(q=>picks[q.id]===q.a).length;
+    host.innerHTML=`<div class="card result"><h2>這一輪完成了 🎉</h2><div class="score">${ok} / ${list.length}</div><div class="muted">答對 ${ok} 題，已作答 ${n} 題。${opt.weak?"答對的題目已移出「不熟」。":"答錯的題目已放進「不熟」。"}</div><div style="margin-top:12px"><button class="btn" id="rAgain">${opt.weak?"重新整理清單":"回設定"}</button></div></div>`;
+    $("#rAgain").onclick=()=>opt.onDone&&opt.onDone();
+  };
+  host.onclick=e=>{
+    if(e.target.id==="rPrev"){if(i>0){i--;draw(1);}return;}
+    if(e.target.id==="rNext"){if(i<list.length-1){i++;draw(1);}else finish();return;}
+    if(e.target.id==="rPeek"){S.peek=!S.peek;save();draw();return;}
+    const b=e.target.closest(".opt[data-q]");if(!b||b.disabled)return;
+    const q=QMAP[b.dataset.q];if(picks[q.id])return;
+    picks[q.id]=b.dataset.k;const ok=b.dataset.k===q.a;mark(q.id,ok);save();
+    toast(ok?"答對了 🎉":"沒關係，看看解析 👀");draw();
+  };
+  draw(1);
+}
+
+/* ===================== 首頁 ===================== */
+function renderHome(){
+  $("#partList").innerHTML=Object.keys(PARTS).map(p=>{
+    const qs=partQs(+p);let done=0,r=0,w=0;
+    qs.forEach(q=>{const x=S.rec[q.id];if(x&&(x.r+x.w)){done++;r+=x.r;w+=x.w;}});
+    const acc=r+w?Math.round(r/(r+w)*100):0;
+    return `<div><div class="lesson"><span>Part ${p} ${PARTS[p].name}<br><span class="muted">已做 ${done} / ${qs.length} 題</span></span><b>${r+w?acc+"%":"—"}</b></div><div class="bar"><i style="width:${acc}%"></i></div></div>`;
+  }).join("");
+}
+function copyText(t,msg){
+  const done=()=>toast(msg);
+  const fb=()=>{const box=$("#importBox");box.value=t;box.select();try{document.execCommand("copy");done();}catch(e){toast("已放進下方框框，請手動複製");}};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fb);else fb();
+}
+$("#exportBtn").onclick=()=>copyText(btoa(unescape(encodeURIComponent(JSON.stringify(S)))),"備份碼已複製");
+$("#copyWrongBtn").onclick=()=>{
+  const ws=S.weak.map(id=>QMAP[id]).filter(Boolean);
+  if(!ws.length){toast("目前沒有錯題");return;}
+  copyText(ws.map((q,i)=>`${i+1}. Part ${q.part} 第 ${q.n} 題　答案：${q.a}`).join("\n"),"錯題清單已複製");
+};
+$("#importBtn").onclick=()=>{
+  try{const p=JSON.parse(decodeURIComponent(escape(atob($("#importBox").value.trim()))));if(!p||typeof p.rec!=="object")throw 0;S=sanitize(p);save();renderHome();$("#importBox").value="";toast("匯入成功！");}
+  catch(e){toast("備份碼不正確");}
+};
+let resetArm=false;
+$("#resetBtn").onclick=()=>{if(!resetArm){resetArm=true;toast("再按一次才會清除");setTimeout(()=>resetArm=false,3000);return;}S=plain();save();renderHome();renderExamSetup();toast("已清除");};
+
+/* ===================== 重點 ===================== */
+function renderNotes(){
+  let h=`<div class="card"><h2>考試前的準備與作答提醒</h2>
+  <div class="muted">原文摘自 ETS《Examinee Handbook》（${lnk(SRC.S5[1],"S5")}）</div>
+  <h3>Preparing（準備）</h3><ul class="tips">
+   <li>Become familiar with the test format.（熟悉題型。）</li>
+   <li>Carefully review the test directions and the sample questions.（仔細看考試說明與範例題。）</li>
+   <li>Immerse yourself in the language… reading, watching TV and videos, listening to recordings, taking an English course, and speaking with friends and colleagues.（多用各種方式接觸英文：閱讀、看影片、聽錄音、上課、和朋友同事說英文。）</li>
+   <li>The TOEIC tests do not test business knowledge… not required to know specialised business and technical vocabulary.（多益不考商業知識，也不需要專門的商業或技術術語。）</li></ul>
+  <h3>Tips（考試中）</h3><ul class="tips">
+   <li>Work quickly and carefully.（又快又仔細。）</li>
+   <li>Do not spend too much time on any one question.（不要在任何一題花太多時間。）</li>
+   <li>Select only one answer for each question.（每題只選一個答案。）</li>
+   <li>There is no penalty for guessing.（猜錯不倒扣。）</li>
+   <li>Try to answer every question to the best of your ability.（盡力回答每一題。）</li>
+   <li>Pay close attention to the timer during the Reading section… pace yourself… if you do not know the answer to a question, come back to it later.（閱讀測驗要注意計時、控制速度，不會的題目晚點再回來。）</li></ul>
+  <div class="muted">以上中文為本頁整理的翻譯。</div></div>`;
+  Object.keys(PARTS).forEach(k=>{
+    const p=PARTS[k],n=+k,qs=partQs(n);
+    h+=`<details class="card pc"${n===1?" open":""}><summary>Part ${n}　${p.name}（${p.en}）</summary>
+    <p><b>正式考試題數：</b>${p.count} 題 ${tagHTML("S4")}　<b>本頁範例題：</b>${qs.length} 題</p>
+    <h3>官方 Directions ${tagHTML("S1")}</h3>
+    <blockquote lang="en">${p.dir}</blockquote>
+    <p>${p.dirzh} <span class="muted">（中文說明為本頁整理）</span></p>
+    ${p.audio?`<h3>Directions 音檔 ${tagHTML("S3")}</h3>${audioHTML(p.audio)}<div class="links">${lnk(TW+p.page+".html","S3 官方範例頁")}　${lnk(IIBC+p.page+".html","S6 IIBC")}</div>`:`<div class="links">${lnk(TW+p.page+".html","S3 官方範例頁")}　${lnk(IIBC+p.page+".html","S6 IIBC")}${n===7?"　"+lnk(TW+"sample07_02.html","161–164")+"　"+lnk(TW+"sample07_03.html","176–180")+"　"+lnk(TW+"sample07_04.html","196–200"):""}</div>`}
+    ${n===1?`<h3>官方範例（Directions 內）${tagHTML("S1")}</h3><img class="pic" src="${TW}images/part1-sample.jpg" alt="官方 Part 1 範例照片：人們坐在會議桌旁" loading="lazy"><div class="muted">Statement (C), “They’re sitting at a table,” is the best description of the picture, so you should select answer (C) and mark it on your answer sheet. 〈四個敘述：(A) They’re moving some furniture. (B) They’re entering a meeting room. (C) They’re sitting at a table. (D) They’re cleaning the carpet.〉</div>`:""}
+    <h3>作答技巧</h3><ul class="tips">${p.tips.map(t=>`<li>${t[0]} ${tagHTML(t[1])}</li>`).join("")}</ul>
+    <button class="btn ghost" data-go="${n}">✏️ 練 Part ${n}（${qs.length} 題）</button></details>`;
+  });
+  $("#v-notes").innerHTML=h;
+}
+$("#v-notes").onclick=e=>{const b=e.target.closest("[data-go]");if(b){pSel=new Set([+b.dataset.go]);show("practice");renderPracticeSetup();}};
+
+/* ===================== 練習 ===================== */
+let pSel=new Set([1,2,3,4,5,6,7]),pOrder="seq";
+function orderList(sel,order){
+  const gids=[];QS.forEach(q=>{if(sel.has(q.part)&&!gids.includes(q.g))gids.push(q.g);});
+  const gs=order==="rnd"?shuffle(gids):gids;
+  const out=[];gs.forEach(g=>QS.filter(q=>q.g===g).forEach(q=>out.push(q)));return out;
+}
+function renderPracticeSetup(){
+  chipRow($("#pParts"),Object.keys(PARTS).map(k=>({k,t:`Part ${k} ${PARTS[k].name}（${partQs(+k).length}）`})),k=>pSel.has(+k),k=>{k=+k;pSel.has(k)?pSel.delete(k):pSel.add(k);renderPracticeSetup();});
+  chipRow($("#pOrder"),[{k:"seq",t:"依序"},{k:"rnd",t:"隨機（以題組為單位）"}],k=>pOrder===k,k=>{pOrder=k;renderPracticeSetup();});
+  chipRow($("#pPeek"),[{k:"1",t:S.peek?"✅ 先看 script":"☐ 先看 script"}],()=>S.peek,()=>{S.peek=!S.peek;save();renderPracticeSetup();});
+  $("#pCount").textContent=`共 ${QS.filter(q=>pSel.has(q.part)).length} 題`;
+}
+$("#pStart").onclick=()=>{
+  const list=orderList(pSel,pOrder);if(!list.length){toast("請至少選一個 Part");return;}
+  $("#pSetup").classList.add("hide");$("#pRun").classList.remove("hide");
+  Runner($("#pHost"),list,{onDone:()=>{$("#pRun").classList.add("hide");$("#pSetup").classList.remove("hide");renderPracticeSetup();}});
+};
+$("#pBack").onclick=()=>{$("#pRun").classList.add("hide");$("#pSetup").classList.remove("hide");renderPracticeSetup();};
+
+/* ===================== 不熟 ===================== */
+function renderWeak(){
+  const list=S.weak.map(id=>QMAP[id]).filter(Boolean);
+  $("#wHead").textContent=list.length?`不熟的題目（${list.length}）— 答對就會移出`:"不熟";
+  Runner($("#wRun"),list,{weak:true,empty:"目前沒有不熟的題目 👍 答錯的題目會自動出現在這裡。",onDone:renderWeak});
+}
+
+/* ===================== 模擬考 ===================== */
+let eSel=new Set([1,2,3,4,5,6,7]),ex=null,examArm=false;
+function renderExamSetup(){
+  const setAll=a=>{eSel=new Set(a);renderExamSetup();};
+  $("#eListen").onclick=()=>setAll([1,2,3,4]);$("#eRead").onclick=()=>setAll([5,6,7]);$("#eAll").onclick=()=>setAll([1,2,3,4,5,6,7]);
+  chipRow($("#eParts"),Object.keys(PARTS).map(k=>({k,t:`Part ${k}（${partQs(+k).length}）`})),k=>eSel.has(+k),k=>{k=+k;eSel.has(k)?eSel.delete(k):eSel.add(k);renderExamSetup();});
+  chipRow($("#ePeek"),[{k:"1",t:S.peek?"✅ 先看 script":"☐ 先看 script"}],()=>S.peek,()=>{S.peek=!S.peek;save();renderExamSetup();});
+  $("#eCount").textContent=`共 ${QS.filter(q=>eSel.has(q.part)).length} 題`;
+  const h=S.hist.slice().reverse();
+  $("#eHist").innerHTML=h.length?`<h2>最近的模擬考</h2><table>${h.map(x=>`<tr><td>${new Date(x.t).toLocaleDateString("zh-TW")}</td><td>${x.p}</td><td><b>${x.ok} / ${x.n}</b></td></tr>`).join("")}</table>`:"";
+  $("#eHist").classList.toggle("hide",!h.length);
+}
+$("#eStart").onclick=()=>{
+  const list=QS.filter(q=>eSel.has(q.part));if(!list.length){toast("請至少選一個 Part");return;}
+  ex={list,picks:{}};examArm=false;
+  $("#eSetup").classList.add("hide");$("#eRun").classList.remove("hide");drawExam();
+};
+function drawExam(){
+  let h=`<div class="card" style="position:sticky;top:0;z-index:3"><b id="eProg"></b></div>`,last=null;
+  ex.list.forEach(q=>{
+    if(q.g!==last){h+=`<div data-gwrap>${groupHTML(GS[q.g],true)}</div>`;last=q.g;}
+    h+=`<div class="card" data-qc="${q.id}">${qHTML(q,null,"exam")}</div>`;
+  });
+  h+=`<button class="btn wide" id="eSubmit">交卷 ✔</button><div style="margin-top:8px"><button class="btn ghost wide" id="eCancel">放棄，回設定</button></div>`;
+  $("#eRun").innerHTML=h;updProg();
+}
+function updProg(){const n=Object.keys(ex.picks).length;$("#eProg").textContent=`已作答 ${n} / ${ex.list.length} 題`;}
+$("#eRun").onclick=e=>{
+  if(!ex)return;
+  if(e.target.id==="eCancel"){ex=null;$("#eRun").classList.add("hide");$("#eSetup").classList.remove("hide");renderExamSetup();return;}
+  if(e.target.id==="eSubmit"){submitExam();return;}
+  if(e.target.id==="eBack"){ex=null;$("#eRun").classList.add("hide");$("#eSetup").classList.remove("hide");renderExamSetup();window.scrollTo(0,0);return;}
+  const b=e.target.closest(".opt[data-q]");if(!b||ex.done)return;
+  const id=b.dataset.q,k=b.dataset.k;ex.picks[id]=k;
+  b.closest("[data-qc]").querySelectorAll(".opt").forEach(x=>x.classList.toggle("pick",x.dataset.k===k));
+  updProg();
+};
+function submitExam(){
+  const left=ex.list.length-Object.keys(ex.picks).length;
+  if(left>0&&!examArm){examArm=true;toast(`還有 ${left} 題沒寫，再按一次交卷`);setTimeout(()=>examArm=false,3000);return;}
+  ex.done=true;
+  const byPart={};let ok=0;
+  ex.list.forEach(q=>{const c=ex.picks[q.id]===q.a;mark(q.id,c);if(c)ok++;(byPart[q.part]=byPart[q.part]||{ok:0,n:0});byPart[q.part].n++;if(c)byPart[q.part].ok++;});
+  const parts=Object.keys(byPart).map(Number).sort((a,b)=>a-b);
+  S.hist.push({t:Date.now(),ok,n:ex.list.length,p:parts.map(p=>"P"+p).join("")});S.hist=S.hist.slice(-20);save();
+  let h=`<div class="card result"><h2>模擬考結果</h2><div class="score">${ok} / ${ex.list.length}</div>
+  <div class="muted">答對題數（約 ${Math.round(ok/ex.list.length*100)}%）。這只是官方範例題的正確率，不是多益分數。答錯與未作答的題目已放進「不熟」。</div>
+  <table style="margin-top:10px"><tr><th>Part</th><th>答對</th></tr>${parts.map(p=>`<tr><td>${partLabel(p)}</td><td>${byPart[p].ok} / ${byPart[p].n}</td></tr>`).join("")}</table></div>
+  <h2 style="font-size:19px">逐題檢討</h2>`;
+  let last=null;
+  ex.list.forEach(q=>{
+    if(q.g!==last){h+=groupHTML(GS[q.g],false);last=q.g;}
+    const p=ex.picks[q.id],c=p===q.a;
+    h+=`<div class="card"><div><b>${c?"✅ 答對":"❌ "+(p?"答錯":"未作答")}</b></div>${qHTML(q,p,"review")}${fbHTML(q,p)}</div>`;
+  });
+  h+=`<button class="btn wide" id="eBack">回設定</button>`;
+  $("#eRun").innerHTML=h;window.scrollTo(0,0);
+}
+
+/* ===================== 切換頁面 ===================== */
+const VIEWS=["home","notes","practice","weak","exam"];
+function show(v){
+  VIEWS.forEach(x=>{$("#v-"+x).classList.toggle("hide",x!==v);});
+  document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+  if(v==="home")renderHome();
+  if(v==="weak")renderWeak();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>show(b.dataset.v));
+
+/* ===================== 深淺色 ===================== */
+(function(){
+  let t=null;try{t=localStorage.getItem(KEY+"-theme");}catch(e){}
+  if(t)document.documentElement.dataset.theme=t;
+  $("#themeBtn").onclick=()=>{
+    const cur=document.documentElement.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
+    const nx=cur==="dark"?"light":"dark";document.documentElement.dataset.theme=nx;try{localStorage.setItem(KEY+"-theme",nx);}catch(e){}
+  };
+})();
+
+load();renderBadge();renderHome();renderNotes();renderPracticeSetup();renderExamSetup();
+</script>
+</body>
+</html>
