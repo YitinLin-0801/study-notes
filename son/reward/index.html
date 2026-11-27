@@ -668,7 +668,7 @@ async function applyResult(r){
   delta=-old.amt;delete S.days[ds][tid];if(!Object.keys(S.days[ds]).length)delete S.days[ds];
   addLedger({type:'edit',date:ds,delta,note:t.name+'｜'+fmtD(ds)+' 清除「'+lab(old.r)+'」'+tag});}
  else{
-  if(old&&old.r===r){toast('這天已經是這個結果囉');return;}
+  if(old&&old.r===r){toast('這天已經是這個結果囉');closeSheet();return;}
   const lv=r==='off'?OFFLV:t.levels.find(x=>x.id===r);if(!lv)return;
   const amt=r==='off'?0:lv.amt,rec={r,amt};if(work||(old&&old.work))rec.work=true;
   S.days[ds]=S.days[ds]||{};S.days[ds][tid]=rec;delta=amt-(old?old.amt:0);neg=amt<0;

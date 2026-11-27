@@ -67,7 +67,7 @@ div.lv.soon .go{font-size:14px;color:var(--accent2);font-weight:700;border:2px s
 <div class="dino" aria-hidden="true">🦖</div>
 <script>
 /* 後備清單：levels.txt 讀不到時（例如直接用檔案開啟）才用這份 */
-var FALLBACK="@countdown 2027-01-12 | 期末評量倒數\n🚀 | 三上複習 | 國語、數學、自然、社會、英語（期中＋期末） | 3a/\n🏆 | 獎勵卡 | 每天出門準時、拿徽章 | reward/ | soon";
+var FALLBACK="@countdown 2027-01-12 | 期末評量倒數\n🚀 | 三上複習 | 國語、數學、自然、社會、英語（期中＋期末） | 3a/\n🏆 | 生活任務卡 | 準時出門、準時睡覺，蓋章存零用錢 | reward/";
 var STAR_KEY="son-guoyu-3a-v1"; /* 三上複習頁的紀錄鍵，不可更改 */
 (function sky(){var s=document.getElementById("sky"),h="";for(var i=0;i<40;i++){h+='<i style="left:'+(Math.random()*100)+'%;top:'+(Math.random()*100)+'%;animation-delay:'+(Math.random()*3).toFixed(2)+'s;transform:scale('+(0.6+Math.random()*1.2).toFixed(2)+')"></i>';}s.innerHTML=h;})();
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
