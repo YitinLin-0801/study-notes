@@ -44,6 +44,11 @@ nav.tabs button{position:relative}
 .badge{position:absolute;top:2px;left:50%;margin-left:8px;background:var(--bad);color:#fff;font-size:11px;line-height:16px;min-width:18px;padding:0 4px;border-radius:9px;font-weight:700}
 nav.tabs button.on{color:var(--brand);background:var(--brand-soft);font-weight:700}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.notes-table{max-width:100%;overflow-x:auto}
+.notes-table table{border-collapse:collapse;width:100%;white-space:nowrap}
+.notes-table th,.notes-table td{padding:6px 9px;border-bottom:1px solid var(--line);text-align:left}
+#noteLesson h3{font-size:18px;margin:16px 0 6px}
+#noteChips{margin-top:12px}
 .card h2{font-size:19px;margin:0 0 8px}
 .muted{color:var(--muted);font-size:15px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -172,6 +177,24 @@ input.txt{width:100%;font-size:18px;padding:10px 12px;border-radius:12px;border:
 .hp{height:14px;margin:2px 0}
 .hp>i{background:var(--bad);transition:width .4s}
 .cdBig{font-size:34px;font-weight:800;color:var(--brand)}
+
+/* 英語期末 */
+.ef-controls,.ef-answers{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.ef-controls .btn,.ef-listening .btn,.ef-word,#enNotesCard .btn,#noteLesson [data-ef-focus],#noteLesson [data-ef-section],#noteChips .chip,#eMode .chip{min-height:44px}
+.ef-cards .btn{min-width:0}
+.ef-cards,.ef-sentences{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.ef-sentences .btn{text-align:left;min-height:50px;overflow-wrap:anywhere}
+.ef-card{min-height:84px;position:relative;font-size:clamp(23px,7vw,38px);padding:12px 6px;overflow-wrap:anywhere}
+.ef-thermo{display:inline-flex;flex-direction:column;align-items:center;font-size:18px;line-height:1}
+.ef-card-picture{font-size:44px}
+.ef-card-picture .ef-thermo{font-size:28px}
+.ef-card-picture .ef-thermo svg{width:auto;height:56px;max-width:100%}
+.ef-badge{position:absolute;top:2px;left:4px;border-radius:50%;min-width:23px;background:var(--brand-soft);color:var(--ink);font-size:15px}
+.ef-selected{outline:2px solid var(--brand);background:var(--brand-soft)!important}
+.ef-answer{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;max-width:100%;overflow-wrap:anywhere}
+.ef-answer svg{width:24px;height:38px;flex-shrink:0}
+.ef-paper{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0;justify-content:center}
+.ef-listening,.ef-grid,#enNotesCard,#noteLesson{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -190,6 +213,21 @@ input.txt{width:100%;font-size:18px;padding:10px 12px;border-radius:12px;border:
     </div>
     <div class="card" id="cdCard"></div>
     <div class="card" id="bossCard"></div>
+    <div class="card hide" id="notesCard">
+      <h2>📒 期末重點整理</h2>
+      <p>第 7～12 課＋學習地圖三、四</p>
+      <button class="btn" id="openNotes">打開重點整理</button>
+    </div>
+    <div class="card hide" id="enNotesCard">
+      <h2>📒 期末重點整理（Unit 3、4＋Review 2）</h2>
+      <div class="ef-controls">
+        <button class="btn" id="openENNotes">打開重點整理</button>
+        <button class="btn ghost" data-ef-exam>仿期末考卷 A–K</button>
+        <button class="btn ghost" data-ef-practice="review">Review 2 綜合練習</button>
+      </div>
+      <h3>加強專區</h3>
+      <div class="ef-controls" id="enFocusButtons"></div>
+    </div>
     <div class="card">
       <h2 id="unitHead">各課進度</h2>
       <div class="lessons" id="lessonList"></div>
@@ -218,6 +256,14 @@ input.txt{width:100%;font-size:18px;padding:10px 12px;border-radius:12px;border:
         <button class="btn ghost" id="resetBtn">清除全部紀錄</button>
       </div>
     </div>
+  </section>
+
+  <section id="v-notes" class="hide">
+    <div class="card">
+      <button class="btn ghost" id="notesBack">← 回首頁</button>
+      <div class="chips" id="noteChips" aria-label="選擇重點整理的課次"></div>
+    </div>
+    <div class="card" id="noteLesson"></div>
   </section>
 
   <!-- 練習 -->
@@ -296,7 +342,11 @@ const LESSONS = [
   {n:3, t:"繞口令村"},
   {n:4, t:"小丑魚和海葵"},
   {n:5, t:"飛舞的絲帶"},
-  {n:6, t:"小女生"}
+  {n:6, t:"小女生"},
+  {n:7,t:"淡水小鎮"},{n:8,t:"安平古堡參觀記"},{n:9,t:"馬太鞍的巴拉告"},
+  {n:13,t:"讀懂句子、寫景",lab:"學習地圖三"},
+  {n:10,t:"狐狸的故事"},{n:11,t:"巨人的花園"},{n:12,t:"模仿貓"},
+  {n:14,t:"文章結構、摘要",lab:"學習地圖四"}
 ];
 const TYPES = {zy:"注音", gz:"國字", xj:"形近字", bs:"部首", bh:"筆畫", tk:"選詞填空", sy:"相似／相反詞", jx:"標點量詞句型", cz:"改錯字", zc:"造詞", kw:"課文理解"};
 
@@ -307,9 +357,14 @@ const CHARS = {
 3:[["繞","ㄖㄠˋ","糸",18,"繞口令"],["由","ㄧㄡˊ","田",5,"理由"],["迷","ㄇㄧˊ","辵",10,"迷路"],["失","ㄕ","大",5,"迷失"],["向","ㄒㄧㄤˋ","口",6,"方向"],["岸","ㄢˋ","山",8,"上岸"],["撞","ㄓㄨㄤˋ","手",15,"碰撞"],["扶","ㄈㄨˊ","手",7,"扶起"],["急","ㄐㄧˊ","心",9,"著急"],["店","ㄉㄧㄢˋ","广",8,"商店"],["抱","ㄅㄠˋ","手",8,"擁抱"],["料","ㄌㄧㄠˋ","斗",10,"材料"],["實","ㄕˊ","宀",14,"實在"],["闆","ㄅㄢˇ","門",17,"老闆"]],
 4:[["捉","ㄓㄨㄛ","手",10,"捉迷藏"],["居","ㄐㄩ","尸",8,"鄰居"],["準","ㄓㄨㄣˇ","水",13,"準備"],["射","ㄕㄜˋ","寸",10,"發射"],["痛","ㄊㄨㄥˋ","疒",12,"疼痛"],["毒","ㄉㄨˊ","毋",8,"有毒"],["欺","ㄑㄧ","欠",12,"欺負"],["負","ㄈㄨˋ","貝",9,"欺負"],["遇","ㄩˋ","辵",13,"遇到"],["危","ㄨㄟˊ","卩",6,"危險"],["擺","ㄅㄞˇ","手",18,"擺動"],["懷","ㄏㄨㄞˊ","心",19,"不懷好意"],["觸","ㄔㄨˋ","角",20,"觸手"]],
 5:[["掛","ㄍㄨㄚˋ","手",11,"高掛"],["練","ㄌㄧㄢˋ","糸",15,"練習"],["習","ㄒㄧˊ","羽",11,"練習"],["條","ㄊㄧㄠˊ","木",11,"字條"],["臺","ㄊㄞˊ","至",14,"司令臺"],["蝶","ㄉㄧㄝˊ","虫",15,"彩蝶"],["絲","ㄙ","糸",12,"絲帶"],["舞","ㄨˇ","舛",14,"飛舞"]],
-6:[["洗","ㄒㄧˇ","水",9,"洗手"],["澡","ㄗㄠˇ","水",16,"洗澡"],["怕","ㄆㄚˋ","心",8,"哪怕"],["柔","ㄖㄡˊ","木",9,"柔細"],["膠","ㄐㄧㄠ","肉",15,"膠水"],["黏","ㄋㄧㄢˊ","黍",17,"黏人"],["副","ㄈㄨˋ","刀",11,"一副"],["整","ㄓㄥˇ","攴",16,"整天"],["腳","ㄐㄧㄠˇ","肉",13,"四腳朝天"]]
+6:[["洗","ㄒㄧˇ","水",9,"洗手"],["澡","ㄗㄠˇ","水",16,"洗澡"],["怕","ㄆㄚˋ","心",8,"哪怕"],["柔","ㄖㄡˊ","木",9,"柔細"],["膠","ㄐㄧㄠ","肉",15,"膠水"],["黏","ㄋㄧㄢˊ","黍",17,"黏人"],["副","ㄈㄨˋ","刀",11,"一副"],["整","ㄓㄥˇ","攴",16,"整天"],["腳","ㄐㄧㄠˇ","肉",13,"四腳朝天"]],
+7:[["統","ㄊㄨㄥˇ","糸",11,"傳統"],["商","ㄕㄤ","口",11,"商行"],["阿","ㄚ","阜",8,"阿婆"],["婆","ㄆㄛˊ","女",11,"阿婆"],["鐵","ㄊㄧㄝˇ","金",21,"鐵蛋"],["硬","ㄧㄥˋ","石",12,"堅硬"],["愈","ㄩˋ","心",13,"愈加"],["嚼","ㄐㄧㄠˊ","口",20,"細嚼慢嚥"],["蒼","ㄘㄤ","艸",14,"蒼老"],["坡","ㄆㄛ","土",8,"山坡"],["憶","ㄧˋ","心",16,"回憶"],["夕","ㄒㄧ","夕",3,"夕陽"],["盪","ㄉㄤˋ","皿",17,"搖盪"],["網","ㄨㄤˇ","糸",14,"漁網"]],
+8:[["育","ㄩˋ","肉",7,"教育"],["史","ㄕˇ","口",5,"史料"],["型","ㄒㄧㄥˊ","土",9,"模型"],["功","ㄍㄨㄥ","力",5,"鄭成功"],["敗","ㄅㄞˋ","攴",11,"打敗"],["守","ㄕㄡˇ","宀",6,"駐守"],["護","ㄏㄨˋ","言",21,"守護"],["勇","ㄩㄥˇ","力",9,"勇敢"],["兵","ㄅㄧㄥ","八",7,"士兵"],["土","ㄊㄨˇ","土",3,"土地"],["附","ㄈㄨˋ","阜",8,"附近"],["瞭","ㄌㄧㄠˋ","目",17,"瞭望"],["頂","ㄉㄧㄥˇ","頁",11,"屋頂"],["標","ㄅㄧㄠ","木",15,"地標"],["博","ㄅㄛˊ","十",12,"博物館"],["荷","ㄏㄜˊ","艸",11,"荷蘭"],["蘭","ㄌㄢˊ","艸",21,"荷蘭"],["鄭","ㄓㄥˋ","邑",15,"鄭成功"],["駐","ㄓㄨˋ","馬",15,"駐守"],["炮","ㄆㄠˋ","火",9,"炮臺"]],
+9:[["溼","ㄕ","水",13,"溼地"],["族","ㄗㄨˊ","方",11,"阿美族"],["別","ㄅㄧㄝˊ","刀",7,"特別"],["捕","ㄅㄨˇ","手",10,"捕魚"],["式","ㄕˋ","弋",6,"方式"],["造","ㄗㄠˋ","辵",11,"打造"],["層","ㄘㄥˊ","尸",15,"底層"],["竹","ㄓㄨˊ","竹",6,"竹子"],["植","ㄓˊ","木",12,"植物"],["或","ㄏㄨㄛˋ","戈",8,"或是"],["釣","ㄉㄧㄠˋ","金",11,"釣魚"],["智","ㄓˋ","日",12,"智慧"],["慧","ㄏㄨㄟˋ","心",15,"智慧"],["態","ㄊㄞˋ","心",14,"生態"]],
+10:[["狐","ㄏㄨˊ","犬",8,"狐狸"],["里","ㄌㄧˇ","里",7,"里長"],["兄","ㄒㄩㄥ","儿",5,"兄弟"],["密","ㄇㄧˋ","宀",11,"祕密"],["入","ㄖㄨˋ","入",2,"進入"],["呀","ㄧㄚ","口",7,"哎呀"],["踢","ㄊㄧ","足",15,"踢人"],["棄","ㄑㄧˋ","木",11,"放棄"],["酸","ㄙㄨㄢ","酉",14,"酸味"],["鴉","ㄧㄚ","鳥",15,"烏鴉"],["肉","ㄖㄡˋ","肉",6,"雞肉"],["塊","ㄎㄨㄞˋ","土",13,"土塊"],["計","ㄐㄧˋ","言",9,"妙計"],["壯","ㄓㄨㄤˋ","士",7,"強壯"],["萬","ㄨㄢˋ","禸",13,"百萬"]],
+11:[["悅","ㄩㄝˋ","心",10,"愉悅"],["拜","ㄅㄞˋ","手",9,"拜訪"],["訪","ㄈㄤˇ","言",11,"拜訪"],["免","ㄇㄧㄢˇ","儿",7,"免得"],["離","ㄌㄧˊ","隹",19,"離開"],["漫","ㄇㄢˋ","水",14,"漫長"],["盼","ㄆㄢˋ","目",9,"盼望"],["枯","ㄎㄨ","木",9,"乾枯"],["鑽","ㄗㄨㄢ","金",27,"鑽孔"],["恍","ㄏㄨㄤˇ","心",9,"恍然大悟"],["悟","ㄨˋ","心",10,"恍然大悟"],["拆","ㄔㄞ","手",8,"拆除"],["盛","ㄕㄥˋ","皿",11,"盛開"],["隨","ㄙㄨㄟˊ","阜",16,"跟隨"],["極","ㄐㄧˊ","木",13,"極力"]]
 };
-const RAD_SHOW = {水:"水（氵）",手:"手（扌）",心:"心（忄）",辵:"辵（辶）",艸:"艸（艹）",阜:"阜（阝）",肉:"肉（月）",刀:"刀（刂）",人:"人（亻）",言:"言",糸:"糸",玉:"玉（王）",犬:"犬（犭）",示:"示（礻）"};
+const RAD_SHOW = {水:"水（氵）",手:"手（扌）",心:"心（忄）",辵:"辵（辶）",艸:"艸（艹）",阜:"阜（阝）",肉:"肉（月）",刀:"刀（刂）",人:"人（亻）",言:"言",糸:"糸",玉:"玉（王）",犬:"犬（犭）",示:"示（礻）",邑:"邑（阝）",攴:"攴（攵）",儿:"儿",隹:"隹"};
 const RAD_POOL = ["水","心","言","口","手","木","人","女","車","日","雨","糸","肉","刀","竹","禾","山","宀","門","見","艸","辵","寸","貝","尸","疒","欠","角","羽","至","虫","巾","火","土","金","目","田","大","广","斗","止","穴","己","乙","卩","毋","攴","黍","舛","舟","戶"];
 
 /* 手出的題目：課, 題型, 題目, [正確答案, 錯誤1, 錯誤2, 錯誤3], 說明 */
@@ -625,17 +680,236 @@ function seeded(str){let h=0;for(const c of str)h=(h*31+c.codePointAt(0))>>>0;re
 function pickN(arr,n,rnd,exclude){const pool=arr.filter(x=>!exclude.includes(x));const out=[];while(out.length<n&&pool.length){out.push(pool.splice(Math.floor(rnd()*pool.length),1)[0]);}return out;}
 function hlWord(word,ch){return word.replace(ch,'<span class="hl">'+ch+'</span>');}
 
+const ZY_SKIP=new Set(["夕","嚼","阿"]);
+const ZH_VOCAB_SRC="教育雲生字表＋教育部辭典";
+const FINAL_RAD_POOL=[...new Set([...RAD_POOL,...LESSONS.slice(6).flatMap(L=>(CHARS[L.n]||[]).map(row=>row[2])).filter(r=>r!=="禸")])];
 const Q=[];
 for(const L of LESSONS){
-  for(const [ch,zy,rad,st,word] of CHARS[L.n]){
-    Q.push({s:"zh",id:`L${L.n}-zy-${ch}`,l:L.n,ty:"zy",q:`「${hlWord(word,ch)}」的「${ch}」怎麼念？`,a:zy,o:toneVariants(zy).filter(x=>x!==zy),e:`${ch}：${zy}（${word}）`});
-    Q.push({s:"zh",id:`L${L.n}-bs-${ch}`,l:L.n,ty:"bs",q:`<span class="big">${ch}</span><br>部首是什麼？`,a:radShow(rad),
-      gen:()=>pickN(RAD_POOL,3,Math.random,[rad]).map(radShow),e:`「${ch}」是${radShow(rad)}部。`});
-    Q.push({s:"zh",id:`L${L.n}-bh-${ch}`,l:L.n,ty:"bh",q:`<span class="big">${ch}</span><br>一共有幾畫？`,a:st+" 畫",
+  const final=L.n>=7;
+  const source=final?{src:ZH_VOCAB_SRC}:{};
+  for(const [ch,zy,rad,st,word] of CHARS[L.n]||[]){
+    if(!final||!ZY_SKIP.has(ch))Q.push({...source,s:"zh",id:`L${L.n}-zy-${ch}`,l:L.n,ty:"zy",q:`「${hlWord(word,ch)}」的「${ch}」怎麼念？`,a:zy,o:toneVariants(zy).filter(x=>x!==zy),e:`${ch}：${zy}（${word}）`});
+    if(!final||ch!=="萬")Q.push({...source,s:"zh",id:`L${L.n}-bs-${ch}`,l:L.n,ty:"bs",q:`<span class="big">${ch}</span><br>部首是什麼？`,a:radShow(rad),
+      gen:()=>pickN(final?FINAL_RAD_POOL:RAD_POOL,3,Math.random,[rad]).map(radShow),e:`「${ch}」是${radShow(rad)}部。`});
+    Q.push({...source,s:"zh",id:`L${L.n}-bh-${ch}`,l:L.n,ty:"bh",q:`<span class="big">${ch}</span><br>一共有幾畫？`,a:st+" 畫",
       gen:()=>pickN([-3,-2,-1,1,2,3].map(x=>st+x).filter(x=>x>0),3,Math.random,[]).map(x=>x+" 畫"),e:`「${ch}」共 ${st} 畫。`});
   }
 }
 HAND.forEach((h,i)=>{const [l,ty,q,opts,e]=h;Q.push({s:"zh",id:`L${l}-${ty}-h${i}`,l,ty,q,a:opts[0],o:opts.slice(1),e});});
+
+/* 國語期末手寫題：選項第一個是正解。 */
+const ZH_TEXT="課文（公開全文）";
+const ZH_EXCERPT="課文節錄（康軒115簡介）";
+const ZH_GUIDE="公開教學資料（課文重點）";
+const ZH_TOC="康軒目次";
+const ZH_FOCUS="語文焦點（康軒公開統整表）";
+const ZH_MAP3="學習地圖三";
+const ZH_MAP4="學習地圖四";
+const ZH_FINAL=[
+  [7,ZH_TEXT,[
+    ["kw","〈淡水小鎮〉由幾首小詩組成？",["四首","一首","兩首","三首"],"四首小詩寫老街、阿婆鐵蛋、紅毛城和小船。"],
+    ["kw","〈老街〉提到哪兩種店家？",["傳統餅店和百年商行","文具店和玩具店","花店和水果攤","早餐店和冰店"],"詩裡寫到傳統餅店和百年商行。"],
+    ["kw","〈老街〉說淡水的現在和過往都在哪裡？",["在古老的街上","在小船上","在海洋底下","在漁網裡"],"古老的街上看得見淡水的過去和現在。"],
+    ["kw","〈阿婆鐵蛋〉把鐵蛋比作什麼？",["古早的故事","紅紅的夕陽","金色的波浪","一張漁網"],"鐵蛋像古早的故事一樣，愈嚼愈香。"],
+    ["kw","〈紅毛城〉裡，紅毛城站在哪裡？",["山坡上","小船上","河底","餅店裡"],"詩裡寫紅毛城站在山坡上。"],
+    ["kw","哪個畫面出現在〈小船〉？",["夕陽照在淡水河上","早晨山頂飄雪","中午下大雨","夜裡市場放煙火"],"〈小船〉寫的是淡水河上的夕陽。"],
+    ["jx","「是在網魚，還是在網那金黃色的波浪？」用了什麼標點來結束句子？",["問號","句號","分號","頓號"],"句子在發問，所以用問號。"],
+    ["jx","「你輕輕的搖盪，是在網魚，還是在網那金黃色的波浪？」這句話在問誰？",["小船","阿婆","紅毛城","商行老闆"],"前一句「小船哪！」告訴我們是在問小船。"]
+  ]],
+  [7,ZH_TOC,[
+    ["kw","〈淡水小鎮〉的作者是誰？",["馮輝岳","何佩珊","簡玲","海倫．波頓"],"這課的作者是馮輝岳。"],
+    ["kw","〈淡水小鎮〉是哪一種文體？",["詩歌","遊記","說明文","書信"],"這課由四首小詩組成。"]
+  ]],
+  [7,ZH_VOCAB_SRC,[
+    ["tk","太陽快下山了，紅紅的（　）照在河面上。",["夕陽","漁網","商行","山坡"],"快下山的太陽叫夕陽。"],
+    ["cz","「小船在水面上搖蕩」要改成生字表裡的「搖盪」，該換哪一個字？",["把「蕩」換成「盪」","把「搖」換成「遙」","把「船」換成「沿」","把「水」換成「永」"],"本課生字表寫作「搖盪」。"]
+  ]],
+  [7,ZH_FOCUS,[
+    ["zc","哪個詞裡有一個字含部件「皮」？",["山坡","夕陽","商行","回憶"],"「坡」由「土」和「皮」組成。"],
+    ["zc","「皮」加上「土」成了「坡」，可以組成哪個本課語詞？",["山坡","山皮","皮坡","坡皮"],"「山坡」指山上傾斜的地方。"]
+  ]],
+  [8,ZH_GUIDE,[
+    ["kw","安平古堡在哪個城市？",["臺南","臺北","花蓮","基隆"],"安平古堡在臺南。"],
+    ["kw","安平古堡最早是誰建造的？",["荷蘭人","鄭成功","阿美族人","英國人"],"安平古堡由荷蘭人建造。"],
+    ["kw","後來是誰打敗了荷蘭人？",["鄭成功","馮輝岳","何佩珊","奧斯卡．王爾德"],"後來鄭成功打敗荷蘭人。"],
+    ["kw","陳列館展示了什麼？",["文物、史料和古城模型","漁網和魚屋","活魚和蝦","鐵蛋和餅乾"],"陳列館讓人看見古城模型，並認識古城的歷史。"],
+    ["kw","這篇遊記按照什麼順序描寫參觀經過？",["行進路線","地名的筆畫數","物品的價錢","景物的顏色"],"走到哪裡，就寫看到什麼。"]
+  ]],
+  [8,ZH_TOC,[
+    ["kw","〈安平古堡參觀記〉是哪一種文章？",["遊記","童詩","書信","寓言"],"遊記記下參觀或旅行的經過。"]
+  ]],
+  [8,ZH_FOCUS,[
+    ["tk","「車子經過古堡」和「他說明事情的經過」，兩個「經過」依序是什麼意思？",["行經、過程","過程、行經","過程、過程","行經、行經"],"前一句說車子從古堡旁通過，後一句說事情的過程。"],
+    ["tk","「欣賞海邊的風光」和「他得獎那天真風光」，兩個「風光」依序是什麼意思？",["景色、得意又受人注目","得意又受人注目、景色","景色、景色","得意又受人注目、得意又受人注目"],"海邊有景色，得獎的人很受注目。"],
+    ["jx","哪一句用了「有……有……還有……」列舉展品？",["有文物，有史料，還有古城模型。","我想看看古城模型。","文物和史料在哪裡？","這座古城模型真漂亮！"],"用三個「有」把展品一一列出來。"]
+  ]],
+  [8,ZH_VOCAB_SRC,[
+    ["tk","這座高塔遠遠就看得見，是這個地方的（　）。",["地標","教育","屋頂","史料"],"容易辨認、能代表一個地方的建築可以是地標。"]
+  ]],
+  [9,ZH_TEXT,[
+    ["kw","巴拉告是哪一個族群的捕魚智慧？",["阿美族","泰雅族","布農族","排灣族"],"花蓮馬太鞍溼地的阿美族人會造巴拉告。"],
+    ["kw","「巴拉告」是什麼？",["讓魚自己住進去的魚屋","漁船的名字","釣竿的名字","水鳥的名字"],"巴拉告是阿美族人為魚打造的魚屋。"],
+    ["kw","底層用什麼材料？",["中空的大竹子","大片的葉子","細樹枝","硬石頭"],"底層的魚可以躲進中空的大竹子。"],
+    ["kw","為什麼中層對小魚比較安全？",["細樹枝讓大魚進不去","葉子擋住陽光","飼養員會趕走水鳥","中層沒有水"],"細樹枝之間的空間小，大魚進不去。"],
+    ["kw","上層的水生植物讓大魚比較不容易被誰發現？",["水鳥","小蝦","小魚","蝸牛"],"上層的植物可以遮住大魚。"],
+    ["kw","掉到細樹枝上的食物成了誰的點心？",["小魚和小蝦","站在岸上的人","樹上的鳥","地上的螞蟻"],"大魚吃剩的食物往下掉，小魚和小蝦就有點心。"],
+    ["kw","魚屋裡的魚變多後，阿美族人用什麼抓魚？",["魚網","鏟子","掃把","剪刀"],"他們拿魚網到魚屋抓魚。"],
+    ["kw","最後一段想讓我們明白什麼？",["巴拉告能捕魚，也能讓生態生生不息","魚屋只能養一條魚","一定要出海才能捕魚","好吃的魚只住在上層"],"巴拉告是兼顧捕魚和自然生態的祖先智慧。"]
+  ]],
+  [9,ZH_TOC,[
+    ["kw","〈馬太鞍的巴拉告〉用什麼文體介紹魚屋？",["說明文","詩歌","書信","遊記"],"文章說明魚屋的材料、作用和捕魚方法。"]
+  ]],
+  [9,ZH_FOCUS,[
+    ["xj","「水生（　）物」要填哪個字？",["植","直","值","置"],"「植物」要用木部的「植」。"],
+    ["xj","「（　）魚」指抓魚，應該填哪個字？",["捕","補","哺","鋪"],"「捕」有抓的意思。"],
+    ["xj","哪一組字填得對？「（　）物」「（　）線」",["植、直","直、植","植、植","直、直"],"「植物」用植，「直線」用直。"],
+    ["jx","練習句「這座魚屋——巴拉告——有三層。」中的破折號有什麼作用？",["補充魚屋的名字","表示句子在發問","表示有人正在說話","將詞語一一列出"],"中間的「巴拉告」補充說明魚屋叫什麼。"],
+    ["tk","「中空的大竹子」裡，哪個詞形容竹子裡面是空的？",["中空","竹子","底層","魚網"],"中空說的是竹子裡面的樣子。"]
+  ]],
+  [9,ZH_VOCAB_SRC,[
+    ["tk","花蓮馬太鞍有一片（　），那裡可以看見許多水生植物。",["溼地","智慧","方式","底層"],"溼地是含有很多水分的土地。"]
+  ]],
+  [10,ZH_GUIDE,[
+    ["kw","〈狐狸的故事〉由幾則狐狸小故事組成？",["兩則","一則","三則","四則"],"這課合在一起寫了兩則小故事。"],
+    ["kw","狐狸大哥沒吃到什麼？",["葡萄","香蕉","芭樂","橘子"],"狐狸大哥沒有吃到葡萄。"],
+    ["kw","狐狸大哥沒吃到葡萄，卻說葡萄酸。他在做什麼？",["安慰自己","跟朋友道謝","告訴別人葡萄熟了","邀請大家一起吃"],"他說葡萄沒什麼了不起，讓自己好過一點。"],
+    ["kw","狐狸小弟靠什麼吃到了葡萄？",["想出妙計","等狐狸大哥送給牠","向店家買來","在地上撿到"],"狐狸小弟動腦筋，想出方法吃到葡萄。"],
+    ["kw","「跳哇！加上高飛踢」寫到了什麼？",["跳和踢","坐和躺","吃和喝","看和聽"],"「跳」和「踢」都是詩裡的動作。"]
+  ]],
+  [10,ZH_TOC,[
+    ["kw","〈狐狸的故事〉用哪種文體寫伊索寓言？",["詩歌","書信","遊記","說明文"],"簡玲把寓言故事寫成了詩歌。"]
+  ]],
+  [10,ZH_FOCUS,[
+    ["zc","「犬」的偏旁「犭」加上「里」是「狸」。哪個詞用到這個字？",["狐狸","兄弟","放棄","妙計"],"「狐狸」的「狸」有部件「里」。"],
+    ["jx","詩句的末字讀起來韻母相同，讓朗讀有節奏感，這叫什麼？",["押韻","分段","縮句","照樣造句"],"詩句末尾押韻，讀起來更有節奏。"],
+    ["jx","想讓故事裡的對話更生動，可以寫出什麼？",["說話時的動作和表情","每個字的筆畫數","對話的總字數","頁碼和行數"],"動作和表情能幫我們想像說話的樣子。"]
+  ]],
+  [10,ZH_VOCAB_SRC,[
+    ["tk","狐狸小弟動腦筋，想出一個（　）。",["妙計","兄弟","狐狸","祕密"],"「妙計」是巧妙的辦法。"]
+  ]],
+  [11,ZH_TEXT,[
+    ["kw","巨人為什麼出遠門？",["拜訪朋友","找新的花園","買花種","追小鳥"],"巨人出門去拜訪朋友。"],
+    ["kw","巨人為什麼築起高牆？",["怕孩子再跑進花園","怕小鳥飛走","給朋友一個驚喜","讓大家看得見花園"],"巨人想把花園留給自己。"],
+    ["kw","孩子進不去花園時，心情如何？",["失望","得意","放心","驚喜"],"孩子們進不去，只好失望地離開。"],
+    ["kw","第二年春天到了，孩子還沒回來時，花園是什麼樣子？",["冷冷清清","鳥語花香","百花盛開","充滿笑聲"],"只剩巨人盼望樹枝長出新芽。"],
+    ["kw","孩子們後來怎麼進入花園？",["從牆上的小洞鑽進去","翻過屋頂","打開大門","搭船進去"],"圍牆上有小洞，孩子們從洞口鑽進去。"],
+    ["kw","巨人最後怎麼讓孩子自由進花園？",["拆掉圍牆","築更高的牆","蓋住小洞","把花都拔掉"],"巨人拆掉牆，把花園分享給孩子。"],
+    ["kw","巨人從築牆到拆牆，故事想告訴我們什麼？",["懂得分享會帶來快樂","越高的牆越好看","獨自玩永遠最好","小鳥只在冬天唱歌"],"有了孩子的笑聲，花園和巨人都快樂了。"],
+    ["sy","巨人看到花朵、聽到鳥唱歌，心情很「愉悅」。哪個詞意思最接近？",["快樂","害怕","傷心","生氣"],"「愉悅」就是開心、快樂。"]
+  ]],
+  [11,ZH_TOC,[
+    ["kw","〈巨人的花園〉的作者是誰？",["奧斯卡．王爾德","馮輝岳","簡玲","何佩珊"],"作者是奧斯卡．王爾德。"]
+  ]],
+  [11,ZH_FOCUS,[
+    ["xj","「去拜（　）朋友」要填哪個字？",["訪","防","仿","放"],"「拜訪」是去看望別人。"],
+    ["xj","哪一組字填得對？「拜（　）朋友」「預（　）」",["訪、防","防、訪","訪、訪","防、防"],"看望朋友用「拜訪」；事先防備用「預防」。"],
+    ["jx","「巨人築起高牆，免得孩子跑進花園」中的「免得」是什麼意思？",["為了避免","因為已經","雖然如此","一邊做一邊"],"「免得」後面接想避免發生的事。"],
+    ["zy","「鑽進」和「鑽石」，兩個「鑽」依序怎麼念？",["ㄗㄨㄢ、ㄗㄨㄢˋ","ㄗㄨㄢˋ、ㄗㄨㄢ","ㄗㄨㄢ、ㄗㄨㄢ","ㄗㄨㄢˋ、ㄗㄨㄢˋ"],"動作「鑽進」念第一聲，寶石「鑽石」念第四聲。"],
+    ["tk","「花朵綻放」的「綻放」是什麼意思？",["花朵開了","花朵謝了","樹枝折斷了","鳥飛走了"],"綻放就是花朵開放。"]
+  ]],
+  [11,ZH_VOCAB_SRC,[
+    ["cz","「拆徐圍牆」有一個錯字，這個詞怎麼寫？",["拆除","折除","折徐","拆徐"],"拆掉的「拆」和去除的「除」合起來是「拆除」。"]
+  ]],
+  [12,ZH_EXCERPT,[
+    ["kw","為什麼大家叫那隻黑貓「模仿貓」？",["牠常羨慕別人，想學別人","牠每天教別人游泳","牠很會抓老鼠","牠常躲起來睡覺"],"黑貓總是想模仿別人。"],
+    ["kw","黑貓覺得自己的尾巴怎麼樣？",["太長","太短","太粗","太細"],"牠覺得自己的毛太黑、尾巴太長、叫聲不好聽。"],
+    ["kw","黑貓學大公雞叫，聲音變成怎樣？",["沙啞","更清亮","更輕柔","像水聲"],"牠原來輕柔的聲音變得沙啞了。"],
+    ["kw","大公雞聽到黑貓的叫聲，擔心什麼？",["黑貓生病了","黑貓迷路了","黑貓肚子餓了","黑貓掉進水裡"],"大公雞緊張地問牠是不是生病了。"],
+    ["kw","黑貓跳進池塘想學誰游泳？",["大白鵝","大公雞","小魚","小鴨"],"牠看見大白鵝游得輕鬆優雅，便想跟著學。"],
+    ["kw","誰救起一直往下沉的黑貓？",["大白鵝","大公雞","農夫","小鴨"],"大白鵝趕緊把牠救起來。"],
+    ["kw","第 3 段把滴下的水珠比成什麼？",["心裡的眼淚","天上的星星","紅紅的雞冠","白鵝的羽毛"],"水珠一滴滴落下，像牠傷心時的眼淚。"],
+    ["tk","黑貓學游泳失敗後，（　）地站在岸邊。",["失落","得意","開心","輕鬆"],"牠模仿失敗，心裡失落。"]
+  ]],
+  [13,ZH_MAP3,[
+    ["jx","想弄懂「有文物，有史料，還有古城模型」在說什麼，可以先找哪個句型？",["有……有……還有……","一……就……","雖然……但是……","因為……所以……"],"句型提示我們，這句話列出三種展品。"],
+    ["jx","「是在網魚，還是在網那金黃色的波浪？」句末的問號提醒我們什麼？",["說話的人在發問","說話的人在列出人名","文章在換段","句中引了別人的話"],"看句末的問號，就知道這是一個問句。"],
+    ["kw","沿著參觀路線邊走邊寫所見，是哪種寫景方法？",["移動描寫","定點描寫","長句縮短","找段落大意"],"觀察的位置一路改變，就是移動描寫。"],
+    ["kw","站在同一個地方寫眼前景物，叫什麼？",["定點描寫","移動描寫","以因果串連","找句型"],"定點描寫的觀察位置固定。"],
+    ["kw","站在河邊先看腳邊的浪，再看遠方的夕陽，是什麼順序？",["由近到遠","由遠到近","由高到低","由東到西"],"腳邊近，遠方的夕陽遠。"],
+    ["kw","站在河邊先寫遠方的夕陽，再寫腳邊的浪，是什麼順序？",["由遠到近","由近到遠","由低到高","由古到今"],"視線先看遠處，再回到身邊。"],
+    ["kw","站著先看低處的河面，再抬頭看高處的夕陽，是什麼順序？",["由低到高","由高到低","由遠到近","由古到今"],"從低處往高處看，就是由低到高。"]
+  ]],
+  [14,ZH_MAP4,[
+    ["kw","遊記依行進路線，把不同參觀地點串起來，屬於哪種文章結構？",["以地點串連","以因果串連","長句縮短","找段落大意"],"地點是串起文章的線索。"],
+    ["kw","「巨人築牆，所以孩子進不去」是用什麼串起兩件事？",["原因和結果","兩個地點","時間和日期","顏色和大小"],"築牆是原因，孩子進不去是結果。"],
+    ["jx","「巨人築起一道高高的牆，把花園圍起來」縮短後，哪一句保留了誰用什麼圍住哪裡？",["巨人用牆圍住花園。","巨人看花。","孩子跳起來。","牆很高。"],"縮短句子時，留下巨人、牆和花園這些重點。"],
+    ["kw","找段落大意時，要找的是什麼？",["這一段最重要的意思","這一段最難寫的字","這一段最長的詞","這一段所有標點"],"段落大意幫我們記住一整段在說什麼。"],
+    ["kw","一段話依序說明魚屋底層、中層、上層放了什麼。大意是哪個？",["魚屋三層的設計","孩子的心情","小船的方向","古堡的地點"],"三層的材料都屬於魚屋的設計。"],
+    ["jx","「孩子只好失望地離開花園」裡，哪個詞可以先拿掉，仍保留誰離開哪裡？",["失望地","孩子","離開","花園"],"省去形容心情的部分，還是知道孩子離開花園。"],
+    ["kw","做摘要時，哪一種做法能把文章變短又留下重點？",["找段落大意，再用簡短的話寫下來","把每個字一個個抄下來","只抄每段最後一個字","只留下標點符號"],"先抓住主要意思，再用自己的短句說清楚。"]
+  ]]
+];
+
+const ZH_PASSAGE_FILLS=[
+  [7,ZH_TEXT,"長長的老街，有傳統餅店，有（　）。",["百年商行"],"老街有傳統餅店和百年商行。"],
+  [7,ZH_TEXT,"紅紅的夕陽，照在（　）上。",["淡水河"],"夕陽照在淡水河上。"],
+  [9,ZH_TEXT,"用阿美族的話來說，這個魚屋就叫做「（　）」。",["巴拉告"],"巴拉告是這種魚屋的名字。"],
+  [9,ZH_TEXT,"底層是（　）的大竹子。（填兩個字）",["中空"],"大竹子裡面是空的，魚可以躲進去。"],
+  [11,ZH_TEXT,"巨人出遠門去（　），過了很久還沒回來。",["拜訪朋友"],"巨人離開花園去拜訪朋友。"],
+  [11,ZH_TEXT,"孩子們正一個個從（　）鑽進花園。",["洞口"],"圍牆上有個小洞。"],
+  [12,ZH_EXCERPT,"農場裡住著一隻（　），牠認為自己的毛太黑。",["黑貓"],"模仿貓是一隻黑貓。"],
+  [12,ZH_EXCERPT,"原本輕柔的聲音卻變得（　）。",["沙啞"],"牠學公雞叫，聲音變得沙啞。"],
+  [12,ZH_EXCERPT,"沒想到身體一直往下沉，還好（　）趕緊救起牠。",["大白鵝"],"大白鵝把黑貓救起來。"],
+  [12,ZH_EXCERPT,"全身溼答答的模仿貓，（　）的站在岸邊。",["失落"],"黑貓模仿失敗，心裡很失落。"]
+];
+const ZH_SPELLING={
+  7:"統商婆蒼坡憶",
+  8:"育史型護勇附標駐",
+  9:"溼別捕層植慧",
+  10:"狐兄密入棄計壯踢",
+  11:"悅訪免盼枯隨"
+};
+const ZH_ESSAYS=[
+  [7,ZH_TEXT,"〈阿婆鐵蛋〉把鐵蛋比作什麼？寫出兩者在詩裡的共同點。",
+    "鐵蛋像古早的故事，都是愈嚼愈香。鐵蛋愈嚼愈有味道，古早的故事愈回味愈有意思。",["寫出「古早的故事」。","說明「愈嚼愈香」的共同點。"]],
+  [7,ZH_TEXT,"〈紅毛城〉裡，紅毛城看著哪兩個地方？它好像在做什麼？",
+    "紅毛城看著河口、望著海洋，好像在回憶以前的時光。",["寫出河口和海洋。","寫出回憶以前的時光。"]],
+  [8,ZH_GUIDE,"這篇遊記用什麼順序介紹參觀的地方？這樣寫能怎麼幫助讀者？",
+    "文章按照行進路線介紹。讀者可以跟著路線，知道走到哪裡、看見什麼。",["寫出按照參觀或行進路線。","說明讀者能跟著路線認識各處景物。"]],
+  [8,ZH_FOCUS,"用「有……有……還有……」介紹陳列館的三種展品。",
+    "陳列館裡有文物，有史料，還有古城模型。",["使用兩個「有」和一個「還有」。","寫出文物、史料和古城模型，順序可以換。"]],
+  [9,ZH_TEXT,"巴拉告的上層、中層和底層，各怎麼幫助住在那裡的魚？",
+    "上層的水生植物遮住大魚，中層的細樹枝讓大魚進不去，小魚比較安全，底層的中空竹子讓夜間活動的魚躲藏。",["上層遮住大魚，讓水鳥不容易發現。","中層擋住大魚，保護小魚。","底層的中空竹子讓魚躲藏。"]],
+  [9,ZH_TEXT,"為什麼說巴拉告是阿美族祖先的智慧？",
+    "祖先利用溼地造魚屋，讓魚自己住進來。這樣能用魚網捕魚，也讓溼地的生態生生不息。",["寫出讓魚住進魚屋，方便捕魚。","寫出魚有生長空間，生態能延續。"]],
+  [10,ZH_GUIDE,"狐狸大哥沒吃到葡萄，為什麼卻說葡萄酸、沒什麼了不起？",
+    "牠沒吃到葡萄，就說葡萄不好，讓自己好過一點。這是自我安慰。",["寫出牠沒吃到葡萄。","說明牠是在安慰自己。"]],
+  [10,ZH_GUIDE,"狐狸大哥和狐狸小弟吃到葡萄了嗎？分別說明。",
+    "大哥沒吃到葡萄，就說葡萄酸。小弟想出妙計，吃到了葡萄。",["大哥沒吃到，說葡萄酸。","小弟靠妙計吃到葡萄。"]],
+  [11,ZH_TEXT,"巨人為什麼拆掉圍牆？",
+    "巨人發現孩子的笑聲讓花園快樂起來，於是拆牆，讓孩子可以自由進來玩。",["寫出巨人明白孩子的笑聲帶來快樂。","寫出拆牆是為了讓孩子自由來玩。"]],
+  [11,ZH_TEXT,"從發現孩子在花園玩，到和孩子一起玩，巨人的心情怎麼變化？",
+    "巨人先因為孩子進來而生氣。花園冷清時，他盼望花再開。等孩子回來，花園又熱鬧了，他也很高興。",["先因孩子進來而生氣。","花園冷清時盼望花再開。","孩子回來後變得高興。"]],
+  [12,ZH_EXCERPT,"黑貓學大公雞叫，為什麼難為情地走開？",
+    "牠學公雞叫，聲音卻變得沙啞。公雞問牠是不是生病了，牠聽了覺得難為情。",["寫出聲音變沙啞。","寫出公雞以為牠可能生病了。"]],
+  [12,ZH_EXCERPT,"大白鵝救起黑貓後，黑貓為什麼失落？",
+    "黑貓本來想學大白鵝優雅地游泳，跳下水卻一直往下沉。牠模仿失敗，所以很失落。",["寫出牠想模仿大白鵝游泳。","寫出牠往下沉，模仿失敗。"]],
+  [13,ZH_MAP3,"你站在淡水河邊，看到腳邊的小浪和遠方的夕陽。用「由近到遠」的順序寫一句話。",
+    "我先看到腳邊的小浪，再看見遠方紅紅的夕陽。",["先寫近處的小浪。","再寫遠方的夕陽。"]],
+  [13,ZH_MAP3,"沿著路線邊走邊寫所見，和站在原地寫景，有什麼不同？",
+    "移動描寫會換觀察的地方，沿路寫所見。定點描寫站在同一個地方，可以把視線從近處移到遠處。",["說明移動描寫會換觀察位置。","說明定點描寫的觀察位置固定。"]],
+  [14,ZH_MAP4,"把長句縮短，保留誰做了什麼：「巨人築起一道高高的牆，把花園圍起來。」",
+    "巨人用牆圍住花園。",["保留做這件事的人：巨人。","保留動作和對象：用牆圍住花園。"]],
+  [14,ZH_MAP4,"巨人築牆後，孩子失望地離開。用「因為……所以……」說清楚原因和結果。",
+    "因為巨人築牆，孩子進不去，所以他們失望地離開了。",["說明原因：巨人築牆，孩子進不去。","說明結果：孩子失望地離開。"]]
+];
+ZH_FINAL.forEach(([l,src,items],group)=>items.forEach(([ty,q,[a,...o],e],i)=>{
+  Q.push({s:"zh",id:`ZF${l}-${ty}-${group}-${i}`,l,ty,q,a,o,e,src});
+}));
+for(const [lesson,chars] of Object.entries(ZH_SPELLING)){
+  const l=Number(lesson);
+  for(const ch of chars){
+    const [,zy,,,word]=CHARS[l].find(row=>row[0]===ch);
+    const q=`看注音寫國字（依本課生字表）：${word.replace(ch,`（${zy}）`)}`;
+    Q.push({s:"zh",id:`ZF${l}-gz-${ch}`,l,ty:"gz",kind:"fill",q,a:ch,acc:[ch,word],e:`這個詞是「${word}」。`,src:ZH_VOCAB_SRC});
+  }
+}
+ZH_PASSAGE_FILLS.forEach(([l,src,line,acc,e],i)=>{
+  Q.push({s:"zh",id:`ZF${l}-kw-fill-${i}`,l,ty:"kw",kind:"fill",q:`依課文填空：${line}`,a:acc[0],acc,e,src});
+});
+ZH_ESSAYS.forEach(([l,src,q,ref,pts],i)=>{
+  Q.push({s:"zh",id:`ZF${l}-kw-essay-${i}`,l,ty:"kw",kind:"essay",q,a:ref,ref,pts,src});
+});
 
 /* ===================== 建題：數學（翰林三上 1～4 單元，程式自動出題） ===================== */
 const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -1365,20 +1639,219 @@ const EN_ESSAY=[
 EN_ESSAY.forEach(([l,q,ref,pts],i)=>Q.push({s:"en",id:`XE-en-${l}-${i}`,l,ty:"jx",kind:"essay",q,a:ref,ref,pts,e:ref}));
 window.__kindCounts=()=>{const o={};Object.keys(SUBJ).forEach(s=>{const l=Q.filter(q=>q.s===s),f=l.filter(q=>q.kind==="fill").length,e=l.filter(q=>q.kind==="essay").length;o[s]={mc:l.length-f-e,fill:f,essay:e,total:l.length};});return o;};
 
+/* 三上英語期末：五常 115 英語教學計畫、Review 2 與期中考卷題型 */
+const EF_SCOPE="依五常 115 英語教學計畫、114 同校期末範圍框「第三課～第四課」整理。Review 2 為 Units 1–4 綜合複習。115 正式範圍通知尚未取得，請以課本為準。";
+const EF_SECTIONS=[
+  ["A","Listen and Mark 1, 2, 3",2,[3,3],"聽三個單字，依序幫單字卡標號。"],
+  ["B","Listen and Mark 1, 2, 3, 4",1,[8],"聽四個單字，依序幫圖片標號。"],
+  ["C","Listen and Circle",6,[2,2,2,2,2,2],"聽一個單字，選出聽到的拼法。"],
+  ["D","Listen and Number 1–5",1,[10],"聽五段句子，依序幫情境圖標號。"],
+  ["E","Listen and Choose",5,[3,3,3,3,2],"聽問句，選出合適的回答。"],
+  ["F","Read and Choose",6,[2,2,2,2,2,2],"讀對話，選出空格裡的字。"],
+  ["G","Read and Count",4,[2,2,2,2],"拍手數音節，選出音節數。"],
+  ["H","Read and Match",1,[6],"每次先點一句，再點對應的圖片。"],
+  ["I","Read and Write",4,[2,2,2,2],"算出答案，拼出英文數字。"],
+  ["J","Read and Write",4,[2,2,2,2],"把底線字改成縮寫，留意大寫和撇號。"],
+  ["K","Answer the Question",4,[2,2,2,2],"依圖或提示寫完整答句，每句要有大寫開頭與標點。"]
+];
+const EF_NUM="one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split(" ");
+const EF_PHONICS={3:["van","vat","vet","fan","fat","fun"],4:["zip","Zack","zit","sip","sack","sock"]};
+const EF_FOCUS=[
+  ["數字拼字","eihgteen → eighteen；ninteen → nineteen；thirteen 漏 i → thirteen。"],
+  ["疑問詞＋主詞＋be 動詞","How → Who；He → He's。Who is he? He's my brother."],
+  ["完整造句","It sunny and hot. → It's sunny and hot.；No, he isn't. he's thirsty. → No, he isn't. He's thirsty."],
+  ["圖片細節","比一比 hot、warm、cool、cold 的溫度，再看清楚果汁、牛奶、茶和水。"]
+];
+const EF_ITEMS=[];
+function efAdd(ty,l,kind,q,a,e,extra={}){
+  const n=EF_ITEMS.filter(x=>x.ty===ty&&x.l===l).length;
+  EF_ITEMS.push({s:"en",id:`EF-${ty}-${l}-${n}`,l,ty,kind,q,a,e,
+    src:l<3?"期中複習（Review 2）・五常 115 英語教學計畫／期中考卷":`五常 115 英語教學計畫・Unit ${l}・期中考卷 ${ty} 題型`,...extra});
+}
+function efMC(ty,l,q,a,o,e,extra){
+  efAdd(ty,l,"mc",q,a,e,{o,...extra});
+}
+function efWindow(list,start,n){return Array.from({length:n},(_,i)=>list[(start+i)%list.length]);}
+function efOrder(ty,l,script,cards,e,focus){
+  efAdd(ty,l,"order",`聽完後，依序點選${ty==="A"?"單字":"圖片"}標上 1～${cards.length}。`,
+    cards.map((_,i)=>i),e,{script,cards,focus});
+}
+const efFood=(l,w)=>EN_WORDS[l].find(x=>x[0]===w)[2];
+function efThermo(level){
+  const colors=["#4388da","#42aabc","#e69c36","#dd503d"];
+  const icons=["🥶","🍃","🌤️","🥵"];
+  const y=46-level*11,c=colors[level];
+  return `<span class="ef-thermo" aria-hidden="true"><svg width="42" height="64" viewBox="0 0 42 64"><path d="M15 44V10a6 6 0 0 1 12 0v34a11 11 0 1 1-12 0Z" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><path d="M21 ${y}V53" stroke="${c}" stroke-width="6" stroke-linecap="round"/><circle cx="21" cy="53" r="7" fill="${c}"/><path d="M31 15h6m-6 11h6m-6 11h6m-6 11h6" stroke="var(--ink)" stroke-width="2"/></svg><span>${icons[level]}</span></span>`;
+}
+const EF_TEMPS=["cold","cool","warm","hot"];
+for(const l of [3,4]){
+  const words=EN_WORDS[l].map(x=>x[0]);
+  for(let i=0;i<5;i++){
+    const seq=efWindow(words.concat(EF_PHONICS[l]),i*2,3);
+    efOrder("A",l,seq,seq,"聽一個就記下一個號碼，依照播放的順序排列。");
+  }
+  for(let i=0;i<3;i++){
+    const seq=efWindow(words,i*2,4);
+    efOrder("B",l,seq,seq.map(w=>efFood(l,w)),"先看清楚每張圖是什麼，再按聽到的順序標號。",3);
+    const scenes=efWindow(words,i*2,5).map((w,j)=>{
+      const yes=j%2===0;
+      return [`Do you ${l===3?`like ${w}`:`want some ${w}`}? ${yes?"Yes, I do.":"No, I don't."}`,efFood(l,w)+(yes?"👍":"👎")];
+    });
+    efOrder("D",l,scenes.map(x=>x[0]),scenes.map(x=>x[1]),"先聽食物或飲料，再聽 Yes 或 No，對照圖上的手勢。");
+  }
+  const sets=l===3?[["van","fan"],["vat","fat"],["vet","van","fan"],["fun","fat","vet"]]
+    :[["zip","sip"],["Zack","sack"],["zit","zip","sip"],["sock","sack","Zack"]];
+  sets.forEach((set,i)=>(i<2?set:set.slice(0,1)).forEach(w=>{
+    efMC("C",l,"聽一個單字，圈出聽到的字。",w,set.filter(x=>x!==w),`聽到的是 ${w}，留意第一個音和後面的音。`,{say:w,auto:true});
+  }));
+  words.forEach((w,i)=>{
+    const naming=l===3&&i%2===0;
+    const yes=(l===3?Math.floor(i/2):i)%2===0;
+    const picture=naming?efFood(l,w).repeat(2):efFood(l,w)+(yes?"👍":"👎");
+    const say=naming?`What are ${i%4===0?"these":"those"}?`:l===3?`Do you like ${w}?`:`Do you want some ${w}?`;
+    const a=naming?`They're ${w}.`:yes?"Yes, I do.":"No, I don't.";
+    const options=naming?["Yes, I am.","Yes, I do."]:["Yes, I do.","No, I don't.","Yes, I am."].filter(x=>x!==a);
+    const explanation=naming?"What are these／those? 用 They're 加上複數名詞回答。":`圖上的${yes?"👍":"👎"}表示${l===3?(yes?"喜歡":"不喜歡"):(yes?"想要":"不想要")}，所以回答 ${a}`;
+    efMC("E",l,`<span class="big">${picture}</span><br>聽問句，選出合適的答句。`,a,options,explanation,{say,auto:true,picture});
+  });
+  for(let i=0;i<3;i++){
+    const rows=efWindow(words,i*2,6).map(w=>[
+      l===3?`They're ${w}.`:`I want some ${w}.`,efFood(l,w).repeat(l===3?2:1)]);
+    efAdd("H",l,"match","先點句子，再選對應的圖片。",rows.map((_,j)=>j),
+      "圈出句中的食物或飲料，再找圖上對應的東西。",{sentences:rows.map(x=>x[0]),cards:rows.map(x=>x[1]),focus:3});
+  }
+}
+for(let i=0;i<4;i++){
+  const seq=efWindow(EF_TEMPS,i,4);
+  efOrder("B",1,seq,seq.map(w=>efThermo(EF_TEMPS.indexOf(w))),"溫度計從最低到最高是 cold → cool → warm → hot。",3);
+}
+for(const [l,sets] of [[1,[["den","ten"],["dot","tot"],["duck","tuck"]]],[2,[["cut","gut"],["thirty","thirsty"]]],[0,[["bit","pit"],["big","pig"],["Ben","pen"]]]]){
+  sets.forEach(set=>set.forEach(w=>efMC("C",l,"聽一個單字，圈出聽到的字。",w,set.filter(x=>x!==w),`聽到的是 ${w}，留意兩個字不同的音。`,{say:w,auto:true})));
+}
+for(const [l,say,a,o,e] of [
+  [0,"Is he a driver?","Yes, he is.",["Yes, I am.","Yes, she is."],"問 he，回答也用 he 搭配 is。"],
+  [1,"How's the weather?","It's windy.",["I'm tired.","Yes, I do."],"問天氣，回答用 It's 加上天氣。"],
+  [2,"Are you hungry?","Yes, I am.",["Yes, he is.","Yes, I do."],"Are you 問句要用 I am 回答。"],
+  [2,"Is she tired?","Yes, she is.",["Yes, he is.","Yes, I am."],"問 she，回答用 she 搭配 is。"]
+])efMC("E",l,"聽問句，選出合適的答句。",a,o,e,{say,auto:true});
+const EF_DIALOGUES=[
+  [3,"(　) are these? — They're bananas.","What","Who","How","問這些是什麼，用 What。"],
+  [3,"What (　) those? — They're oranges.","are","is","am","those 指多個，要用 are。"],
+  [3,"What are these? — (　) apples.","They're","It's","I'm","these 指多個，回答用 They're。"],
+  [3,"(　) you like apples? — Yes, I do.","Do","Are","Is","問喜不喜歡，用 Do you like …?"],
+  [3,"Do you like bananas? — Yes, I (　).","do","am","is","Do you 問句用 I do 回答。"],
+  [3,"Do you like apples? — No, I (　). I like bananas.","don't","isn't","am","不喜歡用 No, I don't. 回答。"],
+  [4,"(　) you want some pizza? — Yes, I do.","Do","Are","Is","問想不想要，用 Do you want …?"],
+  [4,"Do you want some cake? — Yes, I (　).","do","am","are","問 Do you，答 Yes, I do.。"],
+  [4,"Do you want some tea? — No, I (　).","don't","isn't","am","不想要用 No, I don't.。"],
+  [4,"Do you want (　) milk? — Yes, we do.","some","these","those","some milk 表示一些牛奶。"],
+  [4,"Do you (　) some rice? — Yes, I do.","want","are","is","want 表示想要。"],
+  [4,"(　) one? — This one.","Which","Who","How","Which one? 是問「哪一個？」。"],
+  [0,"(　) is he? — He's my brother.","Who","How","What","問他是誰，用 Who。",1],
+  [0,"Who (　) he? — He's my brother.","is","are","am","he 搭配 is。",1],
+  [0,"Who is he? — (　) my brother.","He's","He","I'm","He's 是 He is，要有 be 動詞。",1],
+  [0,"(　) he a driver? — Yes, he is.","Is","Are","Do","he 搭配 is。",1],
+  [1,"(　) the weather? — It's sunny.","How's","Who's","What are","問天氣用 How's the weather?。",1],
+  [1,"How (　) the weather? — It's rainy.","is","are","am","How's 就是 How is。",1],
+  [1,"How's the weather? — (　) windy.","It's","It","They're","It's 是 It is，要有 be 動詞。",1],
+  [2,"(　) he tired? — Yes, he is.","Is","Are","Do","he 搭配 is。",1],
+  [2,"Is she tired? — Yes, she (　).","is","am","are","she 搭配 is。",1],
+  [2,"(　) you hungry? — Yes, I am.","Are","Is","Do","問句裡 you 搭配 are。",1],
+  [2,"Are you thirsty? — Yes, I (　).","am","is","are","答句裡 I 搭配 am。",1]
+];
+EF_DIALOGUES.forEach(([l,q,a,b,c,e,focus])=>efMC("F",l,q,a,[b,c],e,{focus}));
+const EF_SYLLABLES=[
+  [3,"apples","ap-ples"],[3,"bananas","ba-na-nas"],[3,"oranges","or-an-ges"],[3,"watermelons","wa-ter-mel-ons"],
+  [3,"hamburgers","ham-bur-gers"],[3,"hot dogs","hot-dogs"],[3,"sandwiches","sand-wich-es"],
+  [4,"juice","juice"],[4,"milk","milk"],[4,"tea","tea"],[4,"water","wa-ter"],[4,"cake","cake"],
+  [4,"ice cream","ice-cream"],[4,"pizza","piz-za"],[4,"rice","rice"],
+  [1,"weather","weath-er"],[1,"sunny","sun-ny"],[1,"rainy","rain-y"],[1,"cloudy","cloud-y"],[1,"windy","wind-y"],
+  [2,"hungry","hun-gry"],[2,"thirsty","thirs-ty"],[2,"full","full"],[2,"angry","an-gry"],[2,"happy","hap-py"],
+  [0,"konnichiwa","kon-ni-chi-wa"],[0,"marhaban","mar-ha-ban"],[0,"sesame","ses-a-me"],
+  [0,"sixteen","six-teen"],[0,"seventeen","sev-en-teen"],[0,"eighteen","eight-teen"],[0,"nineteen","nine-teen"],[0,"twenty","twen-ty"]
+];
+EF_SYLLABLES.forEach(([l,w,parts],i)=>{
+  const a=String(parts.split("-").length);
+  efMC("G",l,`<span class="big">${w}</span><br>這個字有幾個音節？`,a,["1","2","3","4"].filter(x=>x!==a),
+    `拍手數音節：${parts}，共 ${a} 個音節。`,{word:w,...(i>=28?{focus:0}:{})});
+});
+for(let i=0;i<3;i++){
+  const rows=efWindow(EF_TEMPS,i,4).map(w=>[`It's ${w}.`,efThermo(EF_TEMPS.indexOf(w))]);
+  rows.push(["It's sunny.","☀️"],["It's rainy.","🌧️"]);
+  efAdd("H",1,"match","讀句子，配對天氣圖或溫度計。",[0,1,2,3,4,5],
+    "cold 最冷，往上是 cool、warm、hot。sunny 看太陽，rainy 看雨滴。",{sentences:rows.map(x=>x[0]),cards:rows.map(x=>x[1]),focus:3});
+}
+function efEquation(n,x,op){
+  const y=op==="+"?n-x:x-n;
+  return {q:`${EF_NUM[x-1]} ${op} ${EF_NUM[y-1]} = ______`,a:EF_NUM[n-1],operands:[x,op,y],
+    e:`${x} ${op} ${y} = ${n}，英文拼成 ${EF_NUM[n-1]}。`};
+}
+for(let n=1;n<=20;n++){
+  const plus=n>1&&n%2===0;
+  const eq=efEquation(n,plus?Math.min(2,n-1):n+1,plus?"+":"−");
+  efAdd("I",0,"fill",eq.q,eq.a,eq.e,{operands:eq.operands,focus:0,grading:"number"});
+  if(n>=11){
+    const extra=efEquation(n,n-3,"+");
+    efAdd("I",0,"fill",extra.q,extra.a,extra.e,{
+      operands:extra.operands,focus:0,grading:"number",
+      make:()=>efEquation(n,1+Math.floor(Math.random()*(n-1)),"+")
+    });
+  }
+}
+const EF_CONTRACTIONS=[
+  [3,"<u>They are</u> apples.","They are","They're"],
+  [3,"<u>They are</u> bananas.","They are","They're"],
+  [3,"What are those? <u>They are</u> oranges.","They are","They're"],
+  [3,"<u>They are</u> sandwiches.","They are","They're"],
+  [3,"Do you like apples? No, I <u>do not</u>.","do not","don't"],
+  [3,"Do you like hot dogs? No, I <u>do not</u>.","do not","don't"],
+  [4,"Do you want some milk? No, I <u>do not</u>.","do not","don't"],
+  [4,"Do you want some tea? No, I <u>do not</u>.","do not","don't"],
+  [4,"Do you want some rice? No, we <u>do not</u>.","do not","don't"],
+  [4,"Do you want some cake? No, we <u>do not</u>.","do not","don't"],
+  [1,"<u>How is</u> the weather?","How is","How's"],
+  [1,"<u>It is</u> sunny.","It is","It's"],
+  [2,"No, he <u>is not</u>.","is not","isn't"],
+  [2,"<u>I am</u> hungry.","I am","I'm"],
+  [2,"<u>He is</u> tired.","He is","He's"],
+  [2,"<u>She is</u> thirsty.","She is","She's"],
+  [0,"No, <u>he is</u> not.","he is","he's"]
+];
+EF_CONTRACTIONS.forEach(([l,q,from,a])=>efAdd("J",l,"fill",q+"<br>把底線的字改成縮寫。",a,
+  `${from} → ${a}。${/^[A-Z]/.test(a)?"句首要大寫。":"這裡在句中，縮寫要小寫。"}`,{from,grading:"contraction"}));
+function efSentence(l,prompt,picture,a,grammar,focus=2,accepted=[a]){
+  efAdd("K",l,"fill",`<span class="big">${picture}</span><br>${prompt}<br><span class="muted">請寫完整答句。</span>`,a,
+    "每一句開頭要大寫，句尾要有標點。再檢查主詞和動詞。",{grading:"sentence",grammar,focus,accepted});
+}
+EN_WORDS[3].forEach(([w,,em],i)=>efSentence(3,i%2?"What are those?":"What are these?",em.repeat(2),`They're ${w}.`,"are"));
+EN_WORDS[4].forEach(([w,,em],i)=>{
+  const yes=i%2===0;
+  const accepted=yes?["Yes, I do.",`Yes, I do. I want some ${w}.`]:["No, I don't."];
+  efSentence(4,`Do you want some ${w}? ${yes?"（想要）":"（不想要）"}`,em,accepted[0],"do",2,accepted);
+});
+efSentence(0,"Who is he?（他是我的哥哥或弟弟）","👦","He's my brother.","is");
+efSentence(1,"How's the weather?（晴朗又炎熱，請用一句回答）","☀️🥵","It's sunny and hot.","is");
+["sunny","rainy","cloudy","windy"].forEach(w=>efSentence(1,"How's the weather?",efFood(1,w),`It's ${w}.`,"is"));
+efSentence(2,"Is he tired?（不累，他口渴。請用兩句回答）","👦🥤","No, he isn't. He's thirsty.","is");
+efSentence(2,"Is she thirsty?（口渴）","👧🥤","Yes, she is.","is",2,["Yes, she is.","Yes, she is. She's thirsty."]);
+efSentence(2,"Are you hungry?（肚子餓）","🍽️","Yes, I am.","am",2,["Yes, I am.","Yes, I am. I'm hungry."]);
+efSentence(2,"Are you thirsty?（不口渴）","🥤","No, I'm not.","am");
+Q.push(...EF_ITEMS);
+
 const QMAP=Object.fromEntries(Q.map(q=>[q.id,q]));
 
 /* ===================== 科目設定 ===================== */
 const SUBJ={
-  zh:{name:"國語",icon:"📗",title:"國語：康軒三上 第 1～6 課",units:LESSONS,label:n=>`第${n}課`,types:TYPES,
+  zh:{name:"國語",icon:"📗",title:"國語：康軒三上 第 1～6 課（期中）、第 7～12 課（期末）",units:LESSONS,label:n=>`第${n}課`,types:TYPES,
       sections:[["zy",6],["gz",6],["xj",6],["bs",3],["bh",3],["tk",8],["sy",5],["jx",4],["cz",3],["zc",2],["kw",4]],
-      wait:"等課本照片",
-      note:"題目都是依課文整理後由 AI 出的模擬題，各課生字以網路上公開的課文資料整理，可能和課本的生字表有出入，請以課本和習作為準。期末範圍（推估為第七～十二課，第十二課 115 學年改成〈模仿貓〉）的題庫要等課本照片，目前還沒有。"},
+      final:[7,8,9,13,10,11,12,14],finalSections:[["zy",5],["bs",4],["bh",4],["tk",5],["xj",3],["jx",5],["kw",10]],
+      note:"期末依康軒 115 學年目次、公開課文及教學資料整理。第十二課〈模仿貓〉是 115 學年新課，只用康軒官方節錄。沒有公開原文的部分只依已確認的重點出題。第七～十一課的生字詞參考教育雲 112 學年資料。公開資料整理，請以課本為準。"},
   math:{name:"數學",icon:"🔢",title:"數學：翰林三上 第 1～4 單元（期中）、第 6～9 單元（期末）",units:[{n:1,t:"10000 以內的數"},{n:2,t:"10000 以內的加減"},{n:3,t:"毫米與數線"},{n:4,t:"乘法"},{n:6,t:"除法"},{n:7,t:"公斤與公克"},{n:8,t:"分數"},{n:9,t:"列表與規律"}],label:n=>`第${n}單元`,
       types:{sz:"數與位值",bd:"比大小與觀念",js:"計算",dw:"長度單位",tx:"看尺和數線",yy:"應用題",cf:"除法",gg:"公斤與公克",fs:"分數",bl:"表格與規律"},repeat:true,
       sections:[["sz",8],["bd",5],["js",10],["dw",6],["tx",5],["yy",6]],
       final:[6,7,8,9],finalSections:[["cf",10],["gg",8],["fs",8],["bl",6],["yy",8]],
       note:"數學題由程式依單元重點自動出題，每次數字都不一樣，可以一直練。期末範圍「第 6～9 單元（除法、公斤與公克、分數、列表與規律）」是依學校 115 學年的教學進度推估（和上一年同校的期末範圍相同），題目依翰林公開目錄和學校教學計畫的重點整理，只用三年級課綱層級的概念（沒有課本特有的情境題，也沒有「學習加油讚」）；除法只出九九乘法範圍內的整除，不出有餘數的題目（沒有資料確認三上是否教到餘數）；分數只出同分母比較，不出加減。第五單元「角與形狀」是期中範圍，目前沒有題庫。請以課本和老師公布的範圍表為準。"},
-  en:{name:"英語",icon:"🔤",title:"英語：翰林 Here We Go 3 Starter～Unit 4",units:EN_UNITS,label:n=>n===0?"Starter":`Unit ${n}`,
+  en:{name:"英語",icon:"🔤",title:"三上英語期末考｜翰林 Here We Go 3",units:EN_UNITS,label:n=>n===0?"Starter":`Unit ${n}`,
       types:{ting:"聽力",py:"自然發音",pic:"看圖選字",ch:"單字意思",en:"中翻英",pin:"拼字",jx:"句型"},
       sections:[["ting",8],["py",4],["pic",6],["ch",6],["en",4],["pin",4],["jx",8]],
       final:[3,4],finalSections:[["ting",8],["pic",6],["ch",6],["en",6],["pin",4],["jx",10]],
@@ -1398,6 +1871,8 @@ const SUBJ={
 };
 Object.values(SUBJ).forEach(v=>{const base=v.label;v.label=n=>{const u=v.units.find(x=>x.n===n);return u&&u.lab?u.lab:base(n);};});
 ["math","sci","en"].forEach(k=>{SUBJ[k].note+=" 期末範圍的單元另外有「填空題」（自己打字，電腦批改）和「問答題」（"+(k==="math"?"寫算式和計算過程，最後的答案電腦批改，算式過程自己對照":"寫下原因或句子，看參考答案和得分重點自己判分")+"），內容都只來自上面已經整理的重點。問答題不放進模擬考和魔王關。國語、社會等課本照片後再加入。";});
+SUBJ.en.note=EF_SCOPE+" 英語期中原有練習涵蓋 Starter～Unit 2。仿期末考卷 A–K 的題型參照五常 115 英語期中考卷，縮寫、拼字和完整答句由電腦批改。既有問答題可自行對照參考答案。";
+Object.assign(SUBJ.en.types,Object.fromEntries(EF_SECTIONS.map(([ty,title])=>[ty,`${ty}. ${title}`])));
 let CUR="zh";
 const SUB=()=>SUBJ[CUR];
 const subQ=()=>Q.filter(q=>q.s===CUR);
@@ -1405,6 +1880,12 @@ const unitName=(q)=>{const U=SUBJ[q.s];const u=U.units.find(x=>x.n===q.l);return
 
 /* 題目實例：數學每次重新出數字，選擇題每次重新洗牌 */
 function inst(q){
+  if(q.id.startsWith("EF")){
+    const I={...q,...(q.make?q.make():{}),_ef:true};
+    if(q.kind==="mc"){I.opts=shuffle([I.a,...I.o]);I.kind=null;}
+    if(efGridKind(I))I.cardOrder=shuffle(I.cards.map((_,i)=>i));
+    return I;
+  }
   if(q.kind){ // 填空題／問答題
     const I=q.make?Object.assign({},q.make()):{q:q.q,a:q.a,e:q.e,acc:q.acc,ref:q.ref,pts:q.pts};
     I.kind=q.kind;I.input=false;
@@ -1416,8 +1897,16 @@ function inst(q){
   if(!I.input)I.opts=I.fixed?I.fixed.slice():shuffle([String(I.a),...(I.o||[]).map(String)]);
   I.a=String(I.a);return I;}
 const norm=v=>String(v==null?"":v).replace(/[,\s，]/g,"");
-const isRight=(I,v)=>I.kind==="fill"?matchAcc(v,I.acc):I.input?norm(v)===norm(I.a)&&norm(v)!=="":v===I.a;
-const ansText=I=>I.kind==="fill"?I.acc.slice(0,3).join("　或　"):I.a;
+function isRight(I,v){
+  if(I._ef){
+    if(efGridKind(I))return efCorrectParts(I,v)===I.a.length;
+    if(I.grading==="sentence")return checkSentence(v,I).ok;
+    if(I.grading==="number")return String(v??"").trim().toLowerCase()===I.a;
+    if(I.grading==="contraction")return efQuotes(v)===I.a;
+  }
+  return I.kind==="fill"?matchAcc(v,I.acc):I.input?norm(v)===norm(I.a)&&norm(v)!=="":v===I.a;
+}
+const ansText=I=>I._ef?efAnswer(I,I.a):I.kind==="fill"?I.acc.slice(0,3).join("　或　"):I.a;
 /* 輸入框：處理中文輸入法選字（composing）時按 Enter 不要送出 */
 function bindIME(el,onEnter){let comp=false,ce=0;
   el.addEventListener("compositionstart",()=>{comp=true;});
@@ -1425,8 +1914,182 @@ function bindIME(el,onEnter){let comp=false,ce=0;
   el.addEventListener("keydown",e=>{if(e.key!=="Enter")return;if(e.isComposing||e.keyCode===229||comp||Date.now()-ce<40)return;e.preventDefault();onEnter();});}
 const TXT_ATTR='autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"';
 function fillHTML(val,done){return `<input type="text" class="fillin" id="fillIn" value="${esc(val)}" ${done?"disabled":""} ${TXT_ATTR} enterkeyhint="done" placeholder="在這裡輸入答案" aria-label="填寫答案">${done?"":`<button class="btn wide fillgo" id="fillGo" disabled>送出</button>`}`;}
+const sourceLine=q=>q.src?`<div class="muted">📌 出題依據：${esc(q.src)}</div>`:"";
 const listHTML=(a,tag)=>`<${tag||"ul"} class="rvl">${a.map(x=>`<li>${x}</li>`).join("")}</${tag||"ul"}>`;
-function speak(t){try{if(!t||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.8;const v=speechSynthesis.getVoices().find(x=>/en[-_]US/i.test(x.lang));if(v)u.voice=v;speechSynthesis.speak(u);}catch(e){}}
+const efQuotes=s=>String(s??"").replace(/[‘’]/g,"'").trim();
+function efExpand(s){
+  return efQuotes(s).toLowerCase().replace(/\b(it's|they're|don't|isn't|i'm|he's|she's|how's)\b/g,w=>({
+    "it's":"it is","they're":"they are","don't":"do not","isn't":"is not","i'm":"i am","he's":"he is","she's":"she is","how's":"how is"
+  })[w]);
+}
+const efContent=s=>efExpand(s).replace(/[.?!,]/g," ").replace(/\s+/g," ").trim();
+const efClauses=s=>s.split(/[.!?]+/).map(x=>x.trim()).filter(Boolean);
+function checkSentence(answer,item){
+  const s=efQuotes(answer),parts=efClauses(s),issues=[];
+  const lowercaseStart=parts.some(p=>/^[a-z]/.test(p.replace(/^[\s"'(]+/,"")));
+  if(lowercaseStart||/\bi\b/.test(s))issues.push("capital");
+  const accepted=item.accepted||item.acc||[item.a];
+  const matching=accepted.find(a=>efContent(a)===efContent(s));
+  if(!/[.?!]$/.test(s)||(matching&&efClauses(matching).map(efContent).join("|")!==parts.map(efContent).join("|")))issues.push("punctuation");
+  const verb=item.grammar;
+  if(verb){
+    const re=new RegExp(`\\b${verb}\\b`);
+    const expected=accepted.map(efClauses);
+    const sameLength=expected.filter(p=>p.length===parts.length);
+    const candidates=sameLength.length?sameLength:expected;
+    const hasVerb=p=>re.test(efExpand(p));
+    const missing=sameLength.length
+      ?candidates.every(p=>p.some((clause,i)=>hasVerb(clause)&&!hasVerb(parts[i])))
+      :(efExpand(s).match(new RegExp(re.source,"g"))||[]).length<Math.min(...candidates.map(p=>p.filter(hasVerb).length));
+    if(missing)issues.push(verb==="do"?"missing_do":"missing_be");
+  }
+  if(!matching)issues.push("content");
+  return {ok:issues.length===0,issues};
+}
+window.__checkSentence=checkSentence;
+function efCorrectParts(I,v){
+  if(!Array.isArray(v))return 0;
+  return I.a.filter((x,i)=>x===v[i]).length;
+}
+function efGridKind(I){return I.kind==="order"||I.kind==="match";}
+function efAnswer(I,v){
+  if(!Array.isArray(v))return esc(v??"");
+  if(I.kind==="order"){
+    const cards=v.map((j,i)=>`<span class="ef-answer"><b>${i+1}</b> ${I.cards[j]}</span>`);
+    return `<div class="ef-answers">${cards.join("")}</div>`;
+  }
+  return I.sentences.map((s,i)=>`<div class="ef-answer">${i+1}. ${esc(s)} → ${v[i]==null?"（未配對）":I.cards[v[i]]}</div>`).join("");
+}
+function efFeedback(I,v){
+  if(!I.grading||v==null)return "";
+  if(I.grading==="sentence"){
+    const {issues}=checkSentence(v,I);
+    const be={is:"is（It is / It's；He is / He's；She is / She's）",are:"are（They are / They're）",am:"am（I am / I'm）"};
+    const hints={
+      capital:"每一句的第一個字母都要大寫，句點後的新句子也要大寫；「I（我）」永遠大寫。",
+      punctuation:"每一句的句尾都要有標點（.、? 或 !）。",
+      missing_be:`漏了 be 動詞 ${be[I.grammar]}。`,
+      missing_do:"漏了 do／don't。用 Yes, I do. 或 No, I don't. 回答。",
+      content:"對照題目的圖片或提示，確認答句的意思和用字。"
+    };
+    return issues.length?listHTML(issues.map(k=>esc(hints[k]))):"";
+  }
+  if(I.grading==="contraction"){
+    return efQuotes(v).toLowerCase()===I.a.toLowerCase()
+      ?"檢查縮寫的大小寫，照原句的位置寫。":"檢查縮寫的字母和撇號（' 或 ’）。";
+  }
+  const written=String(v).trim().toLowerCase();
+  const diff=(word,other)=>[...word].map((ch,i)=>ch===other[i]?esc(ch):`<mark>${esc(ch)}</mark>`).join("");
+  return `<div>拼字比較：${diff(written,I.a)} → ${diff(I.a,written)}</div>`;
+}
+function efGridHTML(I,v,done,exam=false){
+  const match=I.kind==="match";
+  const pictureCard=["B","D","H"].includes(I.ty)?" ef-card-picture":"";
+  return `${match?`<div class="ef-sentences">${I.sentences.map((s,i)=>`<button class="btn ghost" data-ef-sentence="${i}" ${done?"disabled":""}>${v[i]!=null?"✓ ":""}${i+1}. ${esc(s)}</button>`).join("")}</div>`:""}
+    <div class="ef-cards">${I.cardOrder.map(j=>{
+      const pos=v.indexOf(j),badge=pos<0?"":pos+1;
+      return `<button class="btn ghost ef-card${pictureCard}" data-ef-card="${j}" aria-label="卡片 ${I.cardOrder.indexOf(j)+1}${badge?`，已標 ${badge}`:""}" ${done?"disabled":""}>${badge?`<b class="ef-badge">${badge}</b>`:""}${I.cards[j]}</button>`;
+    }).join("")}</div>
+    ${done?"":`<div class="ef-controls"><button class="btn ghost" data-ef-clear>清除</button><button class="btn" data-ef-submit ${v.filter(x=>x!=null).length!==I.cards.length?"disabled":""}>${exam?"確認作答":"送出"}</button></div>`}
+    ${done&&match?`<div class="muted">配對正確 ${efCorrectParts(I,v)} / ${I.a.length}</div>`:""}`;
+}
+function efBindGrid(host,I,value,onEdit,onSubmit,exam=false){
+  const el=host.querySelector(".ef-grid");
+  if(!el)return;
+  const match=I.kind==="match";
+  let selected=null,v=value.slice();
+  function render(){
+    el.innerHTML=efGridHTML(I,v,false,exam);
+    el.querySelectorAll("[data-ef-sentence]").forEach(b=>{
+      const j=+b.dataset.efSentence;
+      b.classList.toggle("ef-selected",selected===j);
+      b.setAttribute("aria-pressed",String(selected===j));
+      b.onclick=()=>{selected=selected===j?null:j;render();el.querySelector(`[data-ef-sentence="${j}"]`).focus();};
+    });
+    el.querySelectorAll("[data-ef-card]").forEach(b=>b.onclick=()=>{
+      const j=+b.dataset.efCard,prev=v.indexOf(j);
+      if(match){
+        if(selected===null){if(prev<0)return;v[prev]=null;}
+        else{
+          if(prev>=0)v[prev]=null;
+          v[selected]=j;
+          selected=null;
+        }
+      }else if(prev>=0)v.splice(prev,1);else v.push(j);
+      onEdit(v.slice());render();el.querySelector(`[data-ef-card="${j}"]`).focus();
+    });
+    el.querySelector("[data-ef-clear]").onclick=()=>{v=[];selected=null;onEdit([]);render();el.querySelector("[data-ef-clear]").focus();};
+    el.querySelector("[data-ef-submit]").onclick=()=>onSubmit(v.slice());
+  }
+  render();
+}
+window.__ttsLog=window.__ttsLog||[];
+let speechRun=0;
+function stopSpeech(){
+  speechRun++;
+  try{window.speechSynthesis?.cancel();}catch(e){}
+}
+function speechVoice(){
+  const voices=window.speechSynthesis?.getVoices()||[];
+  return voices.find(v=>/^en[-_]US$/i.test(v.lang))||voices.find(v=>/^en\b/i.test(v.lang));
+}
+function speak(t,{rate=.85,onEnd,onFail,append=false}={}){
+  if(!t)return false;
+  if(!append)stopSpeech();
+  window.__ttsLog.push(t);
+  try{
+    const voice=speechVoice();
+    if(!voice){onFail?.();return false;}
+    const u=new SpeechSynthesisUtterance(t);
+    u.lang=voice.lang;u.voice=voice;u.rate=rate;
+    u.onend=onEnd;
+    u.onerror=e=>{if(e.error!=="canceled"&&e.error!=="interrupted")onFail?.();};
+    window.speechSynthesis.speak(u);
+    return true;
+  }catch(e){onFail?.();return false;}
+}
+function efAudioHTML(I){
+  const script=I.script||[I.say];
+  return `<div class="ef-listening">
+    <div class="ef-controls"><button class="btn ghost" data-ef-rate=".85">🔊 播放</button><button class="btn ghost" data-ef-rate=".85">🔁 再聽一次</button><button class="btn ghost" data-ef-rate=".55">🐢 慢速</button></div>
+    <p class="muted hide ef-noaudio" role="status">🔇 這台裝置不能播放語音，請家長照下面的文字唸</p>
+    <button class="btn ghost" data-ef-script aria-expanded="false">👀 顯示聽力文字</button>
+    <div class="hide ef-script">${listHTML(script.map(esc),"ol")}</div>
+  </div>`;
+}
+function efBindAudio(h,I,auto,current){
+  const el=h.querySelector(".ef-listening");
+  if(!el)return;
+  const notice=el.querySelector(".ef-noaudio"),script=el.querySelector(".ef-script"),toggle=el.querySelector("[data-ef-script]");
+  const fail=()=>{
+    I.audioFailed=true;
+    notice.classList.remove("hide");
+    if(current())h.querySelector(".ef-noaudio")?.classList.remove("hide");
+  };
+  if(I.audioFailed)fail();
+  else try{if(!speechVoice())notice.classList.remove("hide");}catch(e){fail();}
+  if(I.scriptShown){script.classList.remove("hide");toggle.textContent="🙈 隱藏聽力文字";toggle.setAttribute("aria-expanded","true");}
+  toggle.onclick=()=>{
+    I.scriptShown=script.classList.toggle("hide")===false;
+    toggle.textContent=I.scriptShown?"🙈 隱藏聽力文字":"👀 顯示聽力文字";
+    toggle.setAttribute("aria-expanded",String(I.scriptShown));
+  };
+  const play=rate=>{
+    stopSpeech();
+    const run=speechRun,seq=I.script||[I.say];
+    const next=i=>{
+      if(run!==speechRun||!current()||i>=seq.length)return;
+      speak(seq[i],{rate,append:true,onFail:fail,onEnd:()=>{if(i+1<seq.length)setTimeout(()=>next(i+1),900);}});
+    };
+    next(0);
+  };
+  el.querySelectorAll("[data-ef-rate]").forEach(b=>b.onclick=()=>play(+b.dataset.efRate));
+  if(auto){
+    const run=speechRun;
+    setTimeout(()=>{if(run===speechRun&&current())play(.85);},250);
+  }
+}
+
 const plainText=h=>String(h).replace(/<svg[\s\S]*?<\/svg>/g,"［圖］").replace(/<br>/g," ").replace(/<[^>]+>/g,"");
 function keypadHTML(val,done){
   return `<div class="ansbox ${done?"done":""}">${val?esc(val):'<span class="muted">在這裡輸入答案</span>'}</div>${done?"":`<div class="keypad">${[1,2,3,4,5,6,7,8,9,"⌫",0,"✓"].map(k=>`<button class="key ${k==="✓"?"go":""}" data-key="${k}">${k==="✓"?"確定":k}</button>`).join("")}</div>`}`;}
@@ -1457,7 +2120,7 @@ function markResult(id,ok){
   const r=rec(id);lastStar=false;
   if(ok){r.r++;
     // 同一題一天只給一次星星（數學自動出題：同一種題型一天最多 3 顆）
-    const q=QMAP[id],cap=q&&q.make?3:1;
+    const q=QMAP[id],cap=q&&q.s==="math"&&q.make?3:1;
     if(r.d!==today()){r.d=today();r.dn=0;}
     if((r.dn||0)<cap){r.dn=(r.dn||0)+1;S.stars++;lastStar=true;}
     S.weak=S.weak.filter(x=>x!==id);}
@@ -1503,23 +2166,31 @@ Runner.prototype.render=function(){
   }
   const i=this.i,q=this.list[i],I=this.get(i),given=this.ans[i],isWeak=S.weak.includes(q.id),T=SUBJ[q.s].types;
   const isFill=I.kind==="fill",isEss=I.kind==="essay";
-  const body=isFill?fillHTML(given?given.pick:(this.typed[i]||""),!!given):isEss?this.essayHTML(i,I,given):I.input?keypadHTML(given?given.pick:(this.typed[i]||""),!!given)
+  if(this.lastAudio!==I){stopSpeech();this.lastAudio=I;}
+  const body=efGridKind(I)?`<div class="ef-grid">${given?efGridHTML(I,given.pick,true):""}</div>`:isFill?fillHTML(given?given.pick:(this.typed[i]||""),!!given):isEss?this.essayHTML(i,I,given):I.input?keypadHTML(given?given.pick:(this.typed[i]||""),!!given)
     :`<div class="opts">${I.opts.map((o,k)=>{let c="opt";if(given){if(o===I.a)c+=" ok";else if(o===given.pick)c+=" bad";}
       return `<button class="${c}" data-k="${k}" ${given?"disabled":""}><span class="k">${k+1}</span><span>${o}</span></button>`;}).join("")}</div>`;
   h.innerHTML=`<div class="card">
     ${this.opts.hud?this.opts.hud(this):""}<div class="qmeta"><span><span class="tag">${unitName(q)}</span><span class="tag">${T[q.ty]}</span>${isFill?'<span class="tag kindtag">填空題</span>':isEss?'<span class="tag kindtag">問答題</span>':""}<span class="tag">${q.make?"自動出題":"AI 模擬"}</span></span><span>${i+1} / ${this.list.length}${combo>=2&&!this.opts.hud?`　🔥連對 ${combo}`:""}</span></div>
     <div class="qtext">${I.q}</div>
-    ${I.say?`<div style="margin:-6px 0 12px"><button class="btn ghost" id="sayBtn" style="padding:8px 14px;font-size:16px">🔊 ${I.auto?"再聽一次":"聽發音"}</button></div>`:""}
+    ${I._ef&&(I.say||I.script)?efAudioHTML(I):I.say?`<div style="margin:-6px 0 12px"><button class="btn ghost" id="sayBtn" style="padding:8px 14px;font-size:16px">🔊 ${I.auto?"再聽一次":"聽發音"}</button></div>`:""}
     ${body}
-    ${given&&isFill?`<div class="fb ${given.ok?"ok":"bad"} pop"><b>${given.ok?"✅ 答對了！"+given.cheer:"❌ 答錯了　"+pick(CHEER_BAD)}</b>${given.ok?(given.star?" ⭐+1":"（今天這題的星星拿過了）"):""}${given.cb?` 🔥連對 ${given.cb} 題，額外 ⭐+1！`:""}<br>${given.ok?"":`你寫的：${esc(given.pick)}<br>`}標準答案：<b>${I.acc[0]}</b>${I.acc.length>1?`<br><span class="muted">也可以寫：${I.acc.slice(1,5).join("、")}</span>`:""}<br>${I.e||""}</div>`
-      :given&&isEss?"":given?`<div class="fb ${given.ok?"ok":"bad"} pop"><b>${given.ok?given.cheer:pick(CHEER_BAD)}</b>${given.ok?(given.star?" ⭐+1":"（今天這題的星星拿過了）"):""}${given.cb?` 🔥連對 ${given.cb} 題，額外 ⭐+1！`:""}<br>${given.ok?"":"正確答案："+I.a+"<br>"}${I.e||""}</div>`:""}
+    ${given&&I._ef?`<div class="fb ${given.ok?"ok":"bad"} pop"><b>${given.ok?given.cheer:pick(CHEER_BAD)}</b>${given.star?" ⭐+1":""}${given.cb?` 🔥連對 ${given.cb} 題，額外 ⭐+1！`:""}<br>
+      ${given.ok?"":`你的答案：${efAnswer(I,given.pick)}<br>正確答案：${ansText(I)}<br>${efFeedback(I,given.pick)}`}
+      ${I.e}${sourceLine(q)}</div>`:given&&isFill?`<div class="fb ${given.ok?"ok":"bad"} pop"><b>${given.ok?"✅ 答對了！"+given.cheer:"❌ 答錯了　"+pick(CHEER_BAD)}</b>${given.ok?(given.star?" ⭐+1":"（今天這題的星星拿過了）"):""}${given.cb?` 🔥連對 ${given.cb} 題，額外 ⭐+1！`:""}<br>${given.ok?"":`你寫的：${esc(given.pick)}<br>`}標準答案：<b>${I.acc[0]}</b>${I.acc.length>1?`<br><span class="muted">也可以寫：${I.acc.slice(1,5).join("、")}</span>`:""}<br>${I.e||""}${sourceLine(q)}</div>`
+      :given&&isEss?"":given?`<div class="fb ${given.ok?"ok":"bad"} pop"><b>${given.ok?given.cheer:pick(CHEER_BAD)}</b>${given.ok?(given.star?" ⭐+1":"（今天這題的星星拿過了）"):""}${given.cb?` 🔥連對 ${given.cb} 題，額外 ⭐+1！`:""}<br>${given.ok?"":"正確答案："+I.a+"<br>"}${I.e||""}${sourceLine(q)}</div>`:""}
     <div class="nav2">
       <button class="btn ghost" id="prev" ${i===0?"disabled":""}>← 上一題</button>
       <button class="btn ghost" id="flag">${isWeak?"移出不熟":"標不熟"}</button>
       <button class="btn" id="next">${given?"下一題 →":"跳過 →"}</button>
     </div>
-    <div class="kbd">鍵盤：${isFill?"打好答案按「送出」或 Enter":isEss?"寫完按「送出」":I.input?"直接打數字、Enter 確定":"1–4 作答、Enter 下一題"}、← 上一題、F 標不熟</div>
+    <div class="kbd">鍵盤：${efGridKind(I)?"點卡片後按「送出」":isFill?"打好答案按「送出」或 Enter":isEss?"寫完按「送出」":I.input?"直接打數字、Enter 確定":"1–4 作答、Enter 下一題"}、← 上一題、F 標不熟</div>
   </div>`;
+  if(I._ef){
+    if(!given&&efGridKind(I))efBindGrid(h,I,this.typed[i]||[],v=>{this.typed[i]=v;},v=>this.submit(v));
+    efBindAudio(h,I,I.auto&&!given&&!this.spoken[i],()=>active===this&&this.i===i);
+    if(I.auto)this.spoken[i]=1;
+  }
   const fi=h.querySelector("#fillIn");
   if(fi&&!given){const go=h.querySelector("#fillGo"),sync=()=>{go.disabled=!fi.value.trim();};
     fi.oninput=()=>{this.typed[i]=fi.value;sync();};sync();
@@ -1529,7 +2200,7 @@ Runner.prototype.render=function(){
   h.querySelectorAll(".opt").forEach(b=>b.onclick=()=>this.answer(+b.dataset.k));
   h.querySelectorAll(".key").forEach(b=>b.onclick=()=>this.key(b.dataset.key));
   const sb=h.querySelector("#sayBtn");if(sb)sb.onclick=()=>speak(I.say);
-  if(I.auto&&!given&&!this.spoken[i]){this.spoken[i]=1;setTimeout(()=>speak(I.say),250);}
+  if(!I._ef&&I.auto&&!given&&!this.spoken[i]){this.spoken[i]=1;setTimeout(()=>speak(I.say),250);}
   h.querySelector("#prev").onclick=()=>this.prev();
   h.querySelector("#next").onclick=()=>this.next();
   h.querySelector("#flag").onclick=()=>{toggleWeak(q.id);this.render();};
@@ -1556,6 +2227,7 @@ Runner.prototype.essayHTML=function(i,I,given){
     h+=`<div class="fb ${E.fok?"ok":"bad"}" style="margin-top:12px"><b>你寫的答案：${esc(E.fin)}　${E.fok?"✅ 答案對了":"❌ 答案不對"}</b></div>
     <div class="rv"><b>標準算式</b><div class="rvs">${I.std}</div></div><div class="rv"><b>計算過程</b>${listHTML(I.steps,"ol")}</div><div class="rv"><b>答案</b><div class="rvs">${I.a}</div></div>`;
   }else h+=`<div class="rv"><b>參考答案</b><div class="rvs">${I.ref}</div></div><div class="rv"><b>得分重點</b>${listHTML(I.pts)}</div>`;
+  h+=sourceLine(this.list[i]);
   if(E.phase==="self")h+=`<div class="muted" style="margin-top:10px">${math?"答案對了！再對照上面的算式和過程，自己（或請大人）看看有沒有寫對：":"對照上面的參考答案和得分重點，自己（或請大人）看看有沒有寫到："}</div><div class="nav2"><button class="btn" id="essOk" style="background:var(--ok)">答對 ✅</button><button class="btn ghost" id="essRe">再練習 🔁</button></div>`;
   else if(E.phase==="wrong")h+=`<div class="fb bad pop" style="margin-top:10px">這題算錯了，已放進「不熟」。看一看標準算式和過程，下次一定會 💪</div><div class="nav2"><button class="btn" id="essKnow">知道了</button></div>`;
   else if(given)h+=given.ok?`<div class="fb ok pop" style="margin-top:10px"><b>${given.cheer}</b>${given.star?" ⭐+1":"（今天這題的星星拿過了）"}${given.cb?` 🔥連對 ${given.cb} 題，額外 ⭐+1！`:""}</div>`:`<div class="fb bad pop" style="margin-top:10px"><b>${pick(CHEER_BAD)}</b> 已放進「不熟」，之後再練習。</div>`;
@@ -1584,7 +2256,7 @@ Runner.prototype.essayDone=function(i,ok,auto){
   if(!auto)E.phase="done";
   this.ans[i]={pick:E.fin||E.work,ok,star,cheer:pick(CHEER_OK),cb};
   if(this.opts.onAnswer)this.opts.onAnswer(ok,this);this.render();};
-Runner.prototype.next=function(){if(this.i<this.list.length){this.i++;this.render();window.scrollTo(0,0);}};
+Runner.prototype.next=function(){if(this.i<this.list.length){stopSpeech();this.i++;this.render();window.scrollTo(0,0);}};
 Runner.prototype.prev=function(){if(this.i>0){this.i--;this.render();}};
 Runner.prototype.flag=function(){const q=this.list[this.i];if(q){toggleWeak(q.id);this.render();}};
 
@@ -1595,8 +2267,8 @@ document.addEventListener("keydown",e=>{
   if(e.isComposing||e.keyCode===229||IME)return;
   const tg=e.target&&e.target.tagName;
   if(tg==="TEXTAREA"||tg==="INPUT"||tg==="SELECT"||(e.target&&e.target.isContentEditable))return;
-  if(e.repeat&&e.key==="Enter")return;
-  if(examState&&examState.on){const I=examState.inst[examState.i];
+  if(e.key==="Enter"&&(e.repeat||tg==="BUTTON"))return;
+  if(curView==="exam"&&examState&&examState.on){const I=examState.inst[examState.i];
     if(I.kind)return;
     if(I.input){if(/^\d$/.test(e.key)||e.key==="Backspace")examKey(e.key);}else if(/^[1-4]$/.test(e.key))examAnswer(+e.key-1);return;}
   if(!active)return;const I=active.cur();
@@ -1614,10 +2286,10 @@ function renderSubBar(){
   $("#subBar").innerHTML=Object.entries(SUBJ).map(([k,v])=>`<button class="chip ${k===CUR?"on":""} ${v.soon?"soon":""}" data-s="${k}">${v.icon} ${v.name}${v.soon?"<small>（準備中）</small>":""}</button>`).join("");
   $("#subBar").querySelectorAll("button").forEach(b=>b.onclick=()=>{const k=b.dataset.s;if(SUBJ[k].soon){toast(`${SUBJ[k].name}題庫準備中，敬請期待！`);return;}
     if(examState&&examState.on){toast("模擬考進行中，交卷後再換科目");return;}
-    CUR=k;S.sub=k;save();resetSets();renderSubBar();show(curView==="pet"?"home":curView);});
+    CUR=k;S.sub=k;save();resetSets();renderSubBar();show(curView==="pet"||(curView==="notes"&&k!=="zh")?"home":curView);});
 }
 let pL,pT,eL;const pO=new Set(["new"]),eN=new Set([20]),eM=new Set(["free"]),pK=new Set(["all"]);
-function resetSets(){const U=SUB();pL=new Set(U.units.map(u=>u.n));pT=new Set(Object.keys(U.types));eL=new Set(U.units.map(u=>u.n));pK.clear();pK.add("all");}
+function resetSets(){if(CUR!=="en"&&eM.has("paper")){eM.clear();eM.add("free");}const U=SUB();pL=new Set(U.units.map(u=>u.n));pT=new Set(Object.keys(U.types));eL=new Set(U.units.map(u=>u.n));pK.clear();pK.add("all");}
 const kindOf=q=>q.kind||"mc";
 resetSets();
 
@@ -1649,7 +2321,7 @@ function renderCountdown(){
     :`<h2>📅 期末考加油！</h2><div>預計的期末評量日（2027-01-12）已經過了，辛苦了，加油 💪</div>`;
 }
 /* 期末魔王關：期末範圍抽 10 題，S.boss={科目:最近通關日期} */
-const BOSS={math:{e:"🦖",name:"數數小恐龍"},sci:{e:"🌋",name:"噴噴小火山"},en:{e:"🐲",name:"字母小飛龍"}};
+const BOSS={zh:{e:"🦉",name:"字詞貓頭鷹"},math:{e:"🦖",name:"數數小恐龍"},sci:{e:"🌋",name:"噴噴小火山"},en:{e:"🐲",name:"字母小飛龍"}};
 function renderBossCard(){
   const U=SUB(),B=BOSS[CUR],h=$("#bossCard"),last=(S.boss||{})[CUR];
   if(!U.final||!B){
@@ -1699,6 +2371,176 @@ function bossFinish(r,st,B){
   r.host.querySelector("#bBack").onclick=()=>r.opts.onBack&&r.opts.onBack();
 }
 
+const ZH_NOTES={
+  7:{author:"馮輝岳",genre:"詩歌",src:ZH_TEXT,ordered:true,points:[
+    "老街：傳統餅店和百年商行，讓人看見淡水的過去和現在。",
+    "阿婆鐵蛋：鐵蛋又硬又圓、又黑又亮，像古早的故事一樣愈嚼愈香。",
+    "紅毛城：城堡像人一樣望著河口和海洋，好像在回想以前的時光。",
+    "小船：夕陽照在河上，詩人問小船是在網魚，還是在網金黃色的波浪。"
+  ],focus:["部件「皮」：加上「土」是「坡」，例如「山坡」。","讀童詩時，想像夕陽和小船的畫面，留意末尾向小船發問的句子。","看圖聽故事時，用圖中的線索幫自己理解聽到的內容。"]},
+  8:{author:"公開目次未列",genre:"記敘文（遊記）",src:ZH_GUIDE,points:[
+    "安平古堡位在臺南，由荷蘭人建造，後來鄭成功打敗荷蘭人。",
+    "文章提到陳列館的文物、史料、古城模型，也提到古炮和瞭望臺。",
+    "文章依參觀路線介紹景物，是移動描寫。各站的順序請看課本。"
+  ],focus:["「風光」可以指景色，也可以指得意又受人注目的樣子。","「經過」可以指從某處通過，也可以指事情發生的過程。","用「有……有……還有……」列舉看到的事物。介紹景點時，可以按行進路線說。"]},
+  9:{author:"何佩珊",genre:"說明文",src:ZH_TEXT,ordered:true,points:[
+    "阿美族人在花蓮馬太鞍溼地打造魚屋，讓魚自己住進去。魚屋叫作巴拉告。",
+    "底層用中空的大竹子，中層用細樹枝，上層放水生植物或大片葉子。",
+    "上層遮住大魚，中層讓小魚安全，大魚吃剩的食物會往下掉，讓小魚、小蝦和底層的魚吃。",
+    "魚多了，只要帶魚網到魚屋就能捕魚。",
+    "巴拉告是祖先的智慧，既能捕魚，也能讓生態生生不息。"
+  ],focus:["形近字：植物／直線、捕魚／補衣服。","形容詞能說出事物的樣子，例如「中空」形容大竹子裡面是空的。","破折號可以補充說明。例如「這座魚屋——巴拉告——有三層。」"]},
+  10:{author:"簡玲（取材自伊索寓言）",genre:"詩歌",src:ZH_GUIDE,points:[
+    "這課把兩則伊索寓言寫成詩，主角有狐狸大哥和狐狸小弟。",
+    "狐狸大哥沒吃到葡萄，就說葡萄酸、沒什麼了不起。這是在安慰自己。",
+    "狐狸小弟靠妙計吃到了葡萄。「跳哇！加上高飛踢」寫出了動作。"
+  ],focus:["部件「里」：加上「犭」是「狸」，例如「狐狸」。","押韻讓詩句讀起來有節奏。","寫對話時，加上人物的動作和表情，讀者更能想像當時的樣子。"]},
+  11:{author:"奧斯卡．王爾德",genre:"記敘文（故事）",src:ZH_TEXT,ordered:true,points:[
+    "春天的花園有花香和鳥聲，巨人很愉悅。",
+    "巨人出門拜訪朋友，附近的孩子到花園玩。",
+    "巨人回來後很生氣，築起高牆，免得孩子再進來。",
+    "孩子進不去，只好失望地離開。",
+    "冬天變得很漫長，第二年春天花園仍冷清。巨人盼望花再開。",
+    "孩子從小洞鑽進花園，草綠、花開、鳥兒回來了。",
+    "巨人明白孩子的笑聲帶來快樂，拆掉圍牆，和孩子分享花園。",
+    "春天跟著孩子的笑聲回來了。"
+  ],focus:["形近字：訪（拜訪）／防（預防）。","多音字：「鑽進」的「鑽」念 ㄗㄨㄢ，「鑽石」的「鑽」念 ㄗㄨㄢˋ。","「……免得……」用來說明想避免發生的事。","乾枯：乾了、失去水分。綻放：花朵開放。"]},
+  12:{author:"海倫．波頓",genre:"記敘文（故事）",src:ZH_EXCERPT,points:[
+    "第 1 段：黑貓對自己的外貌和叫聲不滿意，常羨慕別人、學別人。",
+    "第 2 段：黑貓學大公雞叫，聲音變沙啞。聽見公雞擔心牠生病，牠難為情地走開。",
+    "第 3 段：黑貓學大白鵝游泳，卻往下沉。大白鵝把牠救起來，牠失落地站在岸邊。",
+    "故事便利貼：黑貓缺乏自信，模仿別人卻常常失敗。結局請看課本。"
+  ],focus:["節錄詞語：「難為情」是覺得不好意思，「失落」是願望落空後覺得難過。","第 3 段把身上滴下的水珠比作心裡的眼淚，讓人感受到黑貓的失落。"]},
+  13:{src:ZH_MAP3,points:[
+    "找句型：看到「有……有……還有……」，想一想列出了哪些事物，例如文物、史料和古城模型。",
+    "看標點：「還是在網那金黃色的波浪？」句末是問號，表示在發問。",
+    "移動描寫：跟著參觀路線，走到哪裡，就寫看到哪裡的景物。",
+    "定點描寫：站在河邊，同一個位置可以按順序看不同景物。",
+    "由低到高：先看低處的河面，再抬頭看夕陽。",
+    "由遠到近：先看遠方的夕陽，再看腳邊的浪。",
+    "由近到遠：先看腳邊的浪，再看遠方的夕陽。"
+  ]},
+  14:{src:ZH_MAP4,points:[
+    "以地點串連：像古堡遊記，用陳列館、古炮、瞭望臺等地點串起參觀內容。",
+    "以因果串連：巨人築起高牆是原因，孩子進不去是結果。",
+    "長句縮短：「巨人築起一道高高的牆，把花園圍起來」可縮成「巨人用牆圍住花園」。",
+    "找段落大意：讀到一段介紹魚屋的三層材料，可以用「魚屋三層的設計」抓住重點。"
+  ]}
+};
+const efNoteTabs=new Set(["3"]);
+const EF_NOTE_DATA={
+  3:{units:[3],patterns:["What are these / those? — They're oranges.","Do you like apples? — Yes, I do. / No, I don't. I like bananas."],
+    daily:["Here you are.（給你。）","How about you?（你呢？）"],phonics:[["v-",EF_PHONICS[3].slice(0,3)],["f-",EF_PHONICS[3].slice(3)]],
+    tip:"these、those、they 搭配 are。this／these 指近處，that／those 指遠處。this、that 指一個，these、those 指多個。"},
+  4:{units:[4],patterns:["Do you want some pizza? — Yes, I do. / Yes, we do.","No, I don't. I want some milk. / No, we don't. We want some milk."],
+    daily:["Which one?（哪一個？）","This one. / That one.（這個。／那個。）","Me, too.（我也是。）"],
+    phonics:[["z-",EF_PHONICS[4].slice(0,3)],["s-",EF_PHONICS[4].slice(3)]],
+    tip:"some 是「一些」，可接可數名詞的複數（some oranges），也可接不可數名詞（some juice）。"},
+  review:{units:[0,1,2,3,4],patterns:["Is he a driver? — Yes, he is. / No, he's not.","How's the weather? — It's sunny. It's hot.",
+    "Are you hungry? — Yes, I am. / No, I'm not.","Is she tired? — Yes, she is. / No, she isn't.",
+    "What are these? — They're oranges.","Do you like apples? — Yes, I do.","Do you want some pizza? — No, I don't. I want some milk."],
+    daily:["I have an idea.（我有一個主意。）","Let's have fun!（一起玩得開心吧！）","Watch out!（小心！）","Are you OK?（你還好嗎？）",
+      "Here you are.（給你。）","How about you?（你呢？）","Which one?（哪一個？）","This one. / That one.（這個。／那個。）","Me, too.（我也是。）"],
+    phonics:[["b-",["big","Ben","box"]],["p-",["pig","pen","pat"]],["d-",["dot","duck","dig"]],["t-",["tot","tuck","ten"]],
+      ["g-",["gut","gum"]],["c-",["cut","cup"]],["v- / f-",EF_PHONICS[3]],["z- / s-",EF_PHONICS[4]]],
+    tip:"數出有幾個母音的聲音，就有幾個音節。試著拍手念 kon-ni-chi-wa（4）和 mar-ha-ban（3）。"}
+};
+const efFocusOnly=q=>q.l===0&&q.q.includes("my brother");
+function efFocusButtons(){
+  return EF_FOCUS.map(([name],i)=>`<button class="btn ghost" data-ef-focus="${i}">${i+1}. ${name}</button>`).join("");
+}
+function efWireNotes(host){
+  host.querySelectorAll("[data-ef-focus]").forEach(b=>b.onclick=()=>startEFPractice(q=>q.focus===+b.dataset.efFocus&&(q.ty!=="I"||EF_NUM.indexOf(q.a)>=10)));
+  host.querySelectorAll("[data-ef-say]").forEach(b=>b.onclick=()=>speak(b.dataset.efSay,{onFail:()=>toast("🔇 這台裝置不能播放語音，請家長幫忙唸")}));
+  host.querySelectorAll("[data-ef-practice]").forEach(b=>b.onclick=()=>{
+    const tab=b.dataset.efPractice;
+    startEFPractice(q=>tab==="review"?!efFocusOnly(q):q.l===+tab);
+  });
+  host.querySelectorAll("[data-ef-section]").forEach(b=>b.onclick=()=>startEFPractice(q=>q.ty===b.dataset.efSection&&!efFocusOnly(q)));
+  host.querySelectorAll("[data-ef-exam]").forEach(b=>b.onclick=()=>{
+    eM.clear();eM.add("paper");show("exam");
+  });
+}
+function startEFPractice(filter){
+  const list=shuffle(EF_ITEMS.filter(filter));
+  show("practice");
+  $("#pSetup").classList.add("hide");$("#pRun").classList.remove("hide");
+  new Runner($("#pRun"),list,{onBack:()=>show("home")});
+}
+function renderEFNotes(){
+  const host=$("#noteLesson"),tabs=$("#noteChips");
+  tabs.setAttribute("aria-label","選擇英語期末重點");
+  const render=()=>{
+    const tab=[...efNoteTabs][0],data=EF_NOTE_DATA[tab];
+    const say=(w,label)=>`<button class="btn ghost ef-word" data-ef-say="${esc(w)}" aria-label="播放 ${esc(w)}">🔊 ${esc(label||w)}</button>`;
+    if(data){
+      host.innerHTML=`<h2>${tab==="review"?"Review 2（Units 1–4）":`Unit ${tab} ${EN_UNITS[+tab].t}`}</h2>
+        <h3>單字</h3>${data.units.map(l=>{
+          const words=l===0?[["driver","司機"],...EF_NUM.slice(15).map((w,i)=>[w,String(16+i)]),["konnichiwa","日語的你好"],["marhaban","阿拉伯語的你好"]]:EN_WORDS[l];
+          return `${data.units.length>1?`<h4>${l===0?"Starter":`Unit ${l}`}</h4>`:""}<div class="ef-controls">${words.map(([w,zh])=>say(w,`${w}　${zh}`)).join("")}</div>`;
+        }).join("")}
+        <h3>句型</h3>${listHTML(data.patterns.map(esc))}
+        <h3>日常用語</h3>${listHTML(data.daily.map(esc))}
+        <h3>發音</h3>${data.phonics.map(([key,words])=>`<div class="ef-controls"><b>${key}</b>${words.map(w=>say(w)).join("")}</div>`).join("")}
+        <h3>Kung Fu Abu 小提醒</h3><p>${data.tip}</p>
+        <button class="btn" data-ef-practice="${tab}">✏️ 開始練習</button>`;
+    }else if(tab==="focus"){
+      host.innerHTML=`<h2>加強專區（期中 4 大失分點）</h2>${EF_FOCUS.map(([name,tip],i)=>`<h3>${i+1}. ${name}</h3><p>${esc(tip)}</p>
+        ${i===3?`<div class="ef-controls">${EF_TEMPS.map((w,j)=>`<span class="ef-answer">${efThermo(j)} ${w}</span>`).join("")}</div>`:""}
+        <button class="btn" data-ef-focus="${i}">開始練習</button>`).join("")}`;
+    }else{
+      host.innerHTML=`<h2>考卷題型 A–K</h2><button class="btn" data-ef-exam>仿期末考卷 A–K</button>
+        ${EF_SECTIONS.map(([ty,title,,,tip])=>`<h3>${ty}. ${title}</h3><p>${tip}</p><button class="btn ghost" data-ef-section="${ty}">練習 ${ty}</button>`).join("")}`;
+    }
+    host.innerHTML+=sourceLine({src:EF_SCOPE});
+    efWireNotes(host);
+  };
+  chips(tabs,[["3","Unit 3"],["4","Unit 4"],["review","Review 2（Units 1–4）"],["focus","加強專區（期中 4 大失分點）"],["paper","考卷題型 A–K"]],efNoteTabs,false,render);
+  render();
+}
+function buildEFPaper(){
+  return EF_SECTIONS.flatMap(([ty,title,n,points])=>{
+    const core=freshFirst(EF_ITEMS.filter(q=>q.ty===ty&&q.l>=3));
+    const review=freshFirst(EF_ITEMS.filter(q=>q.ty===ty&&q.l<3&&!efFocusOnly(q)));
+    const mix={C:2,E:1,F:2,G:1,J:2,K:2}[ty]||0;
+    const chosen=n===1?freshFirst(core.concat(review)).slice(0,1)
+      :core.length?core.slice(0,n-mix).concat(review.slice(0,mix)):review.slice(0,n);
+    return chosen.map((q,i)=>({...q,header:`${ty}. ${title}`,points:points[i]}));
+  });
+}
+const noteSelection=new Set([7]);
+function renderNotes(){
+  if(CUR==="en"){renderEFNotes();return;}
+  $("#noteChips").setAttribute("aria-label","選擇重點整理的課次");
+  const U=SUBJ.zh;
+  function renderLesson(){
+    const l=[...noteSelection][0],lesson=U.units.find(u=>u.n===l),note=ZH_NOTES[l],chars=CHARS[l];
+    const vocab=chars?`<h3>生字詞</h3><div class="notes-table" tabindex="0" role="region" aria-label="生字詞表（可左右滑動）">
+      <table><thead><tr>${["字","注音","部首","筆畫","語詞"].map(label=>`<th scope="col">${label}</th>`).join("")}</tr></thead>
+      <tbody>${chars.map(([ch,zy,rad,st,word])=>`<tr><th scope="row">${ch}</th><td>${zy}</td><td>${ch==="萬"?"依課本":radShow(rad)}</td><td>${st}</td><td>${word}</td></tr>`).join("")}</tbody></table></div>`
+      :l===12?"<h3>生字詞</h3><p>生字表請看課本。</p>":"";
+    const sources=[note.src,...(note.author?[ZH_TOC]:[]),...(chars?[ZH_VOCAB_SRC,ZH_FOCUS]:[])];
+    $("#noteLesson").innerHTML=`<h2>${U.label(l)}　${lesson.t}</h2>
+      <div class="muted">單元　${l<=9||l===13?"參 臺灣風情":"肆 閱讀瞭望臺"}${note.author?`<br>作者　${note.author}　｜　文體　${note.genre}`:""}</div>
+      <h3>${note.ordered?"課文重點（段落大意）":note.author?"課文重點":"閱讀與寫作策略"}</h3>
+      ${listHTML(note.points,note.ordered?"ol":"ul")}
+      ${vocab}
+      ${note.focus?`<h3>語文焦點</h3>${listHTML(note.focus)}`:""}
+      <p class="muted">📌 出題依據：${sources.join("、")}。公開資料整理，請以課本為準。</p>
+      <button class="btn" id="notePractice">✏️ 練習這一課</button>`;
+    $("#notePractice").onclick=()=>practiceLesson(l);
+  }
+  chips($("#noteChips"),U.final.map(l=>[l,U.label(l)]),noteSelection,false,renderLesson);
+  renderLesson();
+}
+function practiceLesson(l){
+  pL=new Set([l]);pT=new Set(Object.keys(SUB().types));pK.clear();pK.add("all");
+  show("practice");startPractice();
+}
+$("#openNotes").onclick=()=>show("notes");
+$("#openENNotes").onclick=()=>show("notes");
+$("#notesBack").onclick=()=>show("home");
+
 /* ===================== 首頁 ===================== */
 function stat(list){let done=0,ok=0;list.forEach(q=>{const r=S.rec[q.id];if(r&&(r.r+r.w)){done++;if(r.r>0&&!S.weak.includes(q.id))ok++;}});return {n:list.length,done,ok};}
 function renderTop(){
@@ -1711,11 +2553,15 @@ function accOf(list){let r=0,w=0;list.forEach(q=>{const x=S.rec[q.id];if(x){r+=x
 function renderHome(){
   const U=SUB(),SQ=subQ();
   renderCountdown();renderBossCard();
+  $("#notesCard").classList.toggle("hide",CUR!=="zh");
+  const enCard=$("#enNotesCard");
+  enCard.classList.toggle("hide",CUR!=="en");
+  if(CUR==="en"){$("#enFocusButtons").innerHTML=efFocusButtons();efWireNotes(enCard);}
   $("#subTitle").textContent=`${U.icon} ${U.title}`;
   $("#unitHead").textContent=CUR==="zh"?"各課進度":(CUR==="sci"||CUR==="soc")?"各小節進度":"各單元進度";
   $("#lessonList").innerHTML=U.units.map(L=>{const s=stat(SQ.filter(q=>q.l===L.n));const p=s.n?Math.round(s.ok/s.n*100):0;
     return `<div class="lesson"><div style="flex:1;min-width:0"><b>${U.label(L.n)} ${L.t}</b><div class="bar"><i style="width:${p}%"></i></div><div class="muted">已會 ${s.ok} / ${s.n} ${CUR==="math"?"種題型":"題"}</div></div><button class="btn" style="padding:8px 12px;font-size:16px" data-l="${L.n}">練習</button></div>`;}).join("");
-  $("#lessonList").querySelectorAll("button").forEach(b=>b.onclick=()=>{pL.clear();pL.add(+b.dataset.l);pK.clear();pK.add("all");pT.clear();Object.keys(U.types).forEach(t=>pT.add(t));show("practice");startPractice();});
+  $("#lessonList").querySelectorAll("button").forEach(b=>b.onclick=()=>practiceLesson(+b.dataset.l));
   $("#typeList").innerHTML=Object.entries(U.types).map(([t,name])=>{const s=stat(SQ.filter(q=>q.ty===t));const p=s.n?Math.round(s.ok/s.n*100):0;
     return `<div class="lesson"><div style="flex:1"><b>${name}</b><div class="bar"><i style="width:${p}%"></i></div><div class="muted">已會 ${s.ok} / ${s.n} ${CUR==="math"?"種題型":"題"}</div></div></div>`;}).join("");
   // 家長區：各科總覽＋目前科目各單元
@@ -1731,14 +2577,16 @@ function renderHome(){
 /* ===================== 練習 ===================== */
 function pPool(){const k=[...pK][0];return subQ().filter(q=>pL.has(q.l)&&pT.has(q.ty)&&(k==="all"||kindOf(q)===k));}
 function renderKindChips(upd){
-  const SQ=subQ(),has={fill:SQ.some(q=>q.kind==="fill"),essay:SQ.some(q=>q.kind==="essay")},any=has.fill||has.essay,el=$("#pKinds");
+  const SQ=subQ(),available=new Set(SQ.map(kindOf)),any=[...available].some(k=>k!=="mc"),el=$("#pKinds");
+  const kinds=[["all","全部"],["mc",CUR==="math"?"選擇／計算":"選擇"],["fill","填空"],["essay","問答"]];
+  if(CUR==="en")kinds.push(["order","聽力排序"],["match","圖句配對"]);
   el.innerHTML="";
-  [["all","全部"],["mc",CUR==="math"?"選擇／計算":"選擇"],["fill","填空"],["essay","問答"]].forEach(([v,l])=>{
-    const dis=v!=="all"&&(!any||(v!=="mc"&&!has[v])),b=document.createElement("button");
+  kinds.forEach(([v,l])=>{
+    const dis=v!=="all"&&(!any||!available.has(v)),b=document.createElement("button");
     b.className="chip"+(pK.has(v)?" on":"")+(dis?" soon":"");b.textContent=l;b.disabled=dis;b.dataset.k=v;
     b.onclick=()=>{pK.clear();pK.add(v);[...el.children].forEach(c=>c.classList.toggle("on",c.dataset.k===v));upd();};
     el.appendChild(b);});
-  $("#pKindNote").textContent=any?"填空題和問答題目前只有期末範圍的單元（問答題要自己對照答案判分，不放進模擬考和魔王關）。":`${SUB().name}的填空題、問答題：等課本照片後加入。`;
+  $("#pKindNote").textContent=CUR==="en"?"A–K 的填空與完整答句會自動批改。既有問答題可自己對照答案。":any?"填空題和問答題目前只有期末範圍的單元（問答題要自己對照答案判分，不放進模擬考和魔王關）。":`${SUB().name}的填空題、問答題：等課本照片後加入。`;
 }
 function renderPracticeSetup(){
   const U=SUB();
@@ -1796,9 +2644,10 @@ function renderExamSetup(){
   const U=SUB();
   $("#eHead").textContent=`${U.icon} ${U.name}模擬考範圍`;
   const fin=()=>finalChip($("#eFinal"),U,eL,renderExamSetup);
-  const upd=()=>{const m=[...eM][0],secs=examSecs(U,eL);$("#eNumCard").classList.toggle("hide",m==="duan");
-    $("#eModeNote").textContent=m==="duan"?`仿學校考卷：固定 ${duanN()} 題，分成${secs.map(s=>U.types[s[0]]).join("、")}等大題，每次重新抽題。`:"自己選題數，各種題型混在一起出。";
-    chips($("#eMode"),[["free","自選題數"],["duan",`仿段考（${duanN()} 題）`]],eM,false,upd);};
+  const upd=()=>{const m=[...eM][0],secs=examSecs(U,eL);$("#eNumCard").classList.toggle("hide",m!=="free");
+    $("#eHead").parentElement.classList.toggle("hide",m==="paper");
+    $("#eModeNote").textContent=m==="paper"?`${EF_SECTIONS.reduce((n,row)=>n+row[2],0)} 題，Unit 3、4＋Review 2。聽力與讀寫各 50 分。`:m==="duan"?`仿學校考卷：固定 ${duanN()} 題，分成${secs.map(s=>U.types[s[0]]).join("、")}等大題，每次重新抽題。`:"自己選題數，各種題型混在一起出。";
+    chips($("#eMode"),[["free","自選題數"],["duan",`仿段考（${duanN()} 題）`],...(CUR==="en"?[["paper","仿期末考卷 A–K"]]:[])],eM,false,upd);};
   chips($("#eLessons"),U.units.map(L=>[L.n,U.label(L.n)]),eL,true,()=>{upd();fin();});
   chips($("#eNum"),[[10,"10 題"],[20,"20 題"],[30,"30 題"],[40,"40 題"],[50,"50 題"]],eN,false);
   fin();upd();
@@ -1809,8 +2658,9 @@ function takeN(list,n,repeat){const base=freshFirst(list);if(!repeat||!base.leng
 $("#eStart").onclick=()=>{
   const mode=[...eM][0];
   // 問答題不進模擬考；仿段考維持原本的題型組成，只有自選題數會混入填空題
-  const U=SUB(),pool=subQ().filter(q=>eL.has(q.l)&&q.kind!=="essay"&&(mode!=="duan"||!q.kind));let list=[];
-  if(mode==="duan"){
+  const U=SUB(),pool=subQ().filter(q=>eL.has(q.l)&&!q.id.startsWith("EF")&&q.kind!=="essay"&&(mode!=="duan"||!q.kind));let list=[];
+  if(mode==="paper"){list=buildEFPaper();}
+  else if(mode==="duan"){
     const used=new Set(),secs=examSecs(U,eL);
     secs.forEach(([ty,n],si)=>{takeN(pool.filter(q=>q.ty===ty),n,U.repeat).forEach(q=>{used.add(q.id);list.push(Object.assign({},q,{sec:si}));});});
     const target=secs.reduce((a,b)=>a+b[1],0);const rest=freshFirst(pool.filter(q=>!used.has(q.id)));
@@ -1825,8 +2675,9 @@ $("#eStart").onclick=()=>{
       if(!cyc[k].length&&U.repeat)cyc[k]=shuffle(byType[k]);if(cyc[k].length){list.push(cyc[k].shift());added=true;}}if(!added)break;}
     list=shuffle(list);
   }
+  if(!list.length){toast("請先選擇有題目的範圍");return;}
   S.ex=S.ex||{};list.forEach(q=>S.ex[q.id]=(S.ex[q.id]||0)+1);save();
-  examState={on:true,list,i:0,pick:{},inst:list.map(inst),duan:mode==="duan",sub:CUR};
+  examState={on:true,list,i:0,pick:{},draft:{},inst:list.map(inst),duan:mode==="duan",paper:mode==="paper",sub:CUR};
   active=null;$("#eSetup").classList.add("hide");$("#eRun").classList.remove("hide");renderExam();
 };
 function examAnswer(k){const st=examState,I=st.inst[st.i];if(I.input||I.kind||!I.opts)return;if(k<I.opts.length){st.pick[st.i]=I.opts[k];renderExam();}}
@@ -1837,26 +2688,40 @@ function renderExam(){
   const st=examState,h=$("#eRun");
   if(!st.on){return;}
   const q=st.list[st.i],I=st.inst[st.i],T=SUBJ[st.sub].types;
+  if(st.lastAudio!==I){stopSpeech();st.lastAudio=I;}
   const doneN=Object.keys(st.pick).length;
-  const body=I.kind==="fill"?`<input type="text" class="fillin" id="exIn" value="${esc(st.pick[st.i]||"")}" ${TXT_ATTR} enterkeyhint="next" placeholder="在這裡輸入答案" aria-label="填寫答案">`
+  const body=efGridKind(I)?'<div class="ef-grid"></div>':I.kind==="fill"?`<input type="text" class="fillin" id="exIn" value="${esc(st.pick[st.i]||"")}" ${TXT_ATTR} enterkeyhint="next" placeholder="在這裡輸入答案" aria-label="填寫答案">`
     :I.input?`<div class="ansbox">${st.pick[st.i]?esc(st.pick[st.i]):'<span class="muted">在這裡輸入答案</span>'}</div><div class="keypad">${[1,2,3,4,5,6,7,8,9,"⌫",0,"✓"].map(k=>`<button class="key ${k==="✓"?"go":""}" data-key="${k}">${k==="✓"?"下一題":k}</button>`).join("")}</div>`
     :`<div class="opts">${I.opts.map((o,k)=>`<button class="opt${st.pick[st.i]===o?" pick":""}" data-k="${k}"><span class="k">${k+1}</span><span>${o}</span></button>`).join("")}</div>`;
   h.innerHTML=`<div class="card">
-    <div class="qmeta"><span>${st.duan?`<span class="tag" style="background:var(--brand-soft);color:var(--brand)">${secName(q.sec)}、${T[q.ty]}</span>`:`<span class="tag">${T[q.ty]}</span>`}<span class="tag">${unitName(q)}</span></span><span>第 ${st.i+1} / ${st.list.length} 題・已作答 <span id="exDone">${doneN}</span></span></div>
+    <div class="qmeta"><span>${st.paper?`<span class="tag">${q.header}（${q.points} 分）</span>`:st.duan?`<span class="tag" style="background:var(--brand-soft);color:var(--brand)">${secName(q.sec)}、${T[q.ty]}</span>`:`<span class="tag">${T[q.ty]}</span>`}<span class="tag">${unitName(q)}</span></span><span>第 ${st.i+1} / ${st.list.length} 題・已作答 <span id="exDone">${doneN}</span></span></div>
     <div class="qtext">${I.q}</div>
-    ${I.say?`<div style="margin:-6px 0 12px"><button class="btn ghost" id="sayBtn" style="padding:8px 14px;font-size:16px">🔊 ${I.auto?"再聽一次":"聽發音"}</button></div>`:""}
+    ${I._ef&&(I.say||I.script)?efAudioHTML(I):I.say?`<div style="margin:-6px 0 12px"><button class="btn ghost" id="sayBtn" style="padding:8px 14px;font-size:16px">🔊 ${I.auto?"再聽一次":"聽發音"}</button></div>`:""}
     ${body}
     <div class="nav2"><button class="btn ghost" id="ep" ${st.i===0?"disabled":""}>← 上一題</button>
     ${st.i<st.list.length-1?`<button class="btn" id="en">下一題 →</button>`:`<button class="btn" id="es">交卷 ✅</button>`}</div>
     ${st.i<st.list.length-1?`<div style="margin-top:8px"><button class="btn ghost wide" id="es2">提前交卷</button></div>`:""}
   </div>`;
+  if(I._ef){
+    const i=st.i,update=()=>{const d=h.querySelector("#exDone");if(d)d.textContent=Object.keys(st.pick).length;};
+    efBindGrid(h,I,st.draft[i]||[],v=>{
+      st.draft[i]=v;
+      if(v.filter(x=>x!=null).length===I.cards.length)st.pick[i]=v;
+      else delete st.pick[i];
+      update();
+    },v=>{
+      st.pick[i]=v;update();toast("已確認作答");
+    },true);
+    efBindAudio(h,I,I.auto&&!I._spoken,()=>st.on&&st.i===i&&curView==="exam");
+    if(I.auto)I._spoken=1;
+  }
   const ex=h.querySelector("#exIn");
   if(ex){const i0=st.i;ex.oninput=()=>{if(ex.value.trim())st.pick[i0]=ex.value;else delete st.pick[i0];const d=h.querySelector("#exDone");if(d)d.textContent=Object.keys(st.pick).length;};
     bindIME(ex,()=>{if(st.i<st.list.length-1){st.i++;renderExam();window.scrollTo(0,0);}});}
   h.querySelectorAll(".opt").forEach(b=>b.onclick=()=>examAnswer(+b.dataset.k));
   h.querySelectorAll(".key").forEach(b=>b.onclick=()=>examKey(b.dataset.key));
   const sb=h.querySelector("#sayBtn");if(sb)sb.onclick=()=>speak(I.say);
-  if(I.auto&&!I._spoken){I._spoken=1;setTimeout(()=>speak(I.say),250);}
+  if(!I._ef&&I.auto&&!I._spoken){I._spoken=1;setTimeout(()=>speak(I.say),250);}
   h.querySelector("#ep").onclick=()=>{st.i--;renderExam();};
   const en=h.querySelector("#en");if(en)en.onclick=()=>{st.i++;renderExam();window.scrollTo(0,0);};
   const sub=()=>{const left=st.list.length-Object.keys(st.pick).length;if(left&&!confirmSoft(left))return;submitExam();};
@@ -1866,14 +2731,23 @@ function renderExam(){
 let pendingSubmit=false;
 function confirmSoft(left){if(pendingSubmit){pendingSubmit=false;return true;}pendingSubmit=true;toast(`還有 ${left} 題沒寫，再按一次交卷`);setTimeout(()=>pendingSubmit=false,3000);return false;}
 function submitExam(){
-  const st=examState;st.on=false;const T=SUBJ[st.sub].types;
-  let ok=0;const wrong=[];
-  st.list.forEach((q,i)=>{const good=isRight(st.inst[i],st.pick[i]);if(good)ok++;else wrong.push(i);markResult(q.id,good);});
-  const score=Math.round(ok/st.list.length*100);
+  stopSpeech();const st=examState;st.on=false;const T=SUBJ[st.sub].types;
+  let ok=0;const wrong=[],sections={};
+  st.list.forEach((q,i)=>{
+    const I=st.inst[i],v=st.pick[i]??(st.paper&&efGridKind(I)?st.draft[i]:undefined),good=isRight(I,v);
+    if(good)ok++;else wrong.push(i);
+    if(st.paper){
+      const row=sections[q.ty]||(sections[q.ty]={got:0,max:0});
+      row.max+=q.points;
+      row.got+=efGridKind(I)?efCorrectParts(I,v)*q.points/I.a.length:good?q.points:0;
+    }
+    markResult(q.id,good);
+  });
+  const score=st.paper?Object.values(sections).reduce((sum,row)=>sum+row.got,0):Math.round(ok/st.list.length*100);
   const bonus=st.list.length>=10?(score===100?10:score>=90?5:0):0;
   if(bonus){addBonus(bonus,score===100?"模擬考滿分":"模擬考 90 分以上");confetti();}
-  $("#eRun").innerHTML=`<div class="card result pop"><div style="font-size:48px">${score>=90?"🏆":score>=70?"🎉":"💪"}</div><h2>${SUBJ[st.sub].name}模擬考成績</h2><div class="score">${score} 分</div><div class="muted">答對 ${ok} / ${st.list.length} 題${wrong.length?"，錯題已放進「不熟」":""}</div>${bonus?`<div class="bubble">🎁 獎勵星星 +${bonus}</div>`:`<div class="muted" style="margin-top:6px">考 10 題以上拿 90 分，可以多拿 5 顆星；滿分多拿 10 顆！</div>`}</div>
-  ${wrong.map(i=>{const q=st.list[i],I=st.inst[i];return `<div class="card"><div class="qmeta"><span><span class="tag">${SUBJ[q.s].label(q.l)}</span><span class="tag">${T[q.ty]}</span></span></div><div style="font-size:19px;margin:6px 0">${I.q}</div>${I.say?`<div class="muted">（唸的是：${esc(I.say)}）</div>`:""}<div class="fb bad">你的答案：${st.pick[i]?esc(st.pick[i]):"（沒寫）"}<br>正確答案：<b>${ansText(I)}</b><br>${I.e||""}</div></div>`;}).join("")}
+  $("#eRun").innerHTML=`<div class="card result pop"><div style="font-size:48px">${score>=90?"🏆":score>=70?"🎉":"💪"}</div><h2>${SUBJ[st.sub].name}模擬考成績</h2><div class="score">${score} 分</div>${st.paper?`<div class="ef-paper">${Object.entries(sections).map(([ty,{got,max}])=>`<span class="tag">${ty} ${got}/${max}</span>`).join("")}</div>`:""}<div class="muted">答對 ${ok} / ${st.list.length} 題${wrong.length?"，錯題已放進「不熟」":""}</div>${bonus?`<div class="bubble">🎁 獎勵星星 +${bonus}</div>`:`<div class="muted" style="margin-top:6px">考 10 題以上拿 90 分，可以多拿 5 顆星；滿分多拿 10 顆！</div>`}</div>
+  ${wrong.map(i=>{const q=st.list[i],I=st.inst[i],v=st.pick[i]??(st.paper&&efGridKind(I)?st.draft[i]:undefined);return `<div class="card"><div class="qmeta"><span><span class="tag">${SUBJ[q.s].label(q.l)}</span><span class="tag">${T[q.ty]}</span></span></div><div style="font-size:19px;margin:6px 0">${I.q}</div>${I.say||I.script?`<div class="muted">（唸的是：${esc(I.say||(I.script||[]).join("／"))}）</div>`:""}<div class="fb bad">你的答案：${v&&(typeof v==="string"||v.some(x=>x!=null))?(I._ef?efAnswer(I,v):esc(v)):"（沒寫）"}<br>正確答案：<div>${ansText(I)}</div>${efGridKind(I)?`${I.kind==="match"?"配對":"位置"}正確 ${efCorrectParts(I,v)} / ${I.a.length}<br>`:""}${efFeedback(I,v)}${I.e||""}${sourceLine(q)}</div></div>`;}).join("")}
   <div class="nav2"><button class="btn" id="eAgain">再考一次</button><button class="btn ghost" id="eWeak">去練不熟</button></div>`;
   $("#eAgain").onclick=()=>{$("#eRun").classList.add("hide");$("#eSetup").classList.remove("hide");renderExamSetup();};
   $("#eWeak").onclick=()=>show("weak");
@@ -1884,11 +2758,12 @@ function submitExam(){
 let curView="home";
 function show(v){
   curView=v;
-  ["home","practice","weak","exam","pet"].forEach(x=>$("#v-"+x).classList.toggle("hide",x!==v));
+  ["home","notes","practice","weak","exam","pet"].forEach(x=>$("#v-"+x).classList.toggle("hide",x!==v));
   document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
   $("#subBar").classList.toggle("hide",v==="pet");
-  active=null;try{speechSynthesis.cancel();}catch(e){}
+  active=null;stopSpeech();
   if(v==="home")renderHome();
+  if(v==="notes")renderNotes();
   if(v==="practice"){$("#pRun").classList.add("hide");$("#pSetup").classList.remove("hide");renderPracticeSetup();}
   if(v==="weak")renderWeak();
   if(v==="pet")renderPet();
@@ -1907,7 +2782,15 @@ $("#exportBtn").onclick=()=>copyText(btoa(unescape(encodeURIComponent(JSON.strin
 $("#copyWrongBtn").onclick=()=>{
   const ws=S.weak.map(id=>QMAP[id]).filter(Boolean);
   if(!ws.length){toast("目前沒有錯題");return;}
-  const t=ws.map((q,i)=>{const U=SUBJ[q.s];return `${i+1}. ${U.name} ${U.label(q.l)}【${U.types[q.ty]}】${q.make?q.title+"（數字每次不同）":plainText(q.q)+"　答案："+q.a}`;}).join("\n");
+  const t=ws.map((q,i)=>{
+    const U=SUBJ[q.s],head=`${i+1}. ${U.name} ${U.label(q.l)}【${U.types[q.ty]}】`;
+    if(q.id.startsWith("EF")){
+      const answer=q.script?q.script.join(" → "):q.kind==="match"
+        ?q.sentences.map((text,j)=>`${text} → ${plainText(q.cards[q.a[j]])}`).join("／"):q.a;
+      return `${head}${plainText(q.q)}　答案：${answer}${q.make?"（算式每次可能不同）":""}`;
+    }
+    return head+(q.make?q.title+"（數字每次不同）":plainText(q.q)+"　答案："+q.a);
+  }).join("\n");
   copyText(t,"錯題清單已複製");
 };
 $("#importBtn").onclick=()=>{
@@ -2206,7 +3089,7 @@ let G=null;
 function startGame(mode){
   if(balance()<GAME_COST){toast("星星不夠喔");return;}
   // 抽 6 個字，注音／部首不能重複，避免配對有兩種答案
-  const all=shuffle(Object.values(CHARS).flat());const used=new Set(),pairs=[];
+  const all=shuffle(LESSONS.slice(0,6).flatMap(L=>CHARS[L.n]));const used=new Set(),pairs=[];
   for(const c of all){const key=mode==="zy"?c[1]:c[2];if(used.has(key))continue;used.add(key);pairs.push(c);if(pairs.length===6)break;}
   S.spent+=GAME_COST;S.games=(S.games||0)+1;save();
   const cards=[];pairs.forEach((c,i)=>{cards.push({p:i,t:c[0],z:false});cards.push({p:i,t:mode==="zy"?c[1]:radShow(c[2])+"部",z:true});});
@@ -2290,7 +3173,13 @@ function checkRewards(){(S.rewards||[]).forEach(r=>{if(S.stars>=r.need&&!S.redee
   };
 })();
 
-renderSubBar();renderTop();renderHome();
+if(location.hash==="#english-final"){
+  if(CUR!=="en"){CUR="en";S.sub=CUR;save();resetSets();}
+  renderSubBar();show("notes");
+}else if(location.hash==="#guoyu-final"){
+  if(CUR!=="zh"){CUR="zh";S.sub=CUR;save();resetSets();}
+  renderSubBar();show("notes");
+}else{renderSubBar();renderTop();renderHome();}
 </script>
 </body>
 </html>
