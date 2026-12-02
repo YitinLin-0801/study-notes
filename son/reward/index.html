@@ -299,7 +299,14 @@ function bathTask(){return {id:'bath',name:'洗澡任務',icon:'bath-rocket',ena
  {id:'rinse',name:'毛巾恐龍',desc:'8:30 前洗完',amt:5,icon:'dino-towel'},
  {id:'latewash',name:'拖拉恐龍',desc:'8:30 以後洗完',amt:-5,icon:'dino-drip'},
  {id:'verywash',name:'超時水龍頭',desc:'9:00 以後洗完',amt:-10,icon:'tap-alarm'}]};}
-function defState(){return {v:2,pw:null,cfg:{payDay:1,goal:null,sound:true},tasks:[leaveTask(),sleepTask(),bathTask()],days:{},ledger:[],payslips:[],lock:{fails:0,until:0}};}
+function toysTask(){return {id:'toys',name:'每天玩具物品都有物歸原位',icon:'toys',enabled:true,weekdays:[0,1,2,3,4,5,6],levels:[
+ {id:'yes',name:'有做到',desc:'玩具物品放回原位',amt:5,icon:'toys'},
+ {id:'no',name:'沒歸位',desc:'沒有放回原位',amt:-5,icon:'meteor'}]};}
+function medTask(){return {id:'med',name:'藥品（含擦藥）、保健品',icon:'med',enabled:true,weekdays:[0,1,2,3,4,5,6],levels:[
+ {id:'auto',name:'自己自動吃',desc:'',amt:5,icon:'dino-smile'},
+ {id:'told',name:'被爸媽講才吃',desc:'',amt:0,icon:'med'},
+ {id:'skip',name:'沒吃',desc:'',amt:-5,icon:'dino-sad'}]};}
+function defState(){return {v:2,pw:null,cfg:{payDay:1,goal:null,sound:true},tasks:[leaveTask(),sleepTask(),bathTask(),toysTask(),medTask()],days:{},ledger:[],payslips:[],lock:{fails:0,until:0}};}
 const isRec=x=>!!x&&typeof x==='object'&&typeof x.r==='string';
 /* 是否為舊格式（v:1、cfg.amts 還在、或 days[日期] 直接有 r） */
 function isLegacy(o){
@@ -334,13 +341,22 @@ function ensureBath(o){
  if(i<0)o.tasks.push(bathTask());else o.tasks.splice(i+1,0,bathTask());
  migrated=true;return o;
 }
+/* 更新任務清單，保留原本的章與帳目。 */
+function ensureFamilyTasks(o){
+ const toys=o.tasks.find(t=>t.id==='toys')||o.tasks.find(t=>/玩具.*(?:歸位|原位|收好)/.test(t.name));
+ if(!toys){o.tasks.push(toysTask());migrated=true;}
+ if(!o.tasks.some(t=>t.id==='med'||/藥品|保健品/.test(t.name))){
+  o.tasks.push(medTask());migrated=true;
+ }
+ return o;
+}
 function load(){
  try{localStorage.setItem('__t','1');localStorage.removeItem('__t');}catch(e){storageOK=false;return defState();}
  let raw;try{raw=localStorage.getItem(KEY);}catch(e){storageOK=false;return defState();}
  if(!raw)return defState();
  try{let o=JSON.parse(raw);if(!o||typeof o!=='object'||Array.isArray(o)||(o.v!==1&&o.v!==2))throw 0;
   if(isLegacy(o)){o=migrate(o);migrated=true;try{localStorage.setItem(KEY+'-premigrate',raw);}catch(_){}}
-  return ensureBath(normalize(o));}
+  return ensureFamilyTasks(ensureBath(normalize(o)));}
  catch(e){migrated=false;corrupted=true;try{localStorage.setItem(KEY+'-corrupt-'+Date.now(),raw);}catch(_){}return defState();}
 }
 const taskById=id=>S.tasks.find(t=>t.id===id);
@@ -508,6 +524,8 @@ const ROCKET_IN='<path d="M32 9c9 7 10 20 8 31H24c-2-11-1-24 8-31z" fill="#fde04
 const ROCKET_BODY='<path d="M32 9c9 7 10 20 8 31H24c-2-11-1-24 8-31z" fill="#fde047"/><circle cx="32" cy="24" r="5" fill="#38bdf8" stroke="#0b1530" stroke-width="2"/><path d="M24 33l-8 10 8-2zM40 33l8 10-8-2z" fill="#f59e0b"/><path d="M27 41q5 14 10 0z" fill="#fb923c"/>';
 function starPts(cx,cy,R,r){let p=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r:R;p.push((cx+rr*Math.cos(a)).toFixed(1)+','+(cy+rr*Math.sin(a)).toFixed(1));}return p.join(' ');}
 const INNER={
+ toys:'<path d="M13 32h38l-4 17a5 5 0 0 1-5 4H22a5 5 0 0 1-5-4z" fill="#1e40af" stroke="#7dd3fc" stroke-width="2.5"/><path d="M12 32h40M25 42h14" stroke="#bae6fd" stroke-width="3" stroke-linecap="round"/><rect x="15" y="19" width="14" height="12" rx="2" fill="#fbbf24"/><path d="M18 19v-4h8v4M34 30l4-15 13 5-4 10z" fill="#38bdf8"/>',
+ med:'<rect x="19" y="19" width="26" height="34" rx="7" fill="#38bdf8" stroke="#bae6fd" stroke-width="2.5"/><rect x="21" y="11" width="22" height="11" rx="3" fill="#818cf8" stroke="#c7d2fe" stroke-width="2"/><rect x="22" y="29" width="20" height="16" rx="4" fill="#0f1d44"/><path d="M32 32v10m-5-5h10" stroke="#67e8f9" stroke-width="3" stroke-linecap="round"/>',
  rocket:ROCKET_IN,'dino-smile':dinoInner('smile'),'dino-sad':dinoInner('sad'),
  'moon-rocket':'<circle cx="28" cy="38" r="18" fill="#fde68a"/><circle cx="38" cy="32" r="15" fill="#0f1d44"/><g transform="translate(30 5) rotate(28 16 30) scale(.52)">'+ROCKET_BODY+'</g><text x="9" y="22" font-size="11" font-weight="900" fill="#7dd3fc" font-family="sans-serif">Z</text><text x="17" y="14" font-size="8" font-weight="900" fill="#7dd3fc" font-family="sans-serif">z</text><circle cx="49" cy="46" r="1.5" fill="#fff"/><circle cx="14" cy="50" r="1.3" fill="#fff"/>',
  'dino-yawn':'<rect x="13" y="22" width="38" height="29" rx="14" fill="#4ade80"/><path d="M16 27Q22 4 44 11Q39 16 47 27z" fill="#38bdf8"/><rect x="14" y="24" width="36" height="5" rx="2.5" fill="#e0f2fe"/><circle cx="46" cy="10" r="4.5" fill="#fff"/><path d="M19 37q4-4 8 0M37 37q4-4 8 0" fill="none" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="32" cy="45" rx="5" ry="4.5" fill="#0b1530"/><ellipse cx="32" cy="47" rx="3" ry="2" fill="#fb7185"/><circle cx="18" cy="43" r="2.5" fill="#86efac"/><circle cx="46" cy="43" r="2.5" fill="#86efac"/>',
@@ -526,8 +544,8 @@ INNER['dino-towel']='<path d="M20 17l3-8 4 8zM28 17l4-9 4 9zM37 17l4-8 3 8z" fil
 INNER['dino-drip']='<path d="M20 20l3-8 4 8zM28 20l4-9 4 9zM37 20l4-8 3 8z" fill="#5b6f94"/><rect x="13" y="19" width="38" height="32" rx="14" fill="#8fa3c4"/><path d="M15 24q8 6 17 0q9 6 17 0v4H15z" fill="#5b6f94"/><path d="M20 30q-3 6 0 8q3-2 0-8zM32 31q-3 6 0 8q3-2 0-8zM44 30q-3 6 0 8q3-2 0-8z" fill="#38bdf8"/><circle cx="24" cy="40" r="2" fill="#33415c"/><circle cx="40" cy="40" r="2" fill="#33415c"/><path d="M25 47h14" stroke="#5b6f94" stroke-width="2.5" stroke-linecap="round"/><path d="M32 55q-2.5 4 0 5q2.5-1 0-5z" fill="#38bdf8"/>';
 INNER['tap-alarm']='<path d="M14 24h26v-6a4 4 0 0 1 8 0v4" fill="none" stroke="#8fa3c4" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><rect x="10" y="20" width="12" height="10" rx="3" fill="#5b6f94"/><path d="M44 28q-6 9 0 12q6-3 0-12z" fill="#38bdf8"/><circle cx="40" cy="49" r="10" fill="#1e3a8a" stroke="#fb923c" stroke-width="3"/><circle cx="40" cy="49" r="6.5" fill="#fef3c7"/><path d="M40 49l-3-3M40 49v-5" stroke="#0b1530" stroke-width="2" stroke-linecap="round"/><path d="M31 41l-3-3M49 41l3-3" stroke="#fb923c" stroke-width="2.5" stroke-linecap="round"/>';
 INNER.moon=INNER.off;INNER.dino=INNER['dino-smile'];
-const ICON_LABEL={rocket:'火箭','dino-smile':'笑臉恐龍','dino-sad':'哭臉恐龍',meteor:'隕石','moon-rocket':'月亮火箭','dino-yawn':'打哈欠恐龍','dino-sleepy':'熬夜恐龍',alarm:'鬧鐘','bath-rocket':'澡火箭','dino-towel':'毛巾恐龍','dino-drip':'滴水恐龍','tap-alarm':'水龍頭',moon:'月亮',star:'星星',bag:'書包',brush:'牙刷',book:'書本',sport:'運動'};
-const TASK_ICONS=['rocket','dino','moon','bath-rocket','star','bag','brush','book','sport'];
+const ICON_LABEL={rocket:'火箭','dino-smile':'笑臉恐龍','dino-sad':'哭臉恐龍',meteor:'隕石','moon-rocket':'月亮火箭','dino-yawn':'打哈欠恐龍','dino-sleepy':'熬夜恐龍',alarm:'鬧鐘','bath-rocket':'澡火箭','dino-towel':'毛巾恐龍','dino-drip':'滴水恐龍','tap-alarm':'水龍頭',moon:'月亮',star:'星星',bag:'書包',brush:'牙刷',book:'書本',sport:'運動',toys:'積木箱',med:'藥瓶'};
+const TASK_ICONS=['rocket','dino','moon','bath-rocket','star','bag','brush','book','sport','toys','med'];
 const signRing=a=>a>0?'#facc15':a<0?'#fb923c':'#818cf8';
 const svgStamp=(icon,ring)=>'<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#0f1d44" stroke="'+ring+'" stroke-width="4"/>'+(INNER[icon]||INNER.star)+'</svg>';
 /* 某一格的章：依任務＋等級 id（含舊章 gold/smile/sad/late/off）畫出來 */
@@ -754,7 +772,7 @@ async function doImport(file){
  const it=integrity(o);
  if(!(await confirmDlg('匯入會<b>覆蓋這台裝置上的所有資料</b>（備份檔有 '+o.ledger.length+' 筆紀錄），並改用備份檔裡的密碼。'+(it.diffs.length?'<br>⚠️ 備份檔的月曆與紀錄有 '+it.diffs.length+' 天對不起來。':''),'確定匯入')))return;
  const lock=S.lock,was1=isLegacy(o),n=o.ledger.length;
- S=ensureBath(normalize(was1?migrate(o):o));S.lock=lock;
+ S=ensureFamilyTasks(ensureBath(normalize(was1?migrate(o):o)));S.lock=lock;
  addLedger({type:'import',note:'匯入備份（'+n+' 筆紀錄'+(was1?'，舊版已轉為新版':'')+'）'});save();lockParent();render();
  if(!S.pw)openWelcome();toast('匯入完成');
 }

@@ -287,7 +287,7 @@ function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeou
 
 /* ===== 資料 ===== */
 const KEY='daughter-reward-v1';
-let S,storageOK=true,corrupted=false;
+let S,storageOK=true,corrupted=false,migrated=false;
 function sleepTask(){return {id:'sleep',name:'睡覺任務',icon:'moon',enabled:true,weekdays:[0,1,2,3,4,5,6],levels:[
  {id:'early',name:'月亮小兔',desc:'9:00 前上床',amt:10,icon:'bunny'},
  {id:'ok',name:'打哈欠小貓',desc:'9:30 前上床',amt:5,icon:'cat'},
@@ -302,23 +302,46 @@ function tidyTask(){return {id:'tidy',name:'整理好',icon:'bag',enabled:true,w
  {id:'done',name:'都整理好了',desc:'書包和鞋子放好、水壺和餐碗拿去廚房、聯絡簿放在桌上',amt:5,icon:'star'}]};}
 function dressTask(){return {id:'dress',name:'自己穿上課衣服',icon:'shirt',enabled:true,weekdays:[1,2,3,4,5],levels:[
  {id:'done',name:'自己穿好了',desc:'自己穿上課衣服',amt:5,icon:'bear'}]};}
-function toysTask(){return {id:'toys',name:'玩具物品歸位',icon:'toys',enabled:true,weekdays:[0,1,2,3,4,5,6],levels:[
- {id:'yes',name:'有歸位',desc:'玩具物品放回原位',amt:5,icon:'heart'},
+function toysTask(){return {id:'toys',name:'每天玩具物品都有物歸原位',icon:'toys',enabled:true,weekdays:[0,1,2,3,4,5,6],levels:[
+ {id:'yes',name:'有做到',desc:'玩具物品放回原位',amt:5,icon:'heart'},
  {id:'no',name:'沒歸位',desc:'沒有放回原位',amt:-5,icon:'rain'}]};}
-function wipeTask(){return {id:'wipe',name:'自己擦屁股',icon:'tp',enabled:true,weekdays:[0,1,2,3,4,5,6],levels:[
- {id:'done',name:'自己擦乾淨',desc:'自己擦屁股',amt:5,icon:'butterfly'}]};}
-function defState(){return {v:2,pw:null,cfg:{payDay:1,goal:null,sound:true},tasks:[sleepTask(),bathTask(),tidyTask(),dressTask(),toysTask(),wipeTask()],days:{},ledger:[],payslips:[],lock:{fails:0,until:0}};}
+function medTask(){return {id:'med',name:'藥品（含擦藥）、保健品',icon:'med',enabled:true,weekdays:[0,1,2,3,4,5,6],levels:[
+ {id:'auto',name:'自己自動吃',desc:'',amt:5,icon:'bunny'},
+ {id:'told',name:'被爸媽講才吃',desc:'',amt:0,icon:'med'},
+ {id:'skip',name:'沒吃',desc:'',amt:-5,icon:'rain'}]};}
+function defState(){return {v:2,pw:null,cfg:{payDay:1,goal:null,sound:true},tasks:[sleepTask(),bathTask(),tidyTask(),dressTask(),toysTask(),medTask()],days:{},ledger:[],payslips:[],lock:{fails:0,until:0}};}
 function normalize(o){
  const d=defState();o.v=2;o.pw=o.pw||null;o.cfg=Object.assign(d.cfg,o.cfg||{});
  o.tasks=Array.isArray(o.tasks)?o.tasks:d.tasks;
  o.tasks.forEach(t=>{t.enabled=t.enabled!==false;t.weekdays=Array.isArray(t.weekdays)?t.weekdays:[0,1,2,3,4,5,6];t.levels=Array.isArray(t.levels)?t.levels:[];t.icon=t.icon||'star';});
  o.days=o.days||{};o.ledger=o.ledger||[];o.payslips=o.payslips||[];o.lock=Object.assign(d.lock,o.lock||{});return o;}
+/* 更新任務清單，保留原本的章與帳目。 */
+function ensureFamilyTasks(o){
+ const tasks=o.tasks.filter(t=>t.id!=='wipe'&&!t.name.includes('擦屁股'));
+ if(tasks.length!==o.tasks.length){o.tasks=tasks;migrated=true;}
+ const toys=o.tasks.find(t=>t.id==='toys')||o.tasks.find(t=>/玩具.*(?:歸位|原位|收好)/.test(t.name));
+ const hasMed=o.tasks.some(t=>t.id==='med'||/藥品|保健品/.test(t.name));
+ if(!toys){o.tasks.push(toysTask());migrated=true;}
+ // 補上新版任務時更新舊文案，保留之後在任務管理做的編輯。
+ else if(!hasMed||toys.name==='玩具物品歸位'||toys.levels.some(l=>l.name==='有歸位')){
+  const defaults=toysTask();
+  toys.name=defaults.name;
+  for(const level of toys.levels){
+   const id=level.name==='有歸位'?'yes':level.id;
+   const standard=defaults.levels.find(l=>l.id===id);
+   if(standard)level.name=standard.name;
+  }
+  migrated=true;
+ }
+ if(!hasMed){o.tasks.push(medTask());migrated=true;}
+ return o;
+}
 function load(){
  try{localStorage.setItem('__t','1');localStorage.removeItem('__t');}catch(e){storageOK=false;return defState();}
  let raw;try{raw=localStorage.getItem(KEY);}catch(e){storageOK=false;return defState();}
  if(!raw)return defState();
- try{const o=JSON.parse(raw);if(!o||typeof o!=='object'||Array.isArray(o)||o.v!==2)throw 0;return normalize(o);}
- catch(e){corrupted=true;try{localStorage.setItem(KEY+'-corrupt-'+Date.now(),raw);}catch(_){}return defState();}
+ try{const o=JSON.parse(raw);if(!o||typeof o!=='object'||Array.isArray(o)||o.v!==2)throw 0;return ensureFamilyTasks(normalize(o));}
+ catch(e){migrated=false;corrupted=true;try{localStorage.setItem(KEY+'-corrupt-'+Date.now(),raw);}catch(_){}return defState();}
 }
 const taskById=id=>S.tasks.find(t=>t.id===id);
 const dayAmt=x=>!x?0:Object.keys(x).reduce((a,k)=>a+((x[k]&&x[k].amt)||0),0);
@@ -473,6 +496,7 @@ function starPts(cx,cy,R,r){let p=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*
 function petals(){let s='';for(let i=0;i<5;i++){const a=-Math.PI/2+i*2*Math.PI/5;s+='<circle cx="'+(32+12*Math.cos(a)).toFixed(1)+'" cy="'+(32+12*Math.sin(a)).toFixed(1)+'" r="9" fill="#ff9ecb" stroke="#f06aa5" stroke-width="1.5"/>';}return s;}
 const FACE='<circle cx="27" cy="38" r="1.8" fill="#4a2b5c"/><circle cx="37" cy="38" r="1.8" fill="#4a2b5c"/>';
 const INNER={
+ med:'<rect x="18" y="19" width="28" height="34" rx="8" fill="#ffb3d1" stroke="#e0457f" stroke-width="2.5"/><rect x="20" y="11" width="24" height="11" rx="4" fill="#d8c0ff" stroke="#9d74d6" stroke-width="2"/><rect x="21" y="29" width="22" height="16" rx="5" fill="#fff5fa"/><path d="M32 41l-5-4a3 3 0 0 1 5-3 3 3 0 0 1 5 3z" fill="#e0457f"/>',
  heart:'<path d="M32 52C8 36 12 14 24 14c4 0 7 3 8 7 1-4 4-7 8-7 12 0 16 22-8 38z" fill="#ff7aa8" stroke="#e0457f" stroke-width="2.5" stroke-linejoin="round"/><circle cx="23" cy="23" r="3" fill="#fff" opacity=".7"/>',
  star:'<polygon points="'+starPts(32,33,21,9)+'" fill="#ffd84d" stroke="#f5a623" stroke-width="2.5" stroke-linejoin="round"/><circle cx="28" cy="29" r="1.5" fill="#4a2b5c"/><circle cx="36" cy="29" r="1.5" fill="#4a2b5c"/><path d="M29 34q3 3 6 0" fill="none" stroke="#4a2b5c" stroke-width="1.5" stroke-linecap="round"/>',
  bunny:'<ellipse cx="24" cy="18" rx="5.5" ry="13" fill="#fff" stroke="#e59ab8" stroke-width="2"/><ellipse cx="40" cy="18" rx="5.5" ry="13" fill="#fff" stroke="#e59ab8" stroke-width="2"/><ellipse cx="24" cy="19" rx="2.5" ry="8" fill="#ffc2d6"/><ellipse cx="40" cy="19" rx="2.5" ry="8" fill="#ffc2d6"/><ellipse cx="32" cy="40" rx="16" ry="14" fill="#fff" stroke="#e59ab8" stroke-width="2"/>'+FACE+'<ellipse cx="32" cy="43" rx="2.5" ry="1.8" fill="#ff7aa8"/><path d="M29 46q3 3 6 0" fill="none" stroke="#4a2b5c" stroke-width="1.5" stroke-linecap="round"/><circle cx="22" cy="44" r="3" fill="#ffb3cc" opacity=".8"/><circle cx="42" cy="44" r="3" fill="#ffb3cc" opacity=".8"/>',
@@ -492,7 +516,7 @@ const INNER={
  bath:'<ellipse cx="30" cy="44" rx="17" ry="11" fill="#ffd84d" stroke="#f5a623" stroke-width="2"/><circle cx="43" cy="28" r="10" fill="#ffd84d" stroke="#f5a623" stroke-width="2"/><path d="M51 28l7 2-7 3z" fill="#ff9a4a"/><circle cx="45" cy="25" r="1.8" fill="#4a2b5c"/><path d="M20 44q6 6 14 0" fill="none" stroke="#f5a623" stroke-width="2" stroke-linecap="round"/><circle cx="14" cy="22" r="6" fill="#fff" stroke="#8ec5ff" stroke-width="1.8"/><circle cx="24" cy="12" r="4" fill="#fff" stroke="#8ec5ff" stroke-width="1.8"/><circle cx="10" cy="40" r="3.5" fill="#fff" stroke="#8ec5ff" stroke-width="1.5"/>',
  off:'<path d="M38 14a18 18 0 1 0 12 28A15 15 0 0 1 38 14z" fill="#e4d8ff" stroke="#b9a2e8" stroke-width="2.5" stroke-linejoin="round"/><polygon points="'+starPts(46,46,5,2.2)+'" fill="#ffd84d"/>'
 };
-const ICON_LABEL={heart:'愛心',star:'星星',bunny:'小兔',cat:'小貓',bear:'小熊',flower:'小花',rainbow:'彩虹',cloud:'雲朵',butterfly:'蝴蝶',moon:'月亮',bag:'書包',shirt:'衣服',toys:'積木',tp:'衛生紙',rain:'哭哭雲',alarm:'鬧鐘',bath:'洗澡鴨'};
+const ICON_LABEL={heart:'愛心',star:'星星',bunny:'小兔',cat:'小貓',bear:'小熊',flower:'小花',rainbow:'彩虹',cloud:'雲朵',butterfly:'蝴蝶',moon:'月亮',bag:'書包',shirt:'衣服',toys:'積木',tp:'衛生紙',rain:'哭哭雲',alarm:'鬧鐘',bath:'洗澡鴨',med:'愛心藥瓶'};
 const TASK_ICONS=Object.keys(ICON_LABEL);
 const signRing=a=>a>0?RING.pos:a<0?RING.neg:RING.off;
 const svgStamp=(icon,ring)=>'<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#fffaf0" stroke="'+ring+'" stroke-width="4"/>'+(INNER[icon]||INNER.star)+'</svg>';
@@ -545,7 +569,7 @@ function duePayDate(){
 function buildSlip(payDate){
  const cut=lastCutoff(),s={payDate,cutoff:payDate,plus:0,minus:0,days:0,manual:0,adjust:0,nAdj:0};let first=null;
  const T={};
- const get=id=>{if(!T[id]){const t=taskById(id);T[id]={id,name:t?t.name:id,icon:t?t.icon:'star',off:0,plusN:0,days:0,plus:0,minus:0,cnt:{}};}return T[id];};
+ const get=id=>{if(!T[id]){const t=taskById(id);T[id]={id,name:t?t.name:(id==='wipe'?'自己擦屁股（已取消）':id),icon:t?t.icon:(id==='wipe'?'tp':'star'),off:0,plusN:0,days:0,plus:0,minus:0,cnt:{}};}return T[id];};
  S.tasks.forEach(t=>{if(t.enabled)get(t.id);});
  Object.keys(S.days).sort().forEach(d=>{if(d<cut||d>=payDate)return;const day=S.days[d];
   Object.keys(day).forEach(id=>{const x=day[id],k=get(id);
@@ -554,7 +578,7 @@ function buildSlip(payDate){
  const idx=id=>{const i=S.tasks.findIndex(t=>t.id===id);return i<0?999:i;};
  s.tasks=Object.keys(T).sort((a,b)=>idx(a)-idx(b)).map(id=>{const k=T[id],t=taskById(id),cs=[],seen={};
   (t?t.levels:[]).forEach(l=>{cs.push({id:l.id,name:l.name,n:k.cnt[l.id]||0});seen[l.id]=1;});
-  Object.keys(k.cnt).forEach(r=>{if(!seen[r])cs.push({id:r,name:levelOf(t,r).name,n:k.cnt[r]});});
+  Object.keys(k.cnt).forEach(r=>{if(!seen[r])cs.push({id:r,name:id==='wipe'&&r==='done'?'自己擦乾淨':levelOf(t,r).name,n:k.cnt[r]});});
   s.plus+=k.plus;s.minus+=k.minus;s.days+=k.days;
   return {id,name:k.name,icon:k.icon,counts:cs,off:k.off,plusN:k.plusN,days:k.days,plus:k.plus,minus:k.minus};});
  let li=-1;S.ledger.forEach((e,i)=>{if(e.type==='payday')li=i;});
@@ -716,7 +740,7 @@ async function doImport(file){
  const it=integrity(o);
  if(!(await confirmDlg('匯入會<b>覆蓋這台裝置上的所有資料</b>（備份檔有 '+o.ledger.length+' 筆紀錄），並改用備份檔裡的密碼。'+(it.diffs.length?'<br>⚠️ 備份檔的月曆與紀錄有 '+it.diffs.length+' 天對不起來。':''),'確定匯入')))return;
  const lock=S.lock,n=o.ledger.length;
- S=normalize(o);S.lock=lock;
+ S=ensureFamilyTasks(normalize(o));S.lock=lock;
  addLedger({type:'import',note:'匯入備份（'+n+' 筆紀錄）'});save();lockParent();render();
  if(!S.pw)openWelcome();toast('匯入完成');
 }
@@ -955,6 +979,7 @@ setInterval(()=>{
  $('#stars').innerHTML=st;
  S=load();
  $('#mascot').innerHTML=svgStamp('bunny',RING.pos);$('#wl-mas').innerHTML=svgStamp('bunny',RING.pos)+svgStamp('cat',RING.pos)+svgStamp('bear',RING.pos);
+ if(migrated)save();
  renderWarn();render();
  if(!S.pw)openWelcome();
  else{const s=dueSlip();if(s)openPayday(s,false);}
