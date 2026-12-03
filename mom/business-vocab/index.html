@@ -51,6 +51,9 @@ nav.tabs button.on{color:var(--brand);background:var(--brand-soft);font-weight:7
 .btn.wide{width:100%}
 .btn[disabled]{opacity:.45;cursor:default}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.resume-card{border-color:var(--brand)}
+.resume-row+.resume-row{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.resume-row .row{margin-top:6px}
 .lessons{display:grid;grid-template-columns:1fr;gap:8px}
 .lesson{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:var(--chip);font-size:16px}
 .bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:4px}
@@ -120,6 +123,7 @@ details.ets .etsx{display:block;font-size:14px;color:var(--muted);margin:4px 0}
 
   <!-- 首頁 -->
   <section id="v-home">
+    <div id="resumeCard" class="card resume-card hide"></div>
     <div class="card">
       <h2>這個頁面做什麼？</h2>
       <div>整理 168 個上班、出差、開會會用到的英文單字，每個字都有中文意思、例句和發音。先在「📖 重點」認識單字，再到「✏️ 練習」做選擇題；全部是中文介面，不需要看懂英文說明。</div>
@@ -182,6 +186,7 @@ details.ets .etsx{display:block;font-size:14px;color:var(--muted);margin:4px 0}
   <!-- 練習 -->
   <section id="v-practice" class="hide">
     <div id="pSetup">
+      <div id="pResume" class="card resume-card hide"></div>
       <div class="card">
         <h2>選分類（可多選）</h2>
         <div class="chips" id="pCats"></div>
@@ -201,11 +206,12 @@ details.ets .etsx{display:block;font-size:14px;color:var(--muted);margin:4px 0}
   </section>
 
   <!-- 不熟 -->
-  <section id="v-weak" class="hide"><h2 id="wHead" style="font-size:19px;margin:6px 0 0"></h2><div id="wRun"></div></section>
+  <section id="v-weak" class="hide"><div id="wResume" class="card resume-card hide"></div><h2 id="wHead" style="font-size:19px;margin:6px 0 0"></h2><div id="wRun"></div></section>
 
   <!-- 模擬考 -->
   <section id="v-exam" class="hide">
     <div id="eSetup">
+      <div id="eResume" class="card resume-card hide"></div>
       <div class="card">
         <h2>模擬考範圍（可多選）</h2>
         <div class="chips" id="eCats"></div>
@@ -344,12 +350,78 @@ function keyOK(k){
   if(!m||!WMAP[m[1]])return false;
   return m[2]!=="cloze"||hasCloze(WMAP[m[1]]);
 }
+const RUN_VIEWS={prac:"practice",weak:"weak",exam:"exam"};
+const EXAM_NUMS=[10,20,30,0];
 function plain(){return {rec:{},weak:[],hist:[]};}
+function validSelection(values,keys){
+  return Array.isArray(values)&&values.length>0&&new Set(values).size===values.length&&values.every(k=>keys.includes(k));
+}
+function sanitizeRound(r,kind){
+  if(!r||!Array.isArray(r.qs)||!Number.isInteger(r.i)||r.i<0||r.i>=r.qs.length||
+     !r.picks||typeof r.picks!=="object"||Array.isArray(r.picks)||
+     !r.cfg||typeof r.cfg!=="object"||Array.isArray(r.cfg)||!Number.isFinite(r.t)||r.t<0)return;
+  const cfg=r.cfg;
+  let settings={};
+  if(kind!=="weak"){
+    if(!validSelection(cfg.cats,CATS.map(c=>c.k)))return;
+    if(kind==="prac"){
+      if(!LEVEL_CHIPS.some(c=>c.k===cfg.level)||!validSelection(cfg.types,TYPES.map(t=>t.k))||
+         !["seq","rnd"].includes(cfg.order))return;
+      settings={cats:cfg.cats,level:cfg.level,types:cfg.types,order:cfg.order};
+    }else{
+      if(!EXAM_NUMS.includes(cfg.num))return;
+      settings={cats:cfg.cats,num:cfg.num};
+    }
+  }
+  const ids=new Set();
+  const qs=[];
+  for(const q of r.qs){
+    if(!q||typeof q.id!=="string"||!keyOK(q.id)||ids.has(q.id)||
+       !Array.isArray(q.o)||q.o.length!==L.length||new Set(q.o).size!==L.length||
+       !q.o.every(w=>typeof w==="string"&&Object.prototype.hasOwnProperty.call(WMAP,w)))return;
+    const [w,type]=q.id.split("|");
+    if(!TYPES.some(t=>t.k===type)||!q.o.includes(w)||
+       (kind!=="weak"&&!settings.cats.includes(WMAP[w].cat))||
+       (kind==="prac"&&(!settings.types.includes(type)||!matchesLevel(WMAP[w],settings.level))))return;
+    ids.add(q.id);
+    qs.push({id:q.id,o:q.o});
+  }
+  for(const [id,k] of Object.entries(r.picks)){
+    if(!ids.has(id)||!Number.isInteger(k)||k<0||k>=L.length)return;
+  }
+  return {qs,i:r.i,picks:r.picks,cfg:settings,t:r.t};
+}
+function getRound(kind){return S.run?.[kind];}
+function startRound(kind,list,cfg){
+  const round={qs:list.map(({id,o})=>({id,o})),i:0,picks:{},cfg,t:Date.now()};
+  (S.run??={})[kind]=round;
+  save();
+  return round;
+}
+function clearRound(kind){
+  if(S.run){
+    delete S.run[kind];
+    if(!Object.keys(S.run).length)delete S.run;
+  }
+  save();
+}
+function confirmStart(kind){
+  return !getRound(kind)||confirm("有一輪還沒做完，要放棄它重新開始嗎？");
+}
 function sanitize(p){
   const s=plain();if(!p||typeof p!=="object")return s;
   if(p.rec&&typeof p.rec==="object")for(const id in p.rec){if(keyOK(id)){const x=p.rec[id]||{};const r=+x.r||0,w=+x.w||0;if(r>0||w>0)s.rec[id]={r:Math.max(0,r|0),w:Math.max(0,w|0)};}}
   if(Array.isArray(p.weak))s.weak=[...new Set(p.weak.filter(keyOK))];
   if(Array.isArray(p.hist))s.hist=p.hist.slice(-20).map(h=>({t:+h.t||0,ok:+h.ok||0,n:+h.n||0,p:String(h.p||"")}));
+  for(const field of ["peek","gram"]){
+    if(Object.prototype.hasOwnProperty.call(p,field))s[field]=p[field];
+  }
+  if(p.run&&typeof p.run==="object"){
+    for(const kind of Object.keys(RUN_VIEWS)){
+      const round=sanitizeRound(p.run[kind],kind);
+      if(round)(s.run??={})[kind]=round;
+    }
+  }
   return s;
 }
 let S=plain();
@@ -399,9 +471,11 @@ function pickDistractors(it,type){
 }
 function makeQ(it,type){
   const d=pickDistractors(it,type);
-  const opts=shuffle([it].concat(d));
-  const q={id:it.w+"|"+type,w:it,type,a:opts.indexOf(it),opts:opts.map(x=>type==="e2z"?x.zh:x.w)};
-  return q;
+  return rebuildQ({id:it.w+"|"+type,o:shuffle([it].concat(d)).map(x=>x.w)});
+}
+function rebuildQ({id,o}){
+  const [w,type]=id.split("|");
+  return {id,o,w:WMAP[w],type,a:o.indexOf(w),opts:o.map(word=>type==="e2z"?WMAP[word].zh:word)};
 }
 function qsFor(words,types,order){
   const list=[];
@@ -454,39 +528,82 @@ function fbHTML(q,picked){
 }
 
 /* ===================== Runner（一題一題） ===================== */
-function Runner(host,list,opt){
-  opt=opt||{};
-  if(!list.length){host.innerHTML=`<div class="card">${opt.empty||"沒有題目。"}</div>`;return;}
-  let i=0;const picks={};
+function Runner(host,kind,round,onDone){
+  const list=round.qs.map(rebuildQ),picks=round.picks,weak=kind==="weak";
   host.innerHTML=`<div class="muted" id="rTop"></div>
   <div class="card"><div id="qbox"></div></div>
   <div class="nav2"><button class="btn ghost" id="rPrev">◀ 上一題</button><button class="btn" id="rNext">下一題 ▶</button></div>`;
   const draw=up=>{
-    const q=list[i],p=picks[q.id];
-    $("#rTop").textContent=`第 ${i+1} / ${list.length} 題`;
+    const i=round.i,q=list[i],p=picks[q.id];
+    host.querySelector("#rTop").textContent=`第 ${i+1} / ${list.length} 題`;
     host.querySelector("#qbox").innerHTML=qHTML(q,p,"prac")+(p!=null?fbHTML(q,p):"");
-    $("#rPrev").disabled=i===0;
-    $("#rNext").textContent=i===list.length-1?"完成 ✔":"下一題 ▶";
+    host.querySelector("#rPrev").disabled=i===0;
+    host.querySelector("#rNext").textContent=i===list.length-1?"完成 ✔":"下一題 ▶";
     if(up)window.scrollTo({top:host.getBoundingClientRect().top+scrollY-8});
   };
   const finish=()=>{
     const n=Object.keys(picks).length,ok=list.filter(q=>picks[q.id]===q.a).length;
-    host.innerHTML=`<div class="card result"><h2>這一輪完成了 🎉</h2><div class="score">${ok} / ${list.length}</div><div class="muted">答對 ${ok} 題，已作答 ${n} 題。${opt.weak?"答對的題目已移出「不熟」。":"答錯的題目已放進「不熟」。"}</div><div style="margin-top:12px"><button class="btn" id="rAgain">${opt.weak?"重新整理清單":"回設定"}</button></div></div>`;
-    $("#rAgain").onclick=()=>opt.onDone&&opt.onDone();
+    clearRound(kind);
+    host.innerHTML=`<div class="card result"><h2>這一輪完成了 🎉</h2><div class="score">${ok} / ${list.length}</div><div class="muted">答對 ${ok} 題，已作答 ${n} 題。${weak?"答對的題目已移出「不熟」。":"答錯的題目已放進「不熟」。"}</div><div style="margin-top:12px"><button class="btn" id="rAgain">${weak?"重新整理清單":"回設定"}</button></div></div>`;
+    host.querySelector("#rAgain").onclick=onDone;
   };
   host.onclick=e=>{
-    if(e.target.id==="rPrev"){if(i>0){i--;draw(1);}return;}
-    if(e.target.id==="rNext"){if(i<list.length-1){i++;draw(1);}else finish();return;}
+    if(getRound(kind)!==round)return;
+    if(e.target.id==="rPrev"){if(round.i>0){round.i--;save();draw(1);}return;}
+    if(e.target.id==="rNext"){if(round.i<list.length-1){round.i++;save();draw(1);}else finish();return;}
     const b=e.target.closest(".opt[data-q]");if(!b||b.disabled)return;
-    const q=list[i];if(picks[q.id]!=null)return;
+    const q=list[round.i];if(picks[q.id]!=null)return;
     const k=+b.dataset.k;picks[q.id]=k;const ok=k===q.a;mark(q.id,ok);save();
     toast(ok?"答對了 🎉":"沒關係，看看解析 👀");draw();
   };
   draw(1);
 }
 
+/* ===================== 繼續上次進度 ===================== */
+function roundSummary(kind,cfg){
+  if(kind==="weak")return "本輪不熟題目";
+  const cats=cfg.cats.length===CATS.length?"全部分類":cfg.cats.map(k=>CAT[k].name).join("、");
+  if(kind==="exam")return [cats,cfg.num?cfg.num+" 題":"全部題目"].join("・");
+  const level=cfg.level==="all"?"不限程度":LEVEL_CHIPS.find(c=>c.k===cfg.level).t;
+  return [cats,level,
+          cfg.types.map(k=>TNAME[k]).join("、"),cfg.order==="seq"?"依序":"隨機"].join("・");
+}
+function renderResumeCard(el,kinds){
+  const names={prac:"練習",weak:"不熟",exam:"模擬考"};
+  const rows=kinds.map(kind=>{
+    const round=getRound(kind);
+    if(!round)return "";
+    return `<div class="resume-row"><b>${names[kind]}・第 ${round.i+1} / ${round.qs.length} 題</b>
+      <div class="muted">${esc(roundSummary(kind,round.cfg))}</div>
+      <div class="row"><button class="btn" data-resume="${kind}">繼續</button>
+      <button class="btn ghost" data-restart="${kind}">重新開始</button></div></div>`;
+  }).join("");
+  el.classList.toggle("hide",!rows);
+  el.innerHTML=rows?`<h2>⏯ 繼續上次進度</h2>${rows}`:"";
+  el.onclick=e=>{
+    const b=e.target.closest("[data-resume],[data-restart]");
+    if(!b)return;
+    const kind=b.dataset.resume||b.dataset.restart,round=getRound(kind);
+    if(!round)return;
+    show(RUN_VIEWS[kind],true);
+    if(kind==="prac"){
+      setPracticeConfig(round.cfg);
+      if(b.dataset.restart)startPractice();
+      else openPractice(round);
+    }else if(kind==="weak"){
+      if(b.dataset.restart)startWeak(round.qs.map(q=>q.id));
+      else openWeak(round);
+    }else{
+      setExamConfig(round.cfg);
+      if(b.dataset.restart)startExam();
+      else openExam(round,true);
+    }
+  };
+}
+
 /* ===================== 首頁 ===================== */
 function renderHome(){
+  renderResumeCard($("#resumeCard"),Object.keys(RUN_VIEWS));
   $("#catList").innerHTML=CATS.map(c=>{
     let tot=0,done=0,r=0,w=0;
     catWords(c.k).forEach(it=>keysOf(it).forEach(k=>{tot++;const x=S.rec[k];if(x&&(x.r+x.w)){done++;r+=x.r;w+=x.w;}}));
@@ -505,11 +622,11 @@ $("#copyWrongBtn").onclick=()=>{
   copyText(S.weak.map((k,i)=>{const [w,t]=k.split("|");return `${i+1}. ${w}（${TNAME[t]}）`;}).join("\n"),"不熟清單已複製");
 };
 $("#importBtn").onclick=()=>{
-  try{const p=JSON.parse(decodeURIComponent(escape(atob($("#importBox").value.trim()))));if(!p||typeof p.rec!=="object")throw 0;S=sanitize(p);save();renderHome();renderNotes();$("#importBox").value="";toast("匯入成功！");}
+  try{const p=JSON.parse(decodeURIComponent(escape(atob($("#importBox").value.trim()))));if(!p||typeof p.rec!=="object")throw 0;S=sanitize(p);backToPractice();backToExam();renderHome();renderNotes();$("#importBox").value="";toast("匯入成功！");}
   catch(e){toast("備份碼不正確");}
 };
 let resetArm=false;
-$("#resetBtn").onclick=()=>{if(!resetArm){resetArm=true;toast("再按一次才會清除");setTimeout(()=>resetArm=false,3000);return;}S=plain();save();renderHome();renderNotes();renderExamSetup();toast("已清除");};
+$("#resetBtn").onclick=()=>{if(!resetArm){resetArm=true;toast("再按一次才會清除");setTimeout(()=>resetArm=false,3000);return;}S=plain();backToPractice();backToExam();renderHome();renderNotes();toast("已清除");};
 
 /* ===================== 重點 ===================== */
 let nCat="all",nWeak=false,nLevel="all",nOrder="seq";
@@ -554,7 +671,11 @@ $("#nWeak").onclick=()=>{nWeak=!nWeak;renderNotes();};
 /* ===================== 練習 ===================== */
 let pCats=new Set(CATS.map(c=>c.k)),pTypes=new Set(["e2z","z2e","cloze"]),pOrder="seq",pLevel="all";
 function pWords(){return WORDS.filter(w=>pCats.has(w.cat)&&matchesLevel(w,pLevel));}
+function setPracticeConfig(cfg){
+  pCats=new Set(cfg.cats);pLevel=cfg.level;pTypes=new Set(cfg.types);pOrder=cfg.order;
+}
 function renderPracticeSetup(){
+  renderResumeCard($("#pResume"),["prac"]);
   chipRow($("#pCats"),CATS.map(c=>({k:c.k,t:`${c.icon} ${esc(c.name)}（${catWords(c.k).length}）`})),k=>pCats.has(k),k=>{pCats.has(k)?pCats.delete(k):pCats.add(k);renderPracticeSetup();});
   chipRow($("#pLevels"),LEVEL_CHIPS,k=>pLevel===k,k=>{pLevel=k;renderPracticeSetup();});
   chipRow($("#pTypes"),TYPES.map(t=>({k:t.k,t:t.t})),k=>pTypes.has(k),k=>{pTypes.has(k)?pTypes.delete(k):pTypes.add(k);renderPracticeSetup();});
@@ -562,52 +683,99 @@ function renderPracticeSetup(){
   let n=0;pWords().forEach(w=>pTypes.forEach(t=>{if(t!=="cloze"||hasCloze(w))n++;}));
   $("#pCount").textContent=`共 ${n} 題`;
 }
-$("#pStart").onclick=()=>{
+function startPractice(){
   const list=qsFor(pWords(),TYPES.map(t=>t.k).filter(t=>pTypes.has(t)),pOrder);
   if(!list.length){toast(pCats.size&&pTypes.size?"目前的篩選條件沒有可練習的題目":"請至少選一個分類和一種題型");return;}
+  openPractice(startRound("prac",list,{cats:[...pCats],level:pLevel,types:[...pTypes],order:pOrder}));
+}
+function openPractice(round){
   $("#pSetup").classList.add("hide");$("#pRun").classList.remove("hide");
-  Runner($("#pHost"),list,{onDone:()=>{$("#pRun").classList.add("hide");$("#pSetup").classList.remove("hide");renderPracticeSetup();}});
-};
-$("#pBack").onclick=()=>{$("#pRun").classList.add("hide");$("#pSetup").classList.remove("hide");renderPracticeSetup();};
+  Runner($("#pHost"),"prac",round,backToPractice);
+}
+function backToPractice(){
+  $("#pRun").classList.add("hide");$("#pSetup").classList.remove("hide");
+  renderPracticeSetup();save();window.scrollTo(0,0);
+}
+$("#pStart").onclick=()=>{if(confirmStart("prac"))startPractice();};
+$("#pBack").onclick=backToPractice;
 
 /* ===================== 不熟 ===================== */
 function renderWeak(){
-  const list=S.weak.filter(keyOK).map(k=>{const [w,t]=k.split("|");return makeQ(WMAP[w],t);});
-  $("#wHead").textContent=list.length?`不熟的題目（${list.length}）— 答對就會移出`:"不熟";
-  Runner($("#wRun"),list,{weak:true,empty:"目前沒有不熟的題目 👍 答錯的題目會自動出現在這裡。",onDone:renderWeak});
+  renderResumeCard($("#wResume"),["weak"]);
+  if(getRound("weak")){
+    $("#wHead").textContent="不熟";
+    $("#wRun").innerHTML="";
+  }else startWeak();
+}
+function startWeak(ids=S.weak){
+  const list=ids.filter(keyOK).map(k=>{const [w,t]=k.split("|");return makeQ(WMAP[w],t);});
+  if(list.length)openWeak(startRound("weak",list,{}));
+  else{
+    $("#wHead").textContent="不熟";
+    $("#wRun").innerHTML='<div class="card">目前沒有不熟的題目 👍 答錯的題目會自動出現在這裡。</div>';
+  }
+}
+function openWeak(round){
+  $("#wResume").classList.add("hide");
+  $("#wHead").textContent=`不熟的題目（${round.qs.length}）— 答對就會移出`;
+  Runner($("#wRun"),"weak",round,renderWeak);
 }
 
 /* ===================== 模擬考 ===================== */
 let eCats=new Set(CATS.map(c=>c.k)),eNum=20,ex=null,examArm=false;
 function ePool(){const out=[];WORDS.forEach(w=>{if(eCats.has(w.cat))keysOf(w).forEach(k=>out.push([w,k.split("|")[1]]));});return out;}
+function setExamConfig(cfg){eCats=new Set(cfg.cats);eNum=cfg.num;}
 function renderExamSetup(){
+  renderResumeCard($("#eResume"),["exam"]);
   chipRow($("#eCats"),CATS.map(c=>({k:c.k,t:`${c.icon} ${esc(c.name)}`})),k=>eCats.has(k),k=>{eCats.has(k)?eCats.delete(k):eCats.add(k);renderExamSetup();});
-  chipRow($("#eNums"),[10,20,30,0].map(n=>({k:String(n),t:n?n+" 題":"全部"})),k=>eNum===+k,k=>{eNum=+k;renderExamSetup();});
+  chipRow($("#eNums"),EXAM_NUMS.map(n=>({k:String(n),t:n?n+" 題":"全部"})),k=>eNum===+k,k=>{eNum=+k;renderExamSetup();});
   const total=ePool().length,n=eNum?Math.min(eNum,total):total;
   $("#eCount").textContent=`這個範圍共有 ${total} 題可抽，本次 ${n} 題`;
   const h=S.hist.slice().reverse();
   $("#eHist").innerHTML=h.length?`<h2>最近的模擬考</h2><table>${h.map(x=>`<tr><td>${new Date(x.t).toLocaleDateString("zh-TW")}</td><td>${esc(x.p)}</td><td><b>${x.ok} / ${x.n}</b></td></tr>`).join("")}</table>`:"";
   $("#eHist").classList.toggle("hide",!h.length);
 }
-$("#eStart").onclick=()=>{
+function startExam(){
   const pool=shuffle(ePool());if(!pool.length){toast("請至少選一個分類");return;}
   const sel=eNum?pool.slice(0,eNum):pool;
-  ex={list:sel.map(([w,t])=>makeQ(w,t)),picks:{}};examArm=false;
-  $("#eSetup").classList.add("hide");$("#eRun").classList.remove("hide");drawExam();window.scrollTo(0,0);
-};
+  const list=sel.map(([w,t])=>makeQ(w,t));
+  openExam(startRound("exam",list,{cats:[...eCats],num:eNum}));
+}
+function openExam(round,resume){
+  ex={round,list:round.qs.map(rebuildQ),picks:round.picks};
+  examArm=false;
+  $("#eSetup").classList.add("hide");$("#eRun").classList.remove("hide");
+  drawExam();
+  if(resume&&Object.keys(round.picks).length){
+    const card=$("#eRun").querySelectorAll("[data-qc]")[round.i];
+    const offset=$("#eProg").parentElement.offsetHeight;
+    window.scrollTo(0,card.getBoundingClientRect().top+scrollY-offset-8);
+  }else window.scrollTo(0,0);
+}
+function backToExam(){
+  ex=null;
+  $("#eRun").classList.add("hide");$("#eSetup").classList.remove("hide");
+  renderExamSetup();save();window.scrollTo(0,0);
+}
+$("#eStart").onclick=()=>{if(confirmStart("exam"))startExam();};
 function drawExam(){
   let h=`<div class="card" style="position:sticky;top:0;z-index:3"><b id="eProg"></b></div>`;
-  ex.list.forEach((q,i)=>{h+=`<div class="card" data-qc="${esc(q.id)}"><div class="muted">第 ${i+1} 題</div>${qHTML(q,null,"exam")}</div>`;});
+  ex.list.forEach((q,i)=>{h+=`<div class="card" data-qc="${esc(q.id)}"><div class="muted">第 ${i+1} 題</div>${qHTML(q,ex.picks[q.id],"exam")}</div>`;});
   h+=`<button class="btn wide" id="eSubmit">交卷 ✔</button><div style="margin-top:8px"><button class="btn ghost wide" id="eCancel">放棄，回設定</button></div>`;
   $("#eRun").innerHTML=h;updProg();
 }
 function updProg(){const n=Object.keys(ex.picks).length;$("#eProg").textContent=`已作答 ${n} / ${ex.list.length} 題`;}
 $("#eRun").onclick=e=>{
   if(!ex)return;
-  if(e.target.id==="eCancel"||e.target.id==="eBack"){ex=null;$("#eRun").classList.add("hide");$("#eSetup").classList.remove("hide");renderExamSetup();window.scrollTo(0,0);return;}
+  if(e.target.id==="eCancel"){clearRound("exam");backToExam();return;}
+  if(e.target.id==="eBack"){backToExam();return;}
+  if(getRound("exam")!==ex.round)return;
   if(e.target.id==="eSubmit"){submitExam();return;}
   const b=e.target.closest(".opt[data-q]");if(!b||ex.done)return;
-  const k=+b.dataset.k;ex.picks[b.dataset.q]=k;
+  const id=b.dataset.q,k=+b.dataset.k;
+  ex.picks[id]=k;
+  ex.round.i=Math.min(ex.list.findIndex(q=>q.id===id)+1,ex.list.length-1);
+  save();
   b.closest("[data-qc]").querySelectorAll(".opt").forEach(x=>x.classList.toggle("pick",+x.dataset.k===k));
   updProg();
 };
@@ -618,7 +786,7 @@ function submitExam(){
   const byCat={};let ok=0;
   ex.list.forEach(q=>{const c=ex.picks[q.id]===q.a;mark(q.id,c);if(c)ok++;const k=q.w.cat;(byCat[k]=byCat[k]||{ok:0,n:0});byCat[k].n++;if(c)byCat[k].ok++;});
   const cs=CATS.filter(c=>byCat[c.k]);
-  S.hist.push({t:Date.now(),ok,n:ex.list.length,p:cs.map(c=>c.name).join("、")});S.hist=S.hist.slice(-20);save();
+  S.hist.push({t:Date.now(),ok,n:ex.list.length,p:cs.map(c=>c.name).join("、")});S.hist=S.hist.slice(-20);clearRound("exam");
   let h=`<div class="card result"><h2>模擬考結果</h2><div class="score">${ok} / ${ex.list.length}</div>
   <div class="muted">答對題數（約 ${Math.round(ok/ex.list.length*100)}%）。這只是這個單字庫的正確率，不是多益分數。答錯與未作答的題目已放進「不熟」。</div>
   <table style="margin-top:10px"><tr><th>分類</th><th>答對</th></tr>${cs.map(c=>`<tr><td>${c.icon} ${esc(c.name)}</td><td>${byCat[c.k].ok} / ${byCat[c.k].n}</td></tr>`).join("")}</table></div>
@@ -633,13 +801,17 @@ function submitExam(){
 
 /* ===================== 切換頁面 ===================== */
 const VIEWS=["home","notes","practice","weak","exam"];
-function show(v){
+function show(v,openingRound=false){
   VIEWS.forEach(x=>{$("#v-"+x).classList.toggle("hide",x!==v);});
   document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
   if(v==="home")renderHome();
   if(v==="notes")renderNotes();
-  if(v==="weak")renderWeak();
-  window.scrollTo(0,0);
+  if(!openingRound){
+    if(v==="practice"&&getRound("prac"))backToPractice();
+    if(v==="exam"&&getRound("exam"))backToExam();
+    if(v==="weak")renderWeak();
+  }
+  save();window.scrollTo(0,0);
 }
 document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>show(b.dataset.v));
 
@@ -653,6 +825,8 @@ document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>show(b.dat
   };
 })();
 
+window.addEventListener("pagehide",save);
+document.addEventListener("visibilitychange",save);
 load();renderBadge();renderHome();renderNotes();renderPracticeSetup();renderExamSetup();
 </script>
 </body>

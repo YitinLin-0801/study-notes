@@ -52,6 +52,10 @@ nav.tabs button.on{color:var(--brand);background:var(--brand-soft);font-weight:7
 .btn.wide{width:100%}
 .btn[disabled]{opacity:.45;cursor:default}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.resume-card .row{justify-content:space-between;gap:6px 12px}
+.resume-card .row+.row{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.resume-card .btn{font-size:16px;padding:8px 12px}
+[data-qc]{scroll-margin-top:80px}
 .lessons{display:grid;grid-template-columns:1fr;gap:8px}
 .lesson{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:var(--chip);font-size:16px}
 .bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:4px}
@@ -126,6 +130,7 @@ footer li{margin:4px 0}
 
   <!-- 首頁 -->
   <section id="v-home">
+    <div id="resumeCard" class="card resume-card hide"></div>
     <div class="card">
       <h2>這個頁面做什麼？</h2>
       <div>給第一次接觸多益（TOEIC® Listening and Reading）的人，用官方公開的範例題認識 7 種題型、練習作答。題目、音檔、圖片都來自官方範例（Form ST-05），解析與中文說明是本頁整理。</div>
@@ -184,6 +189,7 @@ footer li{margin:4px 0}
   <!-- 練習 -->
   <section id="v-practice" class="hide">
     <div id="pSetup">
+      <div id="pResume" class="card resume-card hide"></div>
       <div class="card">
         <h2>選 Part（可多選）</h2>
         <div class="chips" id="pParts"></div>
@@ -206,11 +212,12 @@ footer li{margin:4px 0}
   </section>
 
   <!-- 不熟 -->
-  <section id="v-weak" class="hide"><h2 id="wHead" style="font-size:19px;margin:6px 0 0"></h2><div id="wRun"></div></section>
+  <section id="v-weak" class="hide"><div id="wResume" class="card resume-card hide"></div><h2 id="wHead" style="font-size:19px;margin:6px 0 0"></h2><div id="wRun"></div></section>
 
   <!-- 模擬考 -->
   <section id="v-exam" class="hide">
     <div id="eSetup">
+      <div id="eResume" class="card resume-card hide"></div>
       <div class="card">
         <h2>模擬考範圍</h2>
         <div class="row" style="margin-bottom:8px">
@@ -672,6 +679,7 @@ const PARTS=D.parts, QS=D.questions, GS={};
 D.groups.forEach(g=>GS[g.id]=g);
 const QMAP={};QS.forEach(q=>{q.id="q"+q.n;QMAP[q.id]=q;});
 const L=["A","B","C","D"];
+const GMAP=new Map(G.items.map(q=>[q.id,q]));
 const TW="https://www.toeic.com.tw/sample-test/toeic-listening-reading/";
 const IIBC="https://www.iibc-global.org/toeic/test/lr/about/format/";
 const IIBCA="https://www.iibc-global.org/hubfs/library/common_migration/orjp/library/toeic_data/toeic/about/tests/media/";
@@ -702,7 +710,45 @@ function srcLinks(o){ // o: {s3,pdfpg}
 
 /* ===================== 紀錄 ===================== */
 const KEY="mom-toeic-intro-v1";
+const RUN_LABELS={prac:"Part 練習",weak:"不熟題目",gram:"文法專練",exam:"模擬考"};
+const isRecord=x=>x!==null&&typeof x==="object"&&!Array.isArray(x);
 function plain(){return {rec:{},weak:[],peek:false,hist:[]};}
+function sanitizeRun(kind,r){
+  if(!isRecord(r)||!Array.isArray(r.ids)||!r.ids.length||
+     !Number.isInteger(r.i)||r.i<0||r.i>=r.ids.length||
+     !isRecord(r.picks)||!isRecord(r.cfg)||!Number.isFinite(r.t)||r.t<0)return;
+  if(r.ids.some(id=>typeof id!=="string")||new Set(r.ids).size!==r.ids.length)return;
+
+  const grammar=kind==="gram";
+  const question=id=>grammar?GMAP.get(id):Object.hasOwn(QMAP,id)?QMAP[id]:undefined;
+  const ids=r.ids.filter(id=>question(id));
+  if(!ids.length||(kind!=="weak"&&ids.length!==r.ids.length))return;
+  const cfg={};
+  if(kind==="prac"||kind==="exam"){
+    const {parts,order}=r.cfg;
+    if(!Array.isArray(parts)||!parts.length||new Set(parts).size!==parts.length||
+       parts.some(p=>!Number.isInteger(p)||!Object.hasOwn(PARTS,p))||
+       ids.some(id=>!parts.includes(question(id).part)))return;
+    cfg.parts=parts.slice();
+    if(kind==="prac"){
+      if(order!=="seq"&&order!=="rnd")return;
+      cfg.order=order;
+    }
+  }
+
+  const picks={};
+  for(const [id,choice] of Object.entries(r.picks)){
+    if(!r.ids.includes(id))return;
+    const q=question(id);
+    if(!q)continue;
+    if(grammar?(!Number.isInteger(choice)||choice<0||choice>=q.opts.length):
+       !L.slice(0,q.o.length).includes(choice))return;
+    picks[id]=choice;
+  }
+  // If a weak question disappeared, keep the remaining snapshot in order.
+  const i=Math.min(ids.length-1,r.ids.slice(0,r.i).filter(id=>question(id)).length);
+  return {ids,i,picks,cfg,t:r.t};
+}
 function sanitize(p){
   const s=plain();if(!p||typeof p!=="object")return s;
   if(p.rec&&typeof p.rec==="object")for(const id in p.rec){if(QMAP[id]){const x=p.rec[id];const r=+x.r||0,w=+x.w||0;if(r>0||w>0)s.rec[id]={r:Math.max(0,r|0),w:Math.max(0,w|0)};}}
@@ -719,11 +765,51 @@ function sanitize(p){
   }
   s.peek=!!p.peek;
   if(Array.isArray(p.hist))s.hist=p.hist.slice(-20).map(h=>({t:+h.t||0,ok:+h.ok||0,n:+h.n||0,p:String(h.p||"")}));
+  if(isRecord(p.run)){
+    for(const kind of Object.keys(RUN_LABELS)){
+      const run=sanitizeRun(kind,p.run[kind]);
+      if(run)(s.run||(s.run={}))[kind]=run;
+    }
+  }
   return s;
 }
 let S=plain();
 function load(){try{const r=localStorage.getItem(KEY);if(r)S=sanitize(JSON.parse(r));}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}renderBadge();}
+function newRun(kind,list,cfg={}){
+  const run={ids:list.map(q=>q.id),i:0,picks:{},cfg,t:Date.now()};
+  (S.run||(S.run={}))[kind]=run;
+  return run;
+}
+function saveRun(run){run.t=Date.now();save();}
+function clearRun(kind){
+  delete S.run[kind];
+  if(!Object.keys(S.run).length)delete S.run;
+  save();
+}
+function confirmNew(kind){
+  return !S.run?.[kind]||confirm("有一輪還沒做完，要放棄它重新開始嗎？");
+}
+function renderResume(host,kinds){
+  const rows=kinds.filter(kind=>S.run?.[kind]).map(kind=>{
+    const {ids,i,cfg}=S.run[kind];
+    const mode=cfg.parts?`Part ${cfg.parts.join("、")}・${cfg.order==="rnd"?"隨機":"依序"}`:
+      kind==="gram"?"原創文法題":"複習不熟題目";
+    return `<div class="row"><div><b>${RUN_LABELS[kind]}</b>　第 ${i+1} / ${ids.length} 題
+      <div class="muted">${mode}</div></div><div class="row">
+      <button class="btn" data-resume="${kind}">繼續</button>
+      <button class="btn ghost" data-restart="${kind}">重新開始</button></div></div>`;
+  });
+  host.classList.toggle("hide",!rows.length);
+  host.innerHTML=rows.length?`<h2>⏯ 繼續上次進度</h2>${rows.join("")}`:"";
+  host.onclick=e=>{
+    const b=e.target.closest("[data-resume],[data-restart]");
+    if(!b)return;
+    const kind=b.dataset.resume||b.dataset.restart;
+    const run=S.run?.[kind];
+    if(run)openRound(kind,run,b.hasAttribute("data-restart"));
+  };
+}
 function renderBadge(){const n=S.weak.length;$("#weakBadge").innerHTML=n?`<span class="badge">${n}</span>`:"";}
 function rec(id){return S.rec[id]||(S.rec[id]={r:0,w:0});}
 function mark(id,ok){const r=rec(id);if(ok){r.r++;S.weak=S.weak.filter(x=>x!==id);}else{r.w++;if(!S.weak.includes(id))S.weak.push(id);}}
@@ -787,34 +873,36 @@ function fbHTML(q,picked){
 function Runner(host,list,opt){
   opt=opt||{};
   if(!list.length){host.innerHTML=`<div class="card">${opt.empty||"沒有題目。"}</div>`;return;}
-  let i=0,lastG=null;const picks={};
+  const {kind,run}=opt,{picks}=run;
+  let lastG=null;
   host.innerHTML=`<div class="row" style="justify-content:space-between"><span class="muted" id="rTop"></span><button class="chip" id="rPeek"></button></div>
   <div class="card"><div id="gbox"></div><div id="qbox"></div></div>
   <div class="nav2"><button class="btn ghost" id="rPrev">◀ 上一題</button><button class="btn" id="rNext">下一題 ▶</button></div>`;
   const draw=up=>{
-    const q=list[i],g=GS[q.g],p=picks[q.id];
-    $("#rTop").textContent=`第 ${i+1} / ${list.length} 題`;
-    $("#rPeek").style.display=q.part<=4?"":"none";
-    $("#rPeek").textContent=S.peek?"✅ 先看 script":"☐ 先看 script";
-    $("#rPeek").className="chip"+(S.peek?" on":"");
+    const {i}=run,q=list[i],g=GS[q.g],p=picks[q.id];
+    host.querySelector("#rTop").textContent=`第 ${i+1} / ${list.length} 題`;
+    host.querySelector("#rPeek").style.display=q.part<=4?"":"none";
+    host.querySelector("#rPeek").textContent=S.peek?"✅ 先看 script":"☐ 先看 script";
+    host.querySelector("#rPeek").className="chip"+(S.peek?" on":"");
     if(lastG!==g.id){host.querySelector("#gbox").innerHTML=groupHTML(g,true);lastG=g.id;}
     host.querySelector("#qbox").innerHTML=qHTML(q,p,"prac")+(p?fbHTML(q,p):"");
-    $("#rPrev").disabled=i===0;
-    $("#rNext").textContent=i===list.length-1?"完成 ✔":"下一題 ▶";
+    host.querySelector("#rPrev").disabled=i===0;
+    host.querySelector("#rNext").textContent=i===list.length-1?"完成 ✔":"下一題 ▶";
     if(up)window.scrollTo({top:host.getBoundingClientRect().top+scrollY-8});
   };
   const finish=()=>{
+    clearRun(kind);
     const n=Object.keys(picks).length,ok=list.filter(q=>picks[q.id]===q.a).length;
     host.innerHTML=`<div class="card result"><h2>這一輪完成了 🎉</h2><div class="score">${ok} / ${list.length}</div><div class="muted">答對 ${ok} 題，已作答 ${n} 題。${opt.weak?"答對的題目已移出「不熟」。":"答錯的題目已放進「不熟」。"}</div><div style="margin-top:12px"><button class="btn" id="rAgain">${opt.weak?"重新整理清單":"回設定"}</button></div></div>`;
-    $("#rAgain").onclick=()=>opt.onDone&&opt.onDone();
+    host.querySelector("#rAgain").onclick=()=>opt.onDone&&opt.onDone();
   };
   host.onclick=e=>{
-    if(e.target.id==="rPrev"){if(i>0){i--;draw(1);}return;}
-    if(e.target.id==="rNext"){if(i<list.length-1){i++;draw(1);}else finish();return;}
+    if(e.target.id==="rPrev"){if(run.i>0){run.i--;saveRun(run);draw(1);}return;}
+    if(e.target.id==="rNext"){if(run.i<list.length-1){run.i++;saveRun(run);draw(1);}else finish();return;}
     if(e.target.id==="rPeek"){S.peek=!S.peek;save();draw();return;}
     const b=e.target.closest(".opt[data-q]");if(!b||b.disabled)return;
     const q=QMAP[b.dataset.q];if(picks[q.id])return;
-    picks[q.id]=b.dataset.k;const ok=b.dataset.k===q.a;mark(q.id,ok);save();
+    picks[q.id]=b.dataset.k;const ok=b.dataset.k===q.a;mark(q.id,ok);saveRun(run);
     toast(ok?"答對了 🎉":"沒關係，看看解析 👀");draw();
   };
   draw(1);
@@ -822,6 +910,7 @@ function Runner(host,list,opt){
 
 /* ===================== 首頁 ===================== */
 function renderHome(){
+  renderResume($("#resumeCard"),Object.keys(RUN_LABELS));
   $("#partList").innerHTML=Object.keys(PARTS).map(p=>{
     const qs=partQs(+p);let done=0,r=0,w=0;
     qs.forEach(q=>{const x=S.rec[q.id];if(x&&(x.r+x.w)){done++;r+=x.r;w+=x.w;}});
@@ -984,7 +1073,7 @@ function renderNotes(){
 $("#v-notes").onclick=e=>{
   if(e.target.closest("[data-grammar]")){startGrammar();return;}
   const b=e.target.closest("[data-go]");
-  if(b){pSel=new Set([+b.dataset.go]);show("practice");backToPracticeSetup();}
+  if(b){pSel=new Set([+b.dataset.go]);show("practice");}
 };
 
 /* ===================== 練習 ===================== */
@@ -995,6 +1084,7 @@ function orderList(sel,order){
   const out=[];gs.forEach(g=>QS.filter(q=>q.g===g).forEach(q=>out.push(q)));return out;
 }
 function renderPracticeSetup(){
+  renderResume($("#pResume"),["prac","gram"]);
   chipRow($("#pParts"),Object.keys(PARTS).map(k=>({k,t:`Part ${k} ${PARTS[k].name}（${partQs(+k).length}）`})),k=>pSel.has(+k),k=>{k=+k;pSel.has(k)?pSel.delete(k):pSel.add(k);renderPracticeSetup();});
   chipRow($("#pOrder"),[{k:"seq",t:"依序"},{k:"rnd",t:"隨機（以題組為單位）"}],k=>pOrder===k,k=>{pOrder=k;renderPracticeSetup();});
   chipRow($("#pPeek"),[{k:"1",t:S.peek?"✅ 先看 script":"☐ 先看 script"}],()=>S.peek,()=>{S.peek=!S.peek;save();renderPracticeSetup();});
@@ -1004,24 +1094,33 @@ function renderPracticeSetup(){
 }
 $("#pStart").onclick=()=>{
   const list=orderList(pSel,pOrder);if(!list.length){toast("請至少選一個 Part");return;}
-  $("#pSetup").classList.add("hide");$("#pRun").classList.remove("hide");
-  Runner($("#pHost"),list,{onDone:backToPracticeSetup});
+  if(!confirmNew("prac"))return;
+  openPracticeRun("prac",newRun("prac",list,{parts:[...pSel],order:pOrder}));
 };
-function backToPracticeSetup(){
+function openPracticeRun(kind,run){
+  $("#pSetup").classList.add("hide");$("#pRun").classList.remove("hide");
+  saveRun(run);
+  if(kind==="gram")drawGrammar(run);
+  else Runner($("#pHost"),run.ids.map(id=>QMAP[id]),{kind,run,onDone:backToPracticeSetup});
+}
+function renderPracticeSetupView(){
+  $("#pHost").innerHTML="";
   $("#pRun").classList.add("hide");
   $("#pSetup").classList.remove("hide");
   renderPracticeSetup();
 }
+function backToPracticeSetup(){show("practice");}
 function startGrammar(){
+  if(!confirmNew("gram"))return;
   show("practice");
-  $("#pSetup").classList.add("hide");
-  $("#pRun").classList.remove("hide");
-  const host=$("#pHost"),picks={};
-  let i=0;
+  openPracticeRun("gram",newRun("gram",G.items));
+}
+function drawGrammar(run){
+  const host=$("#pHost"),{picks}=run,list=run.ids.map(id=>GMAP.get(id));
   const draw=()=>{
-    const q=G.items[i],picked=picks[q.id],answered=picked!==undefined,ok=picked===q.a;
+    const {i}=run,q=list[i],picked=picks[q.id],answered=picked!==undefined,ok=picked===q.a;
     host.innerHTML=`<div class="card"><h2>文法專練（原創題，非官方）</h2>
-      <div class="qmeta"><span>第 ${i+1} / ${G.items.length} 題</span><span class="tag">${q.level}</span></div>
+      <div class="qmeta"><span>第 ${i+1} / ${list.length} 題</span><span class="tag">${q.level}</span></div>
       <div class="qtext" lang="en">${q.q}</div>
       <div class="opts">${q.opts.map((o,k)=>`<button class="opt${!answered?"":k===q.a?" ok":k===picked?" bad":""}" data-grammar-option="${k}"${answered?" disabled":""}><span class="k">${L[k]}</span><span class="ot" lang="en">${o}</span></button>`).join("")}</div>
       ${answered?`<div class="fb ${ok?"ok":"bad"}" role="status"><b>${ok?"✅ 答對了":"❌ 答錯了"}　正解：(${L[q.a]}) ${q.opts[q.a]}</b>
@@ -1030,15 +1129,16 @@ function startGrammar(){
         <p class="muted"><span class="tag">${q.level}</span>${GTOPICS.get(q.topic).title_zh}　${lnk(q.url,"O4 Oxford 文法說明")}</p>
       </div>`:""}</div>
       <div class="nav2"><button class="btn ghost" id="gPrev"${i===0?" disabled":""}>◀ 上一題</button>
-      <button class="btn" id="gNext">${i===G.items.length-1?"完成 ✔":"下一題 ▶"}</button></div>`;
+      <button class="btn" id="gNext">${i===list.length-1?"完成 ✔":"下一題 ▶"}</button></div>`;
   };
   host.onclick=e=>{
-    if(e.target.id==="gPrev"&&i>0){i--;draw();window.scrollTo(0,0);return;}
+    if(e.target.id==="gPrev"&&run.i>0){run.i--;saveRun(run);draw();window.scrollTo(0,0);return;}
     if(e.target.id==="gNext"){
-      if(i<G.items.length-1){i++;draw();}
+      if(run.i<list.length-1){run.i++;saveRun(run);draw();}
       else{
-        const correct=G.items.filter(q=>picks[q.id]===q.a).length;
-        host.innerHTML=`<div class="card result"><h2>本輪文法練習</h2><div class="score">${correct} / ${G.items.length}</div>
+        clearRun("gram");
+        const correct=list.filter(q=>picks[q.id]===q.a).length;
+        host.innerHTML=`<div class="card result"><h2>本輪文法練習</h2><div class="score">${correct} / ${list.length}</div>
           <div class="muted">已作答 ${Object.keys(picks).length} 題，答對 ${correct} 題。</div>
           <button class="btn" id="gAgain" style="margin-top:12px">再練一輪</button></div>`;
       }
@@ -1046,14 +1146,14 @@ function startGrammar(){
     }
     if(e.target.id==="gAgain"){startGrammar();return;}
     const b=e.target.closest("[data-grammar-option]");
-    const q=G.items[i];
+    const q=list[run.i];
     if(!b||b.disabled||picks[q.id]!==undefined)return;
     const picked=+b.dataset.grammarOption;
     picks[q.id]=picked;
     const records=S.gram||(S.gram={});
     const record=records[q.id]||(records[q.id]={r:0,w:0});
     record[picked===q.a?"r":"w"]++;
-    save();draw();
+    saveRun(run);draw();
   };
   draw();
 }
@@ -1062,14 +1162,28 @@ $("#pBack").onclick=backToPracticeSetup;
 
 /* ===================== 不熟 ===================== */
 function renderWeak(){
-  const list=S.weak.map(id=>QMAP[id]).filter(Boolean);
-  $("#wHead").textContent=list.length?`不熟的題目（${list.length}）— 答對就會移出`:"不熟";
-  Runner($("#wRun"),list,{weak:true,empty:"目前沒有不熟的題目 👍 答錯的題目會自動出現在這裡。",onDone:renderWeak});
+  renderResume($("#wResume"),["weak"]);
+  if(S.run?.weak){
+    $("#wHead").textContent="不熟";
+    $("#wRun").innerHTML="";
+    return;
+  }
+  const list=S.weak.filter(id=>Object.hasOwn(QMAP,id)).map(id=>QMAP[id]);
+  if(list.length){openWeakRun(newRun("weak",list));return;}
+  $("#wHead").textContent="不熟";
+  Runner($("#wRun"),list,{empty:"目前沒有不熟的題目 👍 答錯的題目會自動出現在這裡。"});
+}
+function openWeakRun(run){
+  $("#wResume").classList.add("hide");
+  $("#wHead").textContent=`不熟的題目（${run.ids.length}）— 答對就會移出`;
+  saveRun(run);
+  Runner($("#wRun"),run.ids.map(id=>QMAP[id]),{kind:"weak",run,weak:true,onDone:renderWeak});
 }
 
 /* ===================== 模擬考 ===================== */
 let eSel=new Set([1,2,3,4,5,6,7]),ex=null,examArm=false;
 function renderExamSetup(){
+  renderResume($("#eResume"),["exam"]);
   const setAll=a=>{eSel=new Set(a);renderExamSetup();};
   $("#eListen").onclick=()=>setAll([1,2,3,4]);$("#eRead").onclick=()=>setAll([5,6,7]);$("#eAll").onclick=()=>setAll([1,2,3,4,5,6,7]);
   chipRow($("#eParts"),Object.keys(PARTS).map(k=>({k,t:`Part ${k}（${partQs(+k).length}）`})),k=>eSel.has(+k),k=>{k=+k;eSel.has(k)?eSel.delete(k):eSel.add(k);renderExamSetup();});
@@ -1081,14 +1195,27 @@ function renderExamSetup(){
 }
 $("#eStart").onclick=()=>{
   const list=QS.filter(q=>eSel.has(q.part));if(!list.length){toast("請至少選一個 Part");return;}
-  ex={list,picks:{}};examArm=false;
-  $("#eSetup").classList.add("hide");$("#eRun").classList.remove("hide");drawExam();
+  if(!confirmNew("exam"))return;
+  openExamRun(newRun("exam",list,{parts:[...eSel]}));
 };
+function openExamRun(run,resume=false){
+  ex={run,list:run.ids.map(id=>QMAP[id]),picks:run.picks};examArm=false;
+  saveRun(run);
+  $("#eSetup").classList.add("hide");$("#eRun").classList.remove("hide");drawExam();
+  if(resume)$("#eRun").querySelector(`[data-qc="${run.ids[run.i]}"]`).scrollIntoView({block:"start"});
+  else window.scrollTo(0,0);
+}
+function renderExamSetupView(){
+  ex=null;
+  $("#eRun").innerHTML="";
+  $("#eRun").classList.add("hide");$("#eSetup").classList.remove("hide");
+  renderExamSetup();
+}
 function drawExam(){
   let h=`<div class="card" style="position:sticky;top:0;z-index:3"><b id="eProg"></b></div>`,last=null;
   ex.list.forEach(q=>{
     if(q.g!==last){h+=`<div data-gwrap>${groupHTML(GS[q.g],true)}</div>`;last=q.g;}
-    h+=`<div class="card" data-qc="${q.id}">${qHTML(q,null,"exam")}</div>`;
+    h+=`<div class="card" data-qc="${q.id}">${qHTML(q,ex.picks[q.id],"exam")}</div>`;
   });
   h+=`<button class="btn wide" id="eSubmit">交卷 ✔</button><div style="margin-top:8px"><button class="btn ghost wide" id="eCancel">放棄，回設定</button></div>`;
   $("#eRun").innerHTML=h;updProg();
@@ -1096,11 +1223,13 @@ function drawExam(){
 function updProg(){const n=Object.keys(ex.picks).length;$("#eProg").textContent=`已作答 ${n} / ${ex.list.length} 題`;}
 $("#eRun").onclick=e=>{
   if(!ex)return;
-  if(e.target.id==="eCancel"){ex=null;$("#eRun").classList.add("hide");$("#eSetup").classList.remove("hide");renderExamSetup();return;}
+  if(e.target.id==="eCancel"){clearRun("exam");show("exam");return;}
   if(e.target.id==="eSubmit"){submitExam();return;}
-  if(e.target.id==="eBack"){ex=null;$("#eRun").classList.add("hide");$("#eSetup").classList.remove("hide");renderExamSetup();window.scrollTo(0,0);return;}
+  if(e.target.id==="eBack"){show("exam");return;}
   const b=e.target.closest(".opt[data-q]");if(!b||ex.done)return;
   const id=b.dataset.q,k=b.dataset.k;ex.picks[id]=k;
+  ex.run.i=Math.min(ex.list.length-1,ex.run.ids.indexOf(id)+1);
+  saveRun(ex.run);
   b.closest("[data-qc]").querySelectorAll(".opt").forEach(x=>x.classList.toggle("pick",x.dataset.k===k));
   updProg();
 };
@@ -1111,7 +1240,7 @@ function submitExam(){
   const byPart={};let ok=0;
   ex.list.forEach(q=>{const c=ex.picks[q.id]===q.a;mark(q.id,c);if(c)ok++;(byPart[q.part]=byPart[q.part]||{ok:0,n:0});byPart[q.part].n++;if(c)byPart[q.part].ok++;});
   const parts=Object.keys(byPart).map(Number).sort((a,b)=>a-b);
-  S.hist.push({t:Date.now(),ok,n:ex.list.length,p:parts.map(p=>"P"+p).join("")});S.hist=S.hist.slice(-20);save();
+  S.hist.push({t:Date.now(),ok,n:ex.list.length,p:parts.map(p=>"P"+p).join("")});S.hist=S.hist.slice(-20);clearRun("exam");
   let h=`<div class="card result"><h2>模擬考結果</h2><div class="score">${ok} / ${ex.list.length}</div>
   <div class="muted">答對題數（約 ${Math.round(ok/ex.list.length*100)}%）。這只是官方範例題的正確率，不是多益分數。答錯與未作答的題目已放進「不熟」。</div>
   <table style="margin-top:10px"><tr><th>Part</th><th>答對</th></tr>${parts.map(p=>`<tr><td>${partLabel(p)}</td><td>${byPart[p].ok} / ${byPart[p].n}</td></tr>`).join("")}</table></div>
@@ -1128,12 +1257,37 @@ function submitExam(){
 
 /* ===================== 切換頁面 ===================== */
 const VIEWS=["home","notes","practice","weak","exam"];
+function openRound(kind,run,restart){
+  if(restart){
+    const {cfg}=run;
+    const parts=new Set(cfg.parts);
+    const list=kind==="prac"?orderList(parts,cfg.order):
+      kind==="exam"?QS.filter(q=>parts.has(q.part)):
+      kind==="gram"?G.items:run.ids.map(id=>QMAP[id]);
+    run=newRun(kind,list,cfg);
+  }
+  if(kind==="exam"){
+    eSel=new Set(run.cfg.parts);
+    show("exam");
+    openExamRun(run,!restart);
+  }else if(kind==="weak"){
+    show("weak");
+    openWeakRun(run);
+  }else{
+    if(kind==="prac"){pSel=new Set(run.cfg.parts);pOrder=run.cfg.order;}
+    show("practice");
+    openPracticeRun(kind,run);
+  }
+}
 function show(v){
   VIEWS.forEach(x=>{$("#v-"+x).classList.toggle("hide",x!==v);});
   document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
   if(v==="home")renderHome();
-  if(v==="practice")renderPracticeSetup();
+  if(v==="practice")renderPracticeSetupView();
+  if(v==="exam")renderExamSetupView();
   if(v==="weak")renderWeak();
+  else $("#wRun").innerHTML="";
+  save();
   window.scrollTo(0,0);
 }
 document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>show(b.dataset.v));
@@ -1156,6 +1310,8 @@ function openStudySteps(){
   }
 }
 window.addEventListener("hashchange",openStudySteps);
+window.addEventListener("pagehide",save);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)save();});
 openStudySteps();
 </script>
 </body>

@@ -240,8 +240,10 @@ function sanitize(p){
   if(c&&typeof c==="object"&&c.form==="F"&&!HAS_F){s.stashF=c;}   // 資料檔沒載入：原樣保留，不提供繼續
   else if(c&&typeof c==="object"&&(c.form==="A"||c.form==="B"||c.form==="F")){
     const ans={};if(c.ans&&typeof c.ans==="object")for(const id in c.ans){const q=QMAP[id];const v=c.ans[id];if(q&&q.form===c.form&&Number.isInteger(v)&&v>=0&&v<q.opts.length)ans[id]=v;}
-    const played={};if(c.played&&typeof c.played==="object")for(const id in c.played){if(SETS[id])played[id]=1;}
-    s.cur={form:c.form,ans:ans,played:played,pg:Math.max(0,c.pg|0),rt0:+c.rt0||null,t0:+c.t0||Date.now(),mode:c.mode==="practice"?"practice":"formal"};
+    const played={};if(c.played&&typeof c.played==="object")for(const id in c.played){if(SETS[id]?.form===c.form)played[id]=1;}
+    const pg=Number.isSafeInteger(c.pg)?clamp(c.pg,0,PAGES[c.form].length-1):0;
+    s.cur={form:c.form,ans:ans,played:played,pg:pg,rt0:+c.rt0||null,t0:+c.t0||Date.now(),mode:c.mode==="practice"?"practice":"formal"};
+    if(typeof c.lastQ==="string"&&QMAP[c.lastQ]?.form===c.form)s.cur.lastQ=c.lastQ;
     if(c.form==="F"){
       const u=c.used&&typeof c.used==="object"?c.used:{};const ms=v=>clamp(Math.round(+v)||0,0,24*3600000);
       s.cur.sec=c.sec==="R"?"R":"L";s.cur.used={L:ms(u.L),R:ms(u.R)};
@@ -254,8 +256,6 @@ function sanitize(p){
 let S=plain();
 function load(){try{const r=localStorage.getItem(KEY);if(r)S=sanitize(JSON.parse(r));}catch(e){}}
 function save(){try{const o=Object.assign({},S);delete o.stashF;if(!o.cur&&S.stashF)o.cur=S.stashF;localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
-load();
-if(S.theme)document.documentElement.dataset.theme=S.theme;
 $("#themeBtn").onclick=()=>{
   const cur=document.documentElement.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
   const nx=cur==="dark"?"light":"dark";document.documentElement.dataset.theme=nx;S.theme=nx;save();
@@ -411,13 +411,27 @@ const NUM={};["A","B","F"].forEach(f=>FORMQS[f].forEach((q,i)=>NUM[q.id]=i+1));
 const QPG={};if(HAS_F)PAGES.F.forEach((pg,i)=>pg.qids.forEach(id=>QPG[id]=i));
 
 /* ===== 畫面 ===== */
+load();
+if(S.theme)document.documentElement.dataset.theme=S.theme;
 let view=S.cur?"exam":"home";
 let viewT=null,reviewFilter="all",pickForm="A";
 function answered(){return S.cur?Object.keys(S.cur.ans).length:0;}
+function pageQuestion(c){
+  const ids=PAGES[c.form][c.pg].qids;
+  return ids[Math.min(ids.indexOf(c.lastQ)+1,ids.length-1)];
+}
+function scrollToResumeQuestion(){
+  const c=S.cur;
+  if(view==="exam"&&c?.lastQ&&!c.paused){
+    document.getElementById("q-"+pageQuestion(c))?.scrollIntoView({block:"start"});
+  }
+}
+function questionCount(c,n=NUM[pageQuestion(c)]){return `第 ${n} / ${NQ[c.form]} 題`;}
 function setView(v){
   stopAll();
   if(S.cur&&S.cur.form==="F"&&view==="exam"&&v!=="exam")fPause(false);   // 離開考試畫面就暫停計時
   view=v;render();window.scrollTo(0,0);
+  if(v==="exam")scrollToResumeQuestion();
 }
 document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>{if(b.dataset.v==="result")viewT=null;setView(b.dataset.v);});
 function render(){
@@ -456,16 +470,26 @@ function formatHTML(){
   <table class="format-table">${head("題型")}${typeRows}</table>
   <p class="muted">題型依 E1、T2 對照。正式 Part 3 會出現省音（例如 going to 說成 gonna）和不完整的句子（T2）。正式聽力有四種口音（T1）。本頁主要用瀏覽器語音合成播放。</p></div>`;
 }
+function resumeCardHTML(onHome){
+  const c=S.cur;
+  if(!c)return "";
+  const n=c.lastQ?Math.min(NUM[c.lastQ]+1,NQ[c.form]):NUM[pageQuestion(c)];
+  const timers=c.form==="F"
+    ?`聽力剩餘 ${mmss(Math.max(0,fRem("L")))}／閱讀剩餘 ${mmss(Math.max(0,fRem("R")))}`
+    :`閱讀倒數 ${MINUTES} 分鐘（只提醒）`;
+  return `<div class="card resume-card"${onHome?' id="resumeCard"':""}><h2>⏯ 繼續上次進度</h2>
+  <div>卷別 ${formName(c.form)}・模式 ${c.mode==="formal"?"正式":"練習"}</div>
+  <div>${questionCount(c,n)}・已作答 ${answered()} 題</div><div class="muted">${timers}</div>
+  <div class="row" style="margin-top:10px"><button class="btn"${onHome?' id="resumeBtn"':""} data-resume="exam">繼續</button><button class="btn ghost"${onHome?' id="restartBtn"':""} data-restart="exam">重新開始</button>${onHome?'<button class="btn ghost" id="dropBtn">放棄這份</button>':""}</div></div>`;
+}
 function homeHTML(){
-  let h="";
-  if(S.cur){
-    h+=`<div class="card"><h2>⏳ 有一份進行中的考試</h2><div>${formName(S.cur.form)}，已作答 ${answered()} / ${NQ[S.cur.form]} 題。</div><div class="row" style="margin-top:10px"><button class="btn" id="resumeBtn">繼續考試</button><button class="btn ghost" id="dropBtn">放棄這份</button></div></div>`;
-  }
+  let h=resumeCardHTML(true);
   if(S.stashF)h+=`<div class="card"><div class="warn">有一份「完整版」考試進度存在這個瀏覽器，但完整版題目資料目前載入失敗，暫時無法繼續（進度沒有被刪除，資料檔恢復後重新整理即可）。</div></div>`;
   h+=`<div class="card"><h2>這是什麼？</h2><div>給英文初學的成人使用的「多益縮短版模擬考」：每回 52 題（約為正式 200 題的 1/4），先聽力再閱讀，交卷後會估算分數區間、各 Part 答對率，並逐題解析。有 A 卷、B 卷兩回，內容不重複。</div>
   <div class="warn" style="margin-top:10px"><b>請先知道：</b>聽力是電腦語音合成，不是真人錄音，語速、口音和正式考試不同（正式考試有美、英、加、澳四種口音），分數只能當參考。Part 1 的 2 題是官方題（照片＋官方音檔），這 2 題你在「題型入門」練過。</div></div>`;
   h+=formatHTML();
   h+=`<div class="card"><h2>建議時間</h2><ul style="margin:6px 0;padding-left:20px"><li>閱讀約 <b>${MINUTES} 分鐘</b>（正式 75 分鐘的 1/4 左右）。進入閱讀後會顯示倒數，只提醒，不會強制交卷。</li><li>聽力依播放時間，約 15 分鐘左右。</li></ul></div>`;
+  h+=resumeCardHTML(false);
   h+=`<div class="card"><h2>開始</h2><h3>選卷別</h3><div class="chips" id="fChips"><button class="chip ${pickForm==="A"?"on":""}" data-f="A">A 卷</button><button class="chip ${pickForm==="B"?"on":""}" data-f="B">B 卷</button>${HAS_F?`<button class="chip ${pickForm==="F"?"on":""}" data-f="F">完整版（200 題）</button>`:`<button class="chip" data-f="F" disabled title="完整版題目資料載入失敗">完整版（無法使用）</button>`}</div>
   ${HAS_F?"":`<div class="warn">「完整版」的題目資料沒有載入成功（可能是網路問題），請重新整理；A 卷、B 卷不受影響。</div>`}
   ${pickForm==="F"&&HAS_F?`<div class="muted" style="margin-top:8px"><b>完整版（200 題）</b>：聽力 100 題（Part 1 6 題、Part 2 25 題、Part 3 39 題、Part 4 30 題）約 45 分鐘；閱讀 100 題（Part 5 30 題、Part 6 16 題、Part 7 54 題）75 分鐘；全部約 2 小時。題目全部是原創（原創），不是 ETS 官方題。Part 1 用簡單插圖代替照片。聽力是瀏覽器的語音合成（電腦語音），和正式考試的真人錄音不同。可以隨時暫停，進度會自動儲存。</div>`:""}
@@ -553,6 +577,7 @@ function fPause(doRender){
 function fResume(){
   const c=fc();if(!c)return;
   c.paused=false;c.reloaded=false;lastTick=Date.now();save();render();window.scrollTo(0,0);
+  scrollToResumeQuestion();
 }
 function fLockToReading(){
   const c=fc();fAccount();c.sec="R";if(c.mode==="formal")c.locked=true;
@@ -610,7 +635,7 @@ function examHTML(){
   const pg=pages[c.pg];
   if(pg.part>=5&&!c.rt0){c.rt0=Date.now();save();}
   const listen=pg.part<=4;
-  let h=`<div class="card"><div class="row" style="justify-content:space-between"><div><b>${formName(c.form)}</b>　${listen?"🎧 聽力":"📄 閱讀"}　<span class="tag">已作答 ${answered()} / ${NQ[c.form]}</span></div>${c.rt0?`<div class="timer" id="timer"></div>`:`<div class="muted">閱讀倒數 ${MINUTES} 分</div>`}</div>
+  let h=`<div class="card"><div class="row" style="justify-content:space-between"><div><b>${formName(c.form)}</b>　${listen?"🎧 聽力":"📄 閱讀"}　<span class="tag">${questionCount(c)}</span><span class="tag">已作答 ${answered()} / ${NQ[c.form]}</span></div>${c.rt0?`<div class="timer" id="timer"></div>`:`<div class="muted">閱讀倒數 ${MINUTES} 分</div>`}</div>
   <div class="bar"><i style="width:${Math.round(answered()/NQ[c.form]*100)}%"></i></div>
   <div class="chips" style="margin-top:8px">${pages.map((p,i)=>{const done=p.qids.every(id=>c.ans[id]!==undefined);return `<button class="chip sm ${i===c.pg?"on":""} ${done?"done":""}" data-pg="${i}">${i+1}</button>`;}).join("")}</div></div>`;
   h+=pageBody(c,pages,pg);
@@ -627,7 +652,7 @@ function pageBody(c,pages,pg){
   if(pg.part===1||pg.part===2){
     qs.forEach(q=>{
       const s=SETS[q.set];
-      h+=`<div class="item"><div class="sethead">第 ${NUM[q.id]} 題</div>`;
+      h+=`<div class="item" id="q-${q.id}"><div class="sethead">第 ${NUM[q.id]} 題</div>`;
       if(pg.part===1){
         if(F)h+=svgHTML(s);
         else{
@@ -647,14 +672,14 @@ function pageBody(c,pages,pg){
       h+=SP?`<div class="muted">script 作答時隱藏，交卷後可看。</div>`:scriptHTML(s,true);
     }else if(qs[0].set)h+=passageHTML(SETS[qs[0].set]);
     qs.forEach(q=>{
-      h+=`<div class="item"><div class="sethead">第 ${NUM[q.id]} 題</div><div class="qtext">${esc(q.q)}</div>`+q.opts.map((o,i)=>opHTML(q,i,c.ans[q.id],false)).join("")+`</div>`;
+      h+=`<div class="item" id="q-${q.id}"><div class="sethead">第 ${NUM[q.id]} 題</div><div class="qtext">${esc(q.q)}</div>`+q.opts.map((o,i)=>opHTML(q,i,c.ans[q.id],false)).join("")+`</div>`;
     });
   }
   return h+`</div>`;
 }
 function examHTMLF(c,pages){
   const pg=pages[c.pg],listen=pg.sec==="L";
-  const hdr=`<div class="card"><div class="row" style="justify-content:space-between"><div><b>完整版</b>　<span class="tag">已作答 ${answered()} / 200</span></div>${c.paused?`<div class="timer">⏸ 已暫停</div>`:`<div class="timer" id="timer">${esc(fTimerText())}</div>`}</div>
+  const hdr=`<div class="card"><div class="row" style="justify-content:space-between"><div><b>完整版</b>　<span class="tag">${questionCount(c)}</span><span class="tag">已作答 ${answered()} / 200</span></div>${c.paused?`<div class="timer">⏸ 已暫停</div>`:`<div class="timer" id="timer">${esc(fTimerText())}</div>`}</div>
   <div class="bar"><i style="width:${Math.round(answered()/200*100)}%"></i></div>
   ${c.paused?"":`<div class="row" style="margin-top:8px"><button class="btn ghost sm" id="pauseBtn">⏸ 暫停</button>${navHTMLInline(c)}</div>${navGridOnly(c)}`}</div>`;
   if(c.paused){
@@ -662,7 +687,8 @@ function examHTMLF(c,pages){
       ${c.reloaded?`<div class="banner">頁面剛重新載入，所以先暫停了（頁面關閉時不計時）。你的答案和剩餘時間都還在。</div>`:`<div class="muted">題目先藏起來了，計時已停止。</div>`}
       <div class="grid2" style="margin-top:10px"><div><div class="muted">🎧 聽力剩餘</div><div class="big">${mmss(Math.max(0,fRem("L")))}</div></div><div><div class="muted">📄 閱讀剩餘</div><div class="big">${mmss(Math.max(0,fRem("R")))}</div></div></div>
       <div class="muted" style="margin:8px 0">目前在：${listen?"聽力":"閱讀"}測驗　${pg.label}</div>
-      <button class="btn wide" id="resumeTimerBtn">▶ 繼續</button></div>`;
+      <button class="btn wide" id="resumeTimerBtn" data-resume="exam">▶ 繼續</button>
+      <button class="btn ghost wide" id="restartBtn2" data-restart="exam" style="margin-top:8px">重新開始</button></div>`;
   }
   let h=hdr;
   if(c.msg)h+=`<div class="banner">${esc(c.msg)}</div>`;
@@ -941,6 +967,12 @@ function bindHist(){
 }
 
 /* ===== 全域點擊 ===== */
+function startExam(form,mode){
+  if(form==="F"&&!HAS_F){toast("完整版資料沒有載入");return;}
+  S.cur={form:form,ans:{},played:{},pg:0,rt0:null,t0:Date.now(),mode:mode};
+  if(form==="F"){Object.assign(S.cur,{sec:"L",used:{L:0,R:0},locked:false,paused:false});lastTick=Date.now();}
+  save();setView("exam");
+}
 document.addEventListener("click",e=>{
   const t=e.target;
   const f=t.closest("#fChips [data-f]");if(f){pickForm=f.dataset.f;render();return;}
@@ -949,14 +981,16 @@ document.addEventListener("click",e=>{
     if(S.cur&&!confirm("目前有一份進行中的考試，開始新考試會放棄它。確定嗎？"))return;
     if(S.stashF&&!confirm("這個瀏覽器裡還有一份完整版的進度（題目資料目前載入失敗）。開始新考試會覆蓋它。確定嗎？"))return;
     S.stashF=null;
-    if(pickForm==="F"&&!HAS_F){toast("完整版資料沒有載入");return;}
-    S.cur={form:pickForm,ans:{},played:{},pg:0,rt0:null,t0:Date.now(),mode:S.mode};
-    if(pickForm==="F"){Object.assign(S.cur,{sec:"L",used:{L:0,R:0},locked:false,paused:false});lastTick=Date.now();}
-    save();setView("exam");return;
+    startExam(pickForm,S.mode);return;
   }
-  if(t.id==="resumeBtn"){setView("exam");return;}
-  if(t.id==="pauseBtn"){fPause();return;}
   if(t.id==="resumeTimerBtn"){fResume();return;}
+  if(t.dataset.resume==="exam"){setView("exam");return;}
+  if(t.dataset.restart==="exam"){
+    const c=S.cur;
+    if(c&&confirm("要清除這份進度，從第 1 題重新開始同一份考試嗎？"))startExam(c.form,c.mode);
+    return;
+  }
+  if(t.id==="pauseBtn"){fPause();return;}
   if(t.id==="navToggle"){navOpen=!navOpen;render();return;}
   if(t.id==="toReadingBtn"){gotoPage(S.cur.pg+1);return;}
   if(t.id==="dropBtn"){if(confirm("確定放棄這份進行中的考試？作答會被刪除。")){S.cur=null;save();render();}return;}
@@ -969,6 +1003,7 @@ document.addEventListener("click",e=>{
       if(S.cur.locked&&S.cur.mode==="formal"&&QMAP[id]&&QMAP[id].part<=4){toast("聽力已鎖定");return;}
     }
     if(S.cur.ans[id]===i)delete S.cur.ans[id];else S.cur.ans[id]=i;
+    S.cur.lastQ=id;
     save();const y=window.scrollY;render();window.scrollTo(0,y);return;
   }
   const pgb=t.closest("[data-pg]");
@@ -985,10 +1020,17 @@ document.addEventListener("click",e=>{
 });
 window.addEventListener("pagehide",()=>{
   try{if(SP)speechSynthesis.cancel();}catch(e){}
-  const c=fc();if(c&&!c.paused){fAccount();c.paused=true;c.reloaded=true;lastTick=null;save();}
+  const c=fc();if(c&&!c.paused){fAccount();c.paused=true;c.reloaded=true;lastTick=null;}
+  save();
 });
-window.addEventListener("pageshow",e=>{if(e.persisted)render();});
-document.addEventListener("visibilitychange",()=>{if(document.hidden){const c=fc();if(c&&!c.paused&&view==="exam"){fAccount();save();}}});
+window.addEventListener("pageshow",e=>{
+  if(e.persisted)render();
+  requestAnimationFrame(scrollToResumeQuestion);
+});
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){const c=fc();if(c&&!c.paused&&view==="exam")fAccount();}
+  save();
+});
 render();
 </script>
 </body>
